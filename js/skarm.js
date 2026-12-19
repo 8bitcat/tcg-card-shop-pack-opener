@@ -196,15 +196,30 @@ export function pekskarm({ tryck, ljud, sparning }) {
     const p = pos(e); pek.ner = false;
     spar?.('upp', p);
     const z = traff(p.x, p.y);
-    if (z && pek.zon && z.id === pek.zon.id && !pek.blockerad && !pek.rullar) { if (z.ljud) vidLjud?.(z.ljud); z.gor?.(); vidTryck?.(z.id); }
+    if (z && pek.zon && z.id === pek.zon.id && !pek.blockerad && !pek.rullar) { sistaZon = z.id; if (z.ljud) vidLjud?.(z.ljud); z.gor?.(); vidTryck?.(z.id); }
     pek.zon = null; pek.drag = false;
   };
   cv.addEventListener('pointerup', upp);
   cv.addEventListener('pointercancel', (e) => { pek.ner = false; pek.zon = null; spar?.('upp', pos(e)); });
 }
+// knappen som skakar när mynten inte räcker (rapporten a8): skaka(id) från main.js, sistaZon = senast tryckta yta
+let sistaZon = null, skak = { id: null, t: 0 };
+export const senastTryckt = () => sistaZon;
+export function skaka(id) { if (id) skak = { id, t: performance.now() }; }
+const rodCache = new WeakMap();
+function rodIkon(c) {
+  if (rodCache.has(c)) return rodCache.get(c);
+  const r = document.createElement('canvas'); r.width = c.width; r.height = c.height;
+  const x = r.getContext('2d'); x.drawImage(c, 0, 0); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 0.7; x.fillStyle = PAL.rod2; x.fillRect(0, 0, r.width, r.height);
+  rodCache.set(c, r); return r;
+}
 // en knapp som både ritas och blir en tryckyta
 export function knapp(id, x, y, w, h, s, gor, o = {}) {
   const nere = pek.ner && pek.zon?.id === id;
-  knappRita(x, y, w, h, s, { ...o, nere });
+  const sa = skak.id === id ? (performance.now() - skak.t) / 400 : 1;
+  if (sa < 1) {
+    const dx = [0, -2, 2, -2, 2, -1, 1, 0][Math.floor(sa * 8)] || 0;
+    knappRita(x + dx, y, w, h, s, { ...o, nere, ikon: o.ikon && Math.floor(sa * 6) % 2 === 0 ? rodIkon(o.ikon) : o.ikon });
+  } else knappRita(x, y, w, h, s, { ...o, nere });
   if (!o.av || o.tryckAv) zon(id, x, y, w, h, o.av && !o.tryckAv ? null : gor, o);
 }

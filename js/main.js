@@ -1,7 +1,7 @@
 // TCG Card Shop – start, bildrutan och allt som binder ihop butiken, paketöppningen, duellerna, rutorna, ljudet och appen.
 import { VERSION, WEB, APP_STORE_ID, BUNDLE, STATS_APP } from './config.js';
 import { T, tal } from './sprak.js';
-import { g, V, PAL, anpassa, rect, px, bild, panel, skriv, textW, knapp, zon, zonerKlara, pekskarm, zonAv, stapel, prick } from './skarm.js';
+import { g, V, PAL, anpassa, rect, px, bild, panel, skriv, textW, knapp, zon, zonerKlara, pekskarm, zonAv, stapel, prick, skaka, senastTryckt } from './skarm.js';
 import * as GR from './grafik.js';
 import { S, nySpelare, spara, markeraDag, speldagar, idag, ager, niva, rykte, geXp, geMynt, nyasteSerie, serieOppen, totaltLager,
   gavaKlar, taGava, laggTillKort, taBortKort, vitrinSalj, lekGiltig, bastaLeken, sidaKomplett, albumAntal, duellDag, fullBelonning,
@@ -274,7 +274,14 @@ handlingar({
   stangd: (namn) => { if (['butik', 'duellslut', 'bygg', 'lager', 'album'].includes(namn) && G.var === 'butik') setTimeout(erbjudanden, 50); },
   oppnaPaket: (e) => oppnaPaket(e),
   kopteLada: (e) => { ljud.spela('box'); if (guideSteg() === 'lager' && R.namn === 'lager') stang(); st8('lada_' + e); if (S.sett.forstaLada !== true) { S.sett.forstaLada = true; st8('forsta_lada'); } toast(T(['{0} packs of the {1} in stock!', '{0} paket av {1} i lager!'], LADA, T(ELEMENT[e].serie)), PAL.gul0); },
-  saknas: (s) => { ljud.spela('warn'); toast(s || T(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), PAL.ora0); if (!s) st8('mynt_saknas'); },
+  saknas: (s) => {
+    ljud.spela('warn');
+    if (s) { toast(s, PAL.ora0); return; }
+    // mynten räcker inte (rapporten a8): knappen skakar, myntet blinkar rött och lappen visar Myntfickan
+    skaka(senastTryckt());
+    toast(T(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), PAL.ora0, { d: 4, kop: 'myntficka' });
+    st8('mynt_saknas');
+  },
   byggt: (k) => { ljud.spela('build'); st8('bygg_' + k); toast(T(['Built!', 'Byggt!']), PAL.gul0); },
   saltDub: (r) => { ljud.spela('coins'); toast(T(['Sold {0} cards: +{1}', 'Sålde {0} kort: +{1}'], r.antal, tal(r.summa)), PAL.gul0); st8('dubbletter_salda'); },
   toast: (s) => toast(s, PAL.gul0),
@@ -482,6 +489,14 @@ function ritaToast(nu) {
   if (a > tt.d) { G.toast = null; return; }
   const rader = Math.min(2, Math.ceil((textW(tt.s) + 20) / (V.W - 20)));
   const w = Math.min(V.W - 20, textW(tt.s) + 20), x = Math.round((V.W - w) / 2), y = (G.var === 'duell' ? V.top + 34 : V.H - V.bot - NAV_H - 16 - rader * 11) + Math.round(Math.max(0, 0.15 - a) * 60);
+  if (tt.kop && !S.kop.own?.[tt.kop]) {
+    // lappen med Myntfickan: text överst, köpknapp under (pris från App Store)
+    const kw = Math.min(V.W - 20, 176), kx = Math.round((V.W - kw) / 2), ky = V.H - V.bot - NAV_H - 50;
+    panel(kx, ky, kw, 44, 'mork');
+    skriv(tt.s, V.W / 2, ky + 6, { align: 'c', color: tt.f });
+    knapp('toast_kop', kx + 6, ky + 18, kw - 12, 20, T(KOP[tt.kop].namn) + ' · ' + (priceText(tt.kop) || KOP[tt.kop].usd), () => { G.toast = null; kop(tt.kop); }, { farg: 'gron', ikon: GR.ikon('mynt'), ljud: 'tap' });
+    return;
+  }
   panel(x, y, w, 10 + rader * 11, 'mork');
   // lappen pekar på samlarens bubbla (rapporten m6): en prickad linje från lappen upp till bubblan
   const bp = tt.k?.bubbla?.typ === 'bud' && G.var === 'butik' ? tt.k.bubblaPos : null;
