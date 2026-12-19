@@ -177,11 +177,38 @@ function bordBild(n, las) {
 
 // ---------- ritningen ----------
 // kunder: lista från butik.js med { x, y, dir, bild, look, bubbla, kat }
+// dörren öppnas och klockan svänger när en kund kommer in (rapporten a6). main.js anropar dorrOppnas() med plinget.
+let dorrT = -9;
+export function dorrOppnas() { dorrT = performance.now() / 1000; }
+function ritaDorr(sy) {
+  const a = performance.now() / 1000 - dorrT;
+  if (a < 0 || a > 1.1) return;
+  const d = L.dorr, x = d.x, y = sy + d.y;
+  // öppen 0–0,15 s, står öppen till 0,7 s, stängs till 0,9 s; bredden i jämna steg om 2 bildpunkter
+  const o = a < 0.15 ? a / 0.15 : a < 0.7 ? 1 : Math.max(0, 1 - (a - 0.7) / 0.2);
+  if (o > 0) {
+    const bw = Math.max(2, Math.round(d.w * (1 - 0.8 * o) / 2) * 2);
+    // dörröppningen: kvällsljus och hamnen utanför
+    rect(x, y, d.w, d.h, '#f6d9a0'); rect(x, y, d.w, 20, '#9ad0e8'); rect(x, y + 20, d.w, 6, '#5a8ab0');
+    rect(x, y + d.h - 8, d.w, 8, '#c8862a'); rect(x, y, d.w, 1, '#56321e');
+    // dörrbladet vrider sig mot gångjärnet till höger
+    const bx = x + d.w - bw;
+    rect(bx, y, bw, d.h, '#a46a3a'); rect(bx, y, 1, d.h, '#c98e52'); rect(bx + bw - 1, y, 1, d.h, '#7c4a2a');
+    if (bw > 6) { rect(bx + 2, y + 5, bw - 4, 18, '#6cc4e4'); rect(bx + 2, y + 5, bw - 4, 1, '#b8ecf4'); }
+  }
+  // klockan plingar: små ljudstreck på båda sidor som blinkar i takt och tystnar
+  if (a < 0.8 && Math.floor(a * 10) % 2 === 0) {
+    const kx = x + d.w / 2, ky = y - 4, f = '#fff8ec';
+    px(kx - 5, ky - 2, f); px(kx - 6, ky - 3, f); px(kx - 5, ky + 1, f); px(kx - 6, ky + 2, f);
+    px(kx + 4, ky - 2, f); px(kx + 5, ky - 3, f); px(kx + 4, ky + 1, f); px(kx + 5, ky + 2, f);
+  }
+}
 export function ritaScen(t, kunder, H = {}) {
   const nyckel = [L.w, L.h, byggt('dekor'), byggt('lampor'), byggt('hall')].join();
   if (nyckel !== bakNyckel) { bakNyckel = nyckel; mobler.clear(); ritaBakgrund(); }
   const sy = L.sy, fy = L.fy;
   bild(bakgrund, 0, sy);
+  ritaDorr(sy);
   // hyllorna med paket
   for (let i = 0; i < 4; i++) {
     const hy = L.hylla[i], har = harHylla(i), x = hy.x, y = sy + hy.y;

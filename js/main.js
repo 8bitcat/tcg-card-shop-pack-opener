@@ -8,7 +8,7 @@ import { S, nySpelare, spara, markeraDag, speldagar, idag, ager, niva, rykte, ge
   utmanareKlar, ladaErbjudande, svitNu, inkomstFaktor, byggt, harKort, oppnaSerier } from './lager.js';
 import { KOP, XP, LADA, UPPLAS, STAMKUNDER } from './data.js';
 import { KORT, ELEMENT, GLANSER, FORSTA_PAKETET } from './kort.js';
-import { L, layout, ritaScen } from './scen.js';
+import { L, layout, ritaScen, dorrOppnas } from './scen.js';
 import { B, butikHandelser, uppdateraButik, budKlart, krokSamlare, bortaForsaljning, flyttext } from './butik.js';
 import { O, oppnaHandelser, startaOppning, ritaOppning } from './oppna.js';
 import { nyDuell, motLek, slumpFran } from './duell.js';
@@ -128,7 +128,7 @@ function budSvar(k, salj) {
   if (b.plats < 0 && guideSteg() === null) erbjudanden();
 }
 butikHandelser({
-  dorr: () => { if (G.var === 'butik') ljud.spela('door'); },
+  dorr: () => { if (G.var === 'butik') { ljud.spela('door'); dorrOppnas(); } },
   tomHylla: (e) => {
     const nu = performance.now();
     if (G.var === 'butik' && !oppen() && nu - G.tomT > 20000) { G.tomT = nu; toast(totaltLager() === 0 ? T(['The shelves are empty. Tap Order to buy a box!', 'Hyllorna är tomma. Tryck på Beställ och köp en låda!']) : T(['A customer wanted the {0}, but the shelf is empty!', 'En kund ville ha {0}, men hyllan är tom!'], T(ELEMENT[e].serie)), PAL.ora0); }
