@@ -3,7 +3,7 @@
 // Det stora paketet (64×88) ritas här i samma pixelstorlek som allt annat; varelsen i fönstret är seriens legend.
 import { g, V, PAL, rect, px, bild, skriv, stycke, knapp, zon, textW, pek } from './skarm.js';
 import * as GR from './grafik.js';
-import { KORT, ELEMENT, SALLSYNT, GLANSER, ODDS, oppnaPaket, TEMAN, TEMA_START, TEMA_ODDS } from './kort.js';
+import { KORT, ELEMENT, SALLSYNT, GLANSER, ODDS, oppnaPaket, TEMAN, TEMA_START, TEMA_ODDS, EXP, EXP_MASKOT } from './kort.js';
 import { S, laggTillKort, geXp, spara } from './lager.js';
 import { XP } from './data.js';
 import { T, tal } from './sprak.js';
@@ -41,7 +41,7 @@ function storPaket(e, rivet, kanter = true) {
   if (steg > 0 && kanter) for (let i = 0; i < 4; i++) P.rect(8 + i * 13, topp - 2, 10, 3, 0xfff8ec);   // kortkanter sticker upp
   P.kontur();
   const c = P.canvas();
-  const v = GR.varelse(tm ? TEMA_START + O.tema * 15 + tm.e * 3 + 2 : e * 15 + e * 3 + 2);
+  const v = GR.varelse(tm ? TEMA_START + O.tema * 15 + tm.e * 3 + 2 : e === EXP ? EXP_MASKOT + 2 : e * 15 + e * 3 + 2);
   if (v) c.getContext('2d').drawImage(v, Math.round(32 - v.width / 2), Math.round(40 - v.height / 2));
   storCache.set(k, c);
   return c;

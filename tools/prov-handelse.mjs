@@ -29,7 +29,7 @@ await pg.waitForTimeout(800);
 await pg.screenshot({ path: `shots/handelse-5-klar-${lang}.png` });
 const b = await pg.evaluate(async () => ({ fas: (await import('/js/oppna.js')).O.fas, album: window.__S.album.filter((id) => id >= 75).length, paket: window.__S.handelse.paket }));
 await tryck('oppna_klar', 500);
-await pg.evaluate(() => { while (window.__R.namn) window.__stang(); window.__visa('album', { e: 5 }); });
+await pg.evaluate(() => { while (window.__R.namn) window.__stang(); window.__visa('album', { e: 6 }); });
 await pg.waitForTimeout(500);
 await pg.screenshot({ path: `shots/handelse-6-album-${lang}.png` });
 console.log('efter gåva+köp:', JSON.stringify(a), 'efter öppning:', JSON.stringify(b));

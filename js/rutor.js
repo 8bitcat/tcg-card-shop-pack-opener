@@ -6,7 +6,7 @@ import * as GR from './grafik.js';
 import { S, spara, ager, niva, rykte, serieOppen, ladaPris, kopLada, hyllPris, kanBygga, byggt, bygg, vitrinPlatser, vitrinLagg, vitrinTa,
   albumAntal, temaAntal, TEMA_PRIS, kortVarde, kanGraderas, GRAD_PRIS, harKort, antalAv, dubbletter, saljDubbletter, sidaAntal, sidaKomplett, bastaLeken, LEK_STORLEK, gavaKlar, svitNu, utmanareKlar, nyasteSerie, totaltLager, ladaErbjudande, marknad, hetSerie, dubVarde, dagIndex, harInred, inreda, kanNagotInredas } from './lager.js';
 import { SERIE, LADA, PRISNIVA, BYGG, BYGGORDNING, INRED, INREDORDNING, KOP, KOPORDNING, GAVOR, UPPLAS, prisFor } from './data.js';
-import { KORT, ELEMENT, SALLSYNT, FORMER, ODDS, ANTAL, serieKort, GLANSER, TEMAN, temaKort, TEMA_ODDS, TEMA_START } from './kort.js';
+import { KORT, ELEMENT, SALLSYNT, FORMER, ODDS, ANTAL, serieKort, GLANSER, TEMAN, temaKort, TEMA_ODDS, TEMA_START, SERIE_ID, EXP } from './kort.js';
 import { T, tal, SPRAKLISTA, SPRAK, sprakNamn, bytSprak } from './sprak.js';
 
 export const R = { namn: null, data: null, ko: [], t0: 0, box: null, stanger: null, yttre: 0 };
@@ -125,8 +125,8 @@ const RUTA = {
     const i = d.i, r = ram(236, 262, i === 3 ? T(KOP.glanshylla.namn) : T(['Shelf {0}', 'Hylla {0}'], i + 1));
     let y = r.iy;
     skriv(T(['Series on this shelf', 'Serie på hyllan']), r.ix, y, { color: ink2 }); y += 11;
-    const bw = Math.floor((r.iw - 8) / 5);
-    for (let e = 0; e < 5; e++) {
+    const bw = Math.floor((r.iw - 10) / 6);
+    for (let e = 0; e < 6; e++) {
       const x = r.ix + e * (bw + 2), oppnad = serieOppen(e), vald = S.hyllor[i] === e;
       knapp('hs_' + e, x, y, bw, 32, '', () => {
         if (!oppnad) return H.saknas?.(T(['Unlocks at reputation {0}', 'Låses upp vid rykte {0}'], SERIE[e].rykte));
@@ -159,8 +159,8 @@ const RUTA = {
     const r = ram(240, 300, T(['Wholesaler', 'Grossisten']), { bandFarg: PAL.tra3 });
     let y = r.iy;
     y += stycke(T(['A box has {0} packs. Customers buy them from the shelves, and you can open packs yourself.', 'En låda har {0} paket. Kunderna köper dem från hyllorna, och du kan öppna paket själv.'], LADA), r.ix, y, r.iw, { color: ink2 }) + 3;
-    const h = Math.max(30, Math.min(38, Math.floor((r.y + r.h - y - 46) / 5) - 3));
-    for (let e = 0; e < 5; e++) {
+    const h = Math.max(28, Math.min(38, Math.floor((r.y + r.h - y - 46) / 6) - 3));
+    for (let e = 0; e < 6; e++) {
       const oppnad = serieOppen(e), c = ladaPris(e);
       rad(r.ix - 2, y, r.iw + 4, h);
       if (oppnad) bild(GR.lada(e), r.ix, y + Math.floor((h - 24) / 2)); else bild(GR.ikon('las'), r.ix + 12, y + Math.floor(h / 2) - 6);
@@ -177,7 +177,7 @@ const RUTA = {
 
   // ===== välj vilket paket som öppnas =====
   oppnaVal() {
-    const serier = [0, 1, 2, 3, 4].filter((e) => S.lager[e] > 0);
+    const serier = SERIE_ID.filter((e) => S.lager[e] > 0);
     const r = ram(220, 64 + Math.max(1, serier.length) * 34, T(['Open a pack', 'Öppna ett paket']));
     let y = r.iy;
     if (!serier.length) {
@@ -228,23 +228,23 @@ const RUTA = {
   album(d, t) {
     const r = ram(Math.min(V.W - 8, 250), V.H - V.top - V.bot - 30, T(['Album {0}/{1}', 'Album {0}/{1}'], albumAntal(), ANTAL), { bandFarg: PAL.plo2 });
     const e = d.e ?? 0, hm = H.handelse.nu().m;
-    const tw = Math.floor((r.iw - 10) / 6);
-    // sjätte fliken: månadens glansserie (s2)
-    { const x = r.ix + 5 * (tw + 2), vald = e === 5; knapp('flik_5', x, r.iy - 4, tw, 22, '', () => { d.e = 5; d.sy = 0; }, { farg: vald ? 'gul' : 'papp' }); rect(x + 4, r.iy + 2, 8, 8, TEMAN[hm].ramp[2]); px(x + 6, r.iy + 4, PAL.vit); px(x + 9, r.iy + 7, PAL.vit); skriv(`${temaAntal(hm)}`, x + tw - 4, r.iy + 1, { align: 'r', color: temaAntal(hm) === 15 ? PAL.filt3 : ink2 }); }
-    for (let i = 0; i < 5; i++) {
+    const tw = Math.floor((r.iw - 12) / 7);
+    // sjunde fliken: månadens glansserie (s2); den sjätte är expansionen Stjärnfallet (s8)
+    { const x = r.ix + 6 * (tw + 2), vald = e === 6; knapp('flik_6', x, r.iy - 4, tw, 22, '', () => { d.e = 6; d.sy = 0; }, { farg: vald ? 'gul' : 'papp' }); rect(x + 4, r.iy + 2, 8, 8, TEMAN[hm].ramp[2]); px(x + 6, r.iy + 4, PAL.vit); px(x + 9, r.iy + 7, PAL.vit); skriv(`${temaAntal(hm)}`, x + tw - 4, r.iy + 1, { align: 'r', color: temaAntal(hm) === 15 ? PAL.filt3 : ink2 }); }
+    for (let i = 0; i < 6; i++) {
       const x = r.ix + i * (tw + 2), vald = i === e, komplett = sidaKomplett(i);
       knapp('flik_' + i, x, r.iy - 4, tw, 22, '', () => { d.e = i; d.sy = 0; }, { farg: vald ? 'gul' : 'papp' });
       bild(GR.elementIkon(i), x + 4, r.iy + 2);
       skriv(`${sidaAntal(i)}`, x + tw - 4, r.iy + 1, { align: 'r', color: komplett ? PAL.filt3 : ink2 });
     }
     let y = r.iy + 22;
-    if (e === 5) {
+    if (e === 6) {
       const klar = temaAntal(hm) === 15;
       skriv(T(TEMAN[hm].namn) + (klar ? ' ✓' : ''), r.ix, y, { color: klar ? PAL.gul4 : ink });
       skriv(T(['Page reward {0}', 'Sidans pris {0}'], tal(10000)), r.ix + r.iw, y, { align: 'r', color: S.sidor['t' + hm] ? PAL.filt3 : ink2 });
     } else {
       skriv(T(ELEMENT[e].serie) + (sidaKomplett(e) ? ' ✓' : ''), r.ix, y, { color: sidaKomplett(e) ? PAL.gul4 : ink });
-      skriv(T(['Page reward {0}', 'Sidans pris {0}'], tal(2000 * (e + 1))), r.ix + r.iw, y, { align: 'r', color: S.sidor[e] ? PAL.filt3 : ink2 });
+      skriv(T(['Page reward {0}', 'Sidans pris {0}'], tal(e === EXP ? 25000 : 2000 * (e + 1))), r.ix + r.iw, y, { align: 'r', color: S.sidor[e] ? PAL.filt3 : ink2 });
       // marknaden i dag (s7): procent av det vanliga värdet och pil mot i går
       const m = marknad(e), ig = marknad(e, dagIndex() - 1), het = hetSerie() === e;
       y += 11;
@@ -252,7 +252,7 @@ const RUTA = {
       skriv(het ? T(['HOT today! Cards worth {0}%', 'HET i dag! Korten värda {0} %'], Math.round(m * 100)) : T(['Market today: {0}%', 'Marknaden i dag: {0} %'], Math.round(m * 100)) + (pil ? ' ' + pil : ''), r.ix, y, { color: het ? PAL.ora3 : m >= 1 ? PAL.filt3 : ink2 });
     }
     y += 12;
-    const lista = (e === 5 ? temaKort(hm) : serieKort(e)).map((c) => c.id);
+    const lista = (e === 6 ? temaKort(hm) : serieKort(e)).map((c) => c.id);
     const tips = ager('samlarparm') || ager('butiksagare');
     kortNat(r, y, r.y + r.h - y - 10, lista, {
       rita: (id, x, yy) => {

@@ -1,6 +1,6 @@
 // TCG Card Shop – det som sparas (localStorage) och butikens ekonomi: lager, hyllor, vitrin, kort, rykte, gåvor och köp.
 import { SERIE, LADA, BYGG, INRED, KOP, GAVOR, rykteNiva, XP, PRISNIVA, prisFor, DUELL_VINSTER_PER_DAG } from './data.js';
-import { KORT, STARTLEK, serieKort, ANTAL, temaNu, temaKort } from './kort.js';
+import { KORT, STARTLEK, serieKort, ANTAL, temaNu, temaKort, SERIE_ID, iAlbumet } from './kort.js';
 
 const NYCKEL = 'tcgcardshop.spar';
 const DAG = 864e5;
@@ -10,8 +10,8 @@ function ny() {
   for (const id of STARTLEK) kort[id] = 1;
   return {
     v: 1, skapad: Date.now(), mynt: 500, xp: 0,
-    lager: [0, 0, 0, 0, 0],             // paket i lagret per serie
-    pris: [1, 1, 1, 1, 1],              // prisnivå per serie (0 lågt, 1 lagom, 2 högt)
+    lager: [0, 0, 0, 0, 0, 0],          // paket i lagret per serie (index 5 = expansionen)
+    pris: [1, 1, 1, 1, 1, 1],             // prisnivå per serie (0 lågt, 1 lagom, 2 högt)
     hyllor: [0, -1, -1, -1],            // vilken serie varje hylla visar (-1 = tom). Index 3 = Glanshyllan.
     bygg: {},
     kort, album: [...STARTLEK],         // kort = antal ex per id, album = alla kort man någonsin haft
@@ -37,6 +37,8 @@ function lasIn() {
     if (s && s.v === 1) {
       const b = ny();
       for (const k of Object.keys(b)) if (s[k] === undefined) s[k] = b[k];
+      while (s.lager.length < 6) s.lager.push(0);    // sparfiler från före expansionen
+      while (s.pris.length < 6) s.pris.push(1);
       for (const k of ['duell', 'gava', 'svit', 'kop', 'erbj', 'guide', 'ljud', 'bygg', 'sidor', 'kort', 'handelse', 'byten', 'betyg', 'inred']) s[k] = { ...b[k], ...(s[k] || {}) };
       return s;
     }
@@ -92,7 +94,7 @@ export function geXp(n) {
   return efter > fore ? efter : 0;
 }
 export const serieOppen = (e) => niva() >= SERIE[e].rykte;
-export const oppnaSerier = () => [0, 1, 2, 3, 4].filter(serieOppen);
+export const oppnaSerier = () => SERIE_ID.filter(serieOppen);
 export const nyasteSerie = () => Math.max(...oppnaSerier());
 
 // ---------- köp och mynt ----------
@@ -148,7 +150,7 @@ export const ladaPris = (e) => SERIE[e].inkop * LADA;
 // butiksbiträdet (rapporten s1): när hyllorna är tomma beställer det en låda av hylla 1:s serie (annars den senaste öppna)
 export function bitradeBestall() {
   if (!byggt('bitrade')) return -1;
-  const oppna = [0, 1, 2, 3, 4].filter((e) => serieOppen(e));
+  const oppna = SERIE_ID.filter((e) => serieOppen(e));
   const e = S.hyllor[0] >= 0 && serieOppen(S.hyllor[0]) ? S.hyllor[0] : oppna[oppna.length - 1];
   if (e == null || !kopLada(e)) return -1;
   S.bitradeLador = (S.bitradeLador || 0) + 1;
@@ -169,7 +171,7 @@ export function fyllHyllor() {
     if (!harHylla(i)) continue;
     const e = S.hyllor[i];
     if (e >= 0 && S.lager[e] > 0) continue;
-    const ny = [0, 1, 2, 3, 4].filter((x) => S.lager[x] > 0 && !S.hyllor.some((h, j) => j !== i && harHylla(j) && h === x)).sort((a, b) => S.lager[b] - S.lager[a])[0];
+    const ny = SERIE_ID.filter((x) => S.lager[x] > 0 && !S.hyllor.some((h, j) => j !== i && harHylla(j) && h === x)).sort((a, b) => S.lager[b] - S.lager[a])[0];
     if (ny != null) { S.hyllor[i] = ny; andrat = true; }
   }
   if (andrat) spara();
@@ -201,11 +203,11 @@ export const dagIndex = (t = Date.now()) => Math.floor(new Date(idag(t) + 'T12:0
 const hashTal = (a) => { let x = Math.imul(a | 0, 2654435761) >>> 0; x ^= x >>> 13; x = Math.imul(x, 1274126177) >>> 0; x ^= x >>> 16; return (x >>> 0) / 4294967296; };
 export function hetSerie(dn = dagIndex()) { const o = oppnaSerier(); return o.length >= 2 ? o[Math.floor(hashTal(dn * 13 + 7) * o.length)] : -1; }
 export function marknad(e, dn = dagIndex()) {
-  if (e == null || e < 0 || e > 4) return 1;
+  if (e == null || e < 0 || e > 5) return 1;
   if (hetSerie(dn) === e) return 1.5;
   return Math.round((0.8 + hashTal(dn * 31 + e * 101 + 5) * 0.45) * 20) / 20;
 }
-const mk = (id) => (KORT[id].tema != null ? 1 : marknad(KORT[id].e));
+const mk = (id) => (KORT[id].tema != null ? 1 : marknad(KORT[id].serie));
 export const dubVarde = (id) => Math.max(1, Math.round(KORT[id].varde * mk(id)));
 export const kortVarde = (id) => Math.round(KORT[id].varde * mk(id) * (S.betyg[id] ? betygFaktor(S.betyg[id]) : 1));
 export const kanGraderas = (id) => !!KORT[id] && (KORT[id].sallsynt === 'glans' || KORT[id].sallsynt === 'legend') && (S.kort[id] | 0) > 0 && !S.betyg[id] && !S.gradering;
@@ -225,7 +227,7 @@ export function graderingKlar(slump = Math.random) {
   spara(true);
   return { id: gr.id, b };
 }
-export const albumAntal = () => S.album.filter((id) => id < ANTAL).length;
+export const albumAntal = () => S.album.filter(iAlbumet).length;
 // ---------- månadens glansserie (rapporten s2, grundregel 11) ----------
 export const TEMA_PRIS = 600, UPPDRAG_PAKET = 15;
 export function handelseNu(nu = new Date()) {

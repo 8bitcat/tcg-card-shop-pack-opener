@@ -9,6 +9,7 @@ export const SERIE = [
   { inkop: 42, pris: 90, rykte: 5 },
   { inkop: 56, pris: 120, rykte: 7 },
   { inkop: 72, pris: 150, rykte: 9 },
+  { inkop: 90, pris: 190, rykte: 11 },   // expansionen Stjärnfallet (s8)
 ];
 // prisnivåerna på hyllan: faktor på det rekommenderade priset och chansen att en kund köper
 export const PRISNIVA = [
@@ -60,6 +61,7 @@ export const UPPLAS = [
   { niva: 7, typ: 'serie', e: 3 },
   { niva: 9, typ: 'serie', e: 4 },
   { niva: 10, typ: 'hall', namn: ['Tournament hall', 'Turneringshall'] },
+  { niva: 11, typ: 'serie', e: 5 },
 ];
 
 // kunderna: sekunder mellan två kunder i grunden, och hur många paket en kund köper

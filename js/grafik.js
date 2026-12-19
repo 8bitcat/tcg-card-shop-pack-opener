@@ -6,7 +6,7 @@
 //   baksida(holo)       48×64 kortets baksida           silhuett(id)      48×64 kort man inte har
 //   varelse(id)         varelsen ensam (≤ 40×30)        paket(e, rivet)   32×44 boosterpaket
 //   lada(e)             36×24 grossistens kartong       ikon(namn)        12×12   elementIkon(e) 8×8
-import { KORT, ELEMENT, KROPP, SALLSYNT, GLANSER, TEMAN } from './kort.js';
+import { KORT, ELEMENT, KROPP, SALLSYNT, GLANSER, TEMAN, EXP, EXP_MASKOT } from './kort.js';
 import { text } from './font.js';
 
 const A = () => window.ARK;
@@ -440,6 +440,238 @@ const KROPPAR = {
       return { svans: null, svansar: [[3, 15], [9, 4], [23, 5]], rygg: [[18, 15]], top: [28, 0], mitt: [22, 22], panna: [28, 5] };
     },
   ],
+  // ---------- expansionen Stjärnfallet (rapporten s8): krabba, hjort, groda, orm, katt ----------
+  krabba: [
+    (v) => { // liten krabba framifrån
+      const { S, m } = v;
+      for (const [a, b] of [[14, 24], [13, 26], [26, 24], [27, 26]]) S.line(a, b, a < 20 ? a - 3 : a + 3, b + 2, m.fjarr);
+      S.ell(20, 23, 6.5, 4.2, m.kropp);
+      S.ell(20, 25, 4, 1.4, m.mage);
+      S.line(17, 19, 17, 16, m.fram); S.line(23, 19, 23, 16, m.fram);
+      oga(v, 16, 14); oga(v, 22, 14);
+      S.line(14, 22, 11, 19, m.fram, 2); S.line(26, 22, 29, 19, m.fram, 2);
+      S.ell(10, 17, 2.8, 2.4, m.fram); S.ell(30, 17, 2.8, 2.4, m.fram);
+      S.px(9, 15, 0); S.px(10, 15, 0); S.px(30, 15, 0); S.px(31, 15, 0);
+      S.line(19, 25, 21, 25, m.mun); S.px(15, 24, m.kind); S.px(25, 24, m.kind);
+      return { svans: null, rygg: [[16, 20], [24, 20]], top: [20, 18], mitt: [20, 23], panna: [19, 20] };
+    },
+    (v) => { // krabba med lyfta klor
+      const { S, m } = v;
+      for (let i = 0; i < 3; i++) { S.line(12 - i, 23 + i, 6 - i, 26 + i, m.fjarr); S.line(28 + i, 23 + i, 34 + i, 26 + i, m.fjarr); }
+      S.ell(20, 22, 9, 5, m.kropp);
+      S.ell(20, 24.5, 6, 1.8, m.mage);
+      for (const x of [15, 20, 25]) S.px(x, 19, m.morkPlatt);
+      S.line(17, 17, 16, 13, m.fram); S.line(23, 17, 24, 13, m.fram);
+      oga(v, 15, 11); oga(v, 23, 11);
+      S.line(13, 20, 9, 14, m.fram, 2); S.line(27, 20, 31, 14, m.fram, 2);
+      S.ell(8, 10.5, 3.6, 3.6, m.fram); S.ell(32, 10.5, 3.6, 3.6, m.fram);
+      S.poly([[6, 6], [9, 9], [6, 10]], 0); S.poly([[34, 6], [31, 9], [34, 10]], 0);
+      S.line(18, 24, 22, 24, m.mun);
+      return { svans: null, rygg: [[14, 18], [26, 18]], top: [20, 16], mitt: [20, 22], panna: [19, 18] };
+    },
+    (v) => { // carcinos: pansarkrabba med taggar
+      const { S, m } = v;
+      for (let i = 0; i < 3; i++) { S.line(10 - i, 23 + i, 3 - i, 27 + i, m.fjarr); S.line(30 + i, 23 + i, 37 + i, 27 + i, m.fjarr); }
+      S.ell(20, 21, 12, 6.5, m.kropp);
+      for (const x of [12, 16, 20, 24, 28]) S.poly([[x - 2, 16], [x, 11 + (x === 20 ? -2 : 0)], [x + 2, 16]], m.kropp);
+      S.ell(20, 24.5, 8, 2.4, m.mage);
+      for (const [x, y] of [[14, 19], [20, 18], [26, 19], [17, 21], [23, 21]]) S.px(x, y, m.morkPlatt);
+      S.line(16, 16, 15, 10, m.fram); S.line(24, 16, 25, 10, m.fram);
+      oga(v, 14, 8, 1); oga(v, 24, 8, -1);
+      S.line(10, 18, 6, 12, m.fram, 3); S.line(30, 18, 34, 12, m.fram, 3);
+      S.ell(5, 8, 4.8, 4.6, m.fram); S.ell(35, 8, 4.8, 4.6, m.fram);
+      S.poly([[2, 2], [6, 7], [1, 8]], 0); S.poly([[38, 2], [34, 7], [39, 8]], 0);
+      S.line(17, 23, 23, 23, m.mun);
+      return { svans: null, rygg: [[13, 16], [27, 16]], top: [20, 9], mitt: [20, 21], panna: [19, 17] };
+    },
+  ],
+  hjort: [
+    (v) => { // hjortkalv med prickar
+      const { S, m } = v;
+      S.line(14, 22, 14, 28, m.fjarr); S.line(22, 22, 22, 28, m.fjarr);
+      S.ell(10, 18, 1.6, 1.4, m.kropp);
+      S.ell(18, 20, 7, 4, m.kropp);
+      S.ell(18, 22.5, 5, 1.4, m.mage);
+      S.line(16, 22, 16, 28, m.fram); S.line(24, 22, 24, 28, m.fram);
+      S.taper([[23, 18, 2.2], [26, 13, 1.8]], m.fram);
+      S.poly([[25, 10], [22, 6], [26, 8]], m.fram);
+      S.ell(28, 11.5, 3.6, 3, m.fram);
+      S.ell(31, 13, 2, 1.5, m.framMage);
+      S.px(32, 12, m.mun);
+      oga(v, 28, 10);
+      for (const [x, y] of [[15, 18], [18, 17], [21, 18], [17, 20]]) S.px(x, y, m.ljusPlatt);
+      return { svans: [10, 17], rygg: [[15, 16], [20, 16]], top: [27, 7], mitt: [18, 20], panna: [27, 9] };
+    },
+    (v) => { // hjort med horn
+      const { S, m } = v;
+      S.rect(12, 21, 2, 7, m.fjarr); S.rect(22, 21, 2, 7, m.fjarr);
+      S.ell(7, 15.5, 1.6, 1.6, m.ljusPlatt);
+      S.ell(17, 18, 9, 4.6, m.kropp);
+      S.ell(17, 21, 6.5, 1.6, m.mage);
+      S.rect(14, 21, 2, 7, m.fram); S.rect(24, 21, 2, 7, m.fram);
+      S.rect(14, 27, 2, 1, m.mun); S.rect(24, 27, 2, 1, m.mun);
+      S.taper([[24, 16, 3], [28, 10, 2.4]], m.fram);
+      S.ell(30.5, 8.5, 3.8, 3, m.fram);
+      S.ell(34, 10, 2.2, 1.6, m.framMage);
+      S.px(35.5, 9.5, m.mun);
+      S.poly([[28, 7], [25, 4], [29, 5]], m.fram);
+      S.line(30, 5, 29, 1, m.tra); S.line(29, 3, 26, 1, m.tra); S.line(32, 5, 34, 1, m.tra); S.line(33, 3, 36, 2, m.tra);
+      oga(v, 31, 7);
+      return { svans: [7, 14], rygg: [[13, 14], [19, 14]], top: [31, 1], mitt: [17, 18], panna: [30, 6] };
+    },
+    (v) => { // monark: stor hjort med kronhorn och man
+      const { S, m } = v;
+      S.rect(10, 21, 3, 7, m.fjarr); S.rect(22, 21, 3, 7, m.fjarr);
+      S.ell(5, 15, 1.8, 1.8, m.ljusPlatt);
+      S.ell(16, 18, 10, 5.4, m.kropp);
+      S.ell(16, 21.5, 7, 1.8, m.mage);
+      S.rect(12, 21, 3, 7, m.fram); S.rect(24, 21, 3, 7, m.fram);
+      S.rect(12, 27, 3, 1, m.mun); S.rect(24, 27, 3, 1, m.mun);
+      S.taper([[24, 16, 3.6], [28, 11, 3]], m.fram);
+      S.ell(26, 15, 3, 4, m.framMage);
+      S.ell(30.5, 9.5, 4, 3.2, m.fram);
+      S.ell(34.5, 11, 2.4, 1.8, m.framMage);
+      S.px(36, 10.5, m.mun);
+      S.poly([[28, 8], [24, 5], [29, 6]], m.fram);
+      S.line(29, 6, 26, 0, m.tra); S.line(27, 3, 23, 2, m.tra); S.line(28, 1, 25, -1, m.tra);
+      S.line(32, 6, 35, 0, m.tra); S.line(34, 3, 38, 2, m.tra); S.line(35, 1, 38, -1, m.tra);
+      oga(v, 31, 8, 1);
+      return { svans: [5, 14], rygg: [[12, 13], [18, 13]], top: [30, 3], mitt: [16, 18], panna: [30, 7] };
+    },
+  ],
+  groda: [
+    (v) => { // grodyngel som simmar
+      const { S, m } = v;
+      S.taper([[20, 19, 2.4], [14, 18, 1.8], [9, 20, 1.2], [5, 18, 0.8]], m.svans);
+      S.poly([[14, 16], [8, 15], [5, 18], [9, 22], [14, 21]], m.bak);
+      S.ell(24, 19, 6, 5, m.fram);
+      S.ell(25, 21.5, 4, 2, m.framMage);
+      oga(v, 25, 17); oga(v, 28, 17);
+      S.line(26, 21, 29, 21, m.mun); S.px(30, 19, m.kind);
+      return { svans: [6, 17], rygg: [[20, 15], [23, 14]], top: [24, 14], mitt: [24, 19], panna: [24, 15] };
+    },
+    (v) => { // groda som sitter
+      const { S, m } = v;
+      S.ell(13, 24, 4.5, 3.4, m.fjarr);
+      S.ell(19, 22, 8, 5, m.kropp);
+      S.ell(21, 24, 5, 2.6, m.mage);
+      S.ell(14, 25, 4, 2.6, m.fram); S.rect(10, 27, 6, 1, m.fram);
+      S.rect(24, 24, 2, 4, m.fram); S.rect(23, 27, 4, 1, m.fram);
+      S.ell(26, 16.5, 6, 4, m.fram);
+      S.ell(23, 12.5, 2.6, 2.4, m.fram); S.ell(29, 12.5, 2.6, 2.4, m.fram);
+      oga(v, 22, 11); oga(v, 28, 11);
+      S.line(22, 18, 31, 18, m.mun); S.px(31, 17, m.mun);
+      for (const [x, y] of [[15, 20], [18, 19]]) S.px(x, y, m.morkPlatt);
+      return { svans: null, rygg: [[14, 19], [18, 18]], top: [26, 10], mitt: [19, 22], panna: [25, 13] };
+    },
+    (v) => { // paddkung med krona
+      const { S, m } = v;
+      S.ell(10, 24, 6, 4, m.fjarr);
+      S.ell(19, 21, 11, 7, m.kropp);
+      S.ell(21, 24.5, 7, 3, m.mage);
+      S.ell(10, 25, 5, 3.4, m.fram); S.rect(4, 27, 9, 1, m.fram);
+      S.rect(27, 23, 3, 5, m.fram); S.rect(26, 27, 6, 1, m.fram);
+      S.ell(27, 14, 7.5, 5, m.fram);
+      S.ell(23, 9.5, 3, 2.6, m.fram); S.ell(31, 9.5, 3, 2.6, m.fram);
+      oga(v, 22, 8, 1); oga(v, 30, 8, -1);
+      S.line(21, 16, 34, 16, m.mun); S.px(34, 15, m.mun); S.px(21, 15, m.mun);
+      S.rect(24, 3, 7, 2, m.gemMork); S.px(24, 2, m.gemMork); S.px(27, 1, m.gemMork); S.px(30, 2, m.gemMork); S.px(27, 3, m.gem);
+      for (const [x, y] of [[12, 17], [16, 16], [20, 17], [14, 20], [24, 20]]) S.px(x, y, m.morkPlatt);
+      return { svans: null, rygg: [[12, 15], [17, 14]], top: [27, 0], mitt: [19, 21], panna: [26, 11] };
+    },
+  ],
+  orm: [
+    (v) => { // ormunge i en båge
+      const { S, m } = v;
+      S.taper([[6, 26, 0.8], [10, 26, 1.6], [15, 25, 2.2], [19, 22, 2.4], [21, 18, 2.4]], m.kropp);
+      S.ell(15, 26, 3, 0.8, m.mage);
+      S.ell(24, 15.5, 4.2, 3.4, m.fram);
+      S.ell(26, 17.5, 2.6, 1, m.framMage);
+      oga(v, 24, 14);
+      S.line(26, 18, 28, 18, m.mun); S.px(29, 18, m.rosa); S.px(30, 19, m.rosa);
+      for (const [x, y] of [[11, 25], [16, 23], [19, 20]]) S.px(x, y, m.morkPlatt);
+      return { svans: [6, 25], rygg: [[14, 23], [18, 20]], top: [24, 12], mitt: [16, 24], panna: [23, 13] };
+    },
+    (v) => { // orm med huva
+      const { S, m } = v;
+      S.taper([[4, 23, 0.8], [8, 26, 1.6], [14, 27, 2.4], [21, 26, 2.8], [25, 23, 2.8], [24, 18, 2.6], [22, 14, 2.4]], m.kropp);
+      S.ell(16, 27.5, 5, 0.8, m.mage);
+      S.ell(23, 12, 5.5, 4, m.fram);
+      S.ell(24, 13.5, 3, 2.4, m.framMage);
+      S.ell(26, 7.5, 3.8, 3, m.fram);
+      S.ell(28, 9, 2.4, 1, m.framMage);
+      oga(v, 26, 6, 1);
+      S.line(28, 9.5, 30, 9.5, m.mun); S.px(31, 10, m.rosa); S.px(32, 9, m.rosa); S.px(32, 11, m.rosa);
+      for (const [x, y] of [[10, 25], [15, 25], [20, 24], [23, 20]]) S.px(x, y, m.morkPlatt);
+      return { svans: [4, 22], rygg: [[18, 24], [24, 19]], top: [26, 4], mitt: [23, 13], panna: [25, 5] };
+    },
+    (v) => { // wyrm: hoprullad med fenor och horn
+      const { S, m } = v;
+      S.ell(17, 25, 12, 3.6, m.kropp);
+      S.taper([[6, 24, 1], [9, 21, 2], [16, 20, 3], [23, 21, 3]], m.svans2);
+      S.poly([[12, 20], [14, 14], [17, 19]], m.bak); S.poly([[18, 19], [20, 13], [22, 19]], m.bak);
+      S.taper([[24, 23, 3.4], [27, 17, 3.2], [27, 11, 3]], m.fram);
+      S.ell(27, 16, 2, 4, m.framMage);
+      S.ell(30, 7, 4.6, 3.4, m.fram);
+      S.ell(34, 8.5, 2.8, 1.6, m.fram);
+      S.ell(32, 9.5, 3, 0.9, m.framMage);
+      S.line(28, 4, 26, 0, m.framMage); S.line(31, 4, 32, 0, m.framMage);
+      oga(v, 30, 5, 1);
+      S.line(33, 10, 36, 10, m.mun); S.px(37, 11, m.rosa); S.px(38, 10, m.rosa); S.px(38, 12, m.rosa);
+      for (const [x, y] of [[9, 24], [14, 24], [19, 24], [24, 24]]) S.px(x, y, m.morkPlatt);
+      return { svans: [6, 23], rygg: [[14, 19], [20, 18]], top: [30, 2], mitt: [17, 25], panna: [29, 4] };
+    },
+  ],
+  katt: [
+    (v) => { // kattunge som sitter
+      const { S, m } = v;
+      S.taper([[24, 27, 1.4], [28, 26, 1.6], [30, 22, 1.4], [29, 19, 1.1]], m.svans);
+      S.ell(20, 23, 5.4, 4.8, m.kropp);
+      S.ell(20, 24, 2.8, 3.2, m.mage);
+      S.rect(16, 26, 2, 2, m.fram); S.rect(22, 26, 2, 2, m.fram);
+      S.poly([[14, 13], [14, 7], [18, 11]], m.fram); S.poly([[26, 13], [26, 7], [22, 11]], m.fram);
+      S.px(15, 10, m.rosa); S.px(25, 10, m.rosa);
+      S.ell(20, 15, 6.4, 4.6, m.fram);
+      S.ell(20, 17, 2.4, 1.4, m.framMage);
+      S.px(20, 16, m.rosa); S.px(19, 18, m.mun); S.px(21, 18, m.mun);
+      oga(v, 16, 14); oga(v, 23, 14); S.px(15, 17, m.kind); S.px(25, 17, m.kind);
+      return { svans: [29, 18], rygg: [[17, 19], [23, 19]], top: [20, 10], mitt: [20, 23], panna: [19, 12] };
+    },
+    (v) => { // lodjur som går
+      const { S, m } = v;
+      S.taper([[9, 17, 1.6], [6, 15, 1.4], [5, 12, 1.2]], m.svans);
+      S.rect(12, 21, 2, 7, m.fjarr); S.rect(23, 21, 2, 7, m.fjarr);
+      S.ell(18, 18.5, 9, 4, m.kropp);
+      S.ell(18, 21, 6, 1.4, m.mage);
+      S.rect(14, 21, 2, 7, m.fram); S.rect(25, 21, 2, 7, m.fram);
+      S.rect(14, 27, 3, 1, m.mun); S.rect(25, 27, 3, 1, m.mun);
+      S.ell(29.5, 14, 4.6, 4, m.fram);
+      S.poly([[27, 11], [27, 5], [30, 10]], m.fram); S.poly([[31, 10], [33, 5], [34, 11]], m.fram);
+      S.px(27, 4, m.mun); S.px(33, 4, m.mun);
+      S.ell(32, 16, 2.6, 1.6, m.framMage);
+      S.px(34, 15, m.rosa); S.px(33, 17, m.mun);
+      oga(v, 30, 13);
+      for (const [x, y] of [[14, 17], [18, 16], [22, 17]]) S.px(x, y, m.morkPlatt);
+      return { svans: [5, 11], rygg: [[14, 15], [20, 15]], top: [30, 5], mitt: [18, 18], panna: [29, 11] };
+    },
+    (v) => { // panthera: stor katt som smyger
+      const { S, m } = v;
+      S.taper([[8, 19, 2], [4, 17, 1.8], [2, 12, 1.6], [3, 8, 1.4], [6, 6, 1.1]], m.svans);
+      S.rect(10, 21, 3, 7, m.fjarr); S.rect(23, 21, 3, 7, m.fjarr);
+      S.ell(17, 18.5, 10.5, 4.8, m.kropp);
+      S.ell(17, 21.5, 7.5, 1.6, m.mage);
+      S.rect(12, 21, 3, 7, m.fram); S.rect(25, 21, 3, 7, m.fram);
+      S.rect(12, 27, 4, 1, m.mun); S.rect(25, 27, 4, 1, m.mun);
+      S.taper([[25, 17, 3.4], [29, 14, 3.2]], m.fram);
+      S.ell(31, 12.5, 5, 4.2, m.fram);
+      S.poly([[28, 9], [28, 4], [31, 8]], m.fram); S.poly([[32, 8], [35, 4], [35, 10]], m.fram);
+      S.ell(35, 14.5, 2.8, 1.8, m.framMage);
+      S.px(37, 13.5, m.rosa); S.line(35, 16, 37, 16, m.mun);
+      oga(v, 32, 11, 1);
+      for (const [x, y] of [[11, 16], [15, 15], [19, 15], [23, 16], [13, 19], [21, 19]]) S.px(x, y, m.morkPlatt);
+      return { svans: [6, 5], rygg: [[13, 14], [19, 14]], top: [31, 4], mitt: [17, 18], panna: [30, 9] };
+    },
+  ],
 };
 
 // smycke på elementets egen varelse (legend): en guldsten på pannan och små guldklor
@@ -567,6 +799,10 @@ export function kortBild(id) {
     streck(P, id, 7, 40, 34);
     // nedre raden: elementet och sällsyntheten
     P.rect(13, 55, 5, 5, rr[4]); P.rect(14, 56, 3, 3, H(SALLSYNT[c.sallsynt].farg)); P.px(14, 56, H(VIT));
+    if (c.exp) {   // Stjärnfallet (s8): glitter i ramen och en liten stjärna som setmärke
+      for (const [x, y] of [[1, 9], [1, 24], [46, 14], [46, 30], [10, 1], [30, 1], [1, 44], [46, 46], [24, 62]]) { P.px(x, y, H('#fff4b0')); }
+      P.rect(21, 55, 1, 5, H('#f6d050')); P.rect(19, 57, 5, 1, H('#f6d050')); P.rect(20, 56, 3, 3, H('#f6d050')); P.px(21, 57, H(VIT));
+    }
     P.canvas(cv);
     g.drawImage(varelseFull(id), 4, 4);
     g.drawImage(elementIkon(c.e), 4, 54);
@@ -687,7 +923,7 @@ export function paket(e, rivet = 0) {
     }
     P.kontur();
     P.canvas(cv);
-    const lv = varelse(e * 15 + e * 3);   // seriens egen varelse i steg 1
+    const lv = varelse(e === EXP ? EXP_MASKOT : e * 15 + e * 3);   // seriens egen varelse i steg 1
     g.save(); g.beginPath(); g.rect(7, 10, 18, 16); g.clip();
     const vx = lv.width <= 18 ? Math.round(16 - lv.width / 2) : 25 - lv.width;
     g.drawImage(lv, vx, 25 - lv.height); g.restore();
@@ -758,6 +994,8 @@ const EI = [
   (P) => { P.linje(5, 1, 3, 4, H('#f6d050')); P.linje(3, 4, 5, 4, H('#f6d050')); P.linje(5, 4, 3, 6, H('#f6d050')); P.px(4, 1, H('#fff4a8')); },
   (P) => { P.ellips(4, 5, 2, 2, H('#4cb0cc')); P.px(4, 2, H('#4cb0cc')); P.rect(3, 3, 3, 1, H('#4cb0cc')); P.px(3, 4, H('#e0fcff')); },
   (P) => { P.ellips(4, 4, 2.5, 2.5, H('#e2c4f0')); P.ellips(5, 3.5, 2, 2, -1); for (const [a, b] of [[5, 2], [6, 3], [5, 3], [6, 4], [5, 4]]) P.px(a, b, -1); },
+  // expansionen: en fallande stjärna
+  (P) => { P.rect(3, 1, 1, 5, H('#f6d050')); P.rect(1, 3, 5, 1, H('#f6d050')); P.rect(2, 2, 3, 3, H('#f6d050')); P.px(3, 3, H('#fff8ec')); P.px(5, 5, H('#c8a8f0')); P.px(6, 6, H('#c8a8f0')); P.px(7, 7, H('#7a5cc8')); },
 ];
 export function elementIkon(e) {
   return minns('e' + e, () => {

@@ -78,12 +78,21 @@ export function banKraft(D, b, extra = null) {
     if (c.form === 'odla' && egna.length === 1) k += 2;
     if (c.form === 'mal' && b === 1) k += 2;
     k += egna.filter((o) => o !== id && KORT[o].form === 'uggla').length;
+    // expansionen (s8)
+    if (c.form === 'krabba' && b !== 1) k += 1;
+    if (c.form === 'hjort') k += egna.length - 1;
+    if (c.form === 'groda' && andra.length > egna.length) k += 2;
+    if (c.form === 'katt' && andra.length === 0) k += 2;
     return k;
   };
   const kj = jagK.map((id) => bas(id, jagK, motK)), km = motK.map((id) => bas(id, motK, jagK));
   // räven: -1 på det starkaste motståndarkortet, en gång per räv
-  const rav = (egna, andraK) => { for (const id of egna) if (KORT[id].form === 'rav' && andraK.length) { const i = andraK.indexOf(Math.max(...andraK)); andraK[i] -= 1; } };
-  rav(jagK, km); rav(motK, kj);
+  // krabbans skal: räven väljer bland korten som inte är krabbor
+  const rav = (egna, andraK, andraId) => { for (const id of egna) if (KORT[id].form === 'rav') { const ok = andraK.map((x, i) => (KORT[andraId[i]].form === 'krabba' ? -Infinity : x)); const max = Math.max(...ok); if (max > -Infinity) andraK[ok.indexOf(max)] -= 1; } };
+  rav(jagK, km, motK); rav(motK, kj, jagK);
+  // ormens gift: -1 på varje motståndarkort i banan, en gång per orm
+  const orm = (egna, andraK) => { for (const id of egna) if (KORT[id].form === 'orm') for (let i = 0; i < andraK.length; i++) andraK[i] -= 1; };
+  orm(jagK, km); orm(motK, kj);
   const sj = kj.reduce((a, x) => a + Math.max(0, x), 0), sm = km.reduce((a, x) => a + Math.max(0, x), 0);
   return { jag: kj, mot: km, sj, sm };
 }

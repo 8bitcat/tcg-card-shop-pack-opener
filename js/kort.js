@@ -7,7 +7,12 @@
 //   sallsynt: 'vanlig' | 'ovanlig' | 'sallsynt' | 'glans' | 'legend'
 //   form: kroppens egenskap i duellen (se FORMER)
 
-export const ANTAL = 75;
+export const ANTAL = 150;     // albumet: grundserierna (0–74) och expansionen Stjärnfallet (135–209)
+export const BAS = 75;
+// expansionen (rapporten s8): de 75 korten som återstår av konceptets 150. Serie 5 i butiken, fem nya kroppar
+// (krabba, hjort, groda, orm, katt) i alla fem element. Kortens id = 135 + e * 15 + (k - 5) * 3 + (steg - 1).
+export const EXP_START = 135, EXP = 5;
+export const iAlbumet = (id) => id < BAS || (id >= EXP_START && id < EXP_START + 75);
 // månadens glansserie (rapporten s2, grundregel 11): ett tema per årstid, 15 glittrande kort var, id 75–134.
 // Händelsen löper en kalendermånad; temat följer årstiden, så samlingen fortsätter månad för månad.
 //   e = elementet korten räknas som i duellen, ramp = kort och paket, vf = varelsens färger (grafik.js)
@@ -28,7 +33,8 @@ export const TEMAN = [
 ];
 // temat just nu: dec–feb frost, mar–maj blom, jun–aug sol, sep–nov skörd
 export const temaNu = (d = new Date()) => Math.floor(((d.getMonth() + 1) % 12) / 3);
-export const SERIER = 5;
+export const SERIER = 6;   // fem grundserier och expansionen
+export const SERIE_ID = [0, 1, 2, 3, 4, 5];
 
 // elementen: namn, kort namn på serien och färgramp (ljus → mörk) för ram, paket och låda
 export const ELEMENT = [
@@ -37,6 +43,8 @@ export const ELEMENT = [
   { id: 'storm', namn: ['Storm', 'Storm'], serie: ['Storm Series', 'Stormserien'], ramp: ['#fff0a0', '#f2c84a', '#c99a32', '#8c6a2a', '#5a4428'] },
   { id: 'tid', namn: ['Tide', 'Tidvatten'], serie: ['Tide Series', 'Tidvattenserien'], ramp: ['#b8ecf4', '#6cc4e4', '#3e92c8', '#2a64a0', '#1e3e6e'] },
   { id: 'skugga', namn: ['Shadow', 'Skugga'], serie: ['Shadow Series', 'Skuggserien'], ramp: ['#e2c4f0', '#b086d0', '#7a4f9a', '#54356e', '#2c1d2e'] },
+  // serie 5 är expansionen (inget eget element: korten har elementen 0–4)
+  { id: 'stjarna', namn: ['Starfall', 'Stjärnfall'], serie: ['Starfall', 'Stjärnfallet'], ramp: ['#fff4b0', '#8ca8f8', '#4a5cd0', '#2e3490', '#1a1a50'] },
 ];
 // elementcirkeln: varje element är starkt mot nästa (eld bränner mossa, mossa jordar stormen, stormen piskar
 // tidvattnet, tidvattnet sköljer bort skuggan, skuggan kväver elden)
@@ -49,6 +57,11 @@ export const KROPP = [
   { id: 'uggla', steg: ['Owlet', 'Owl', 'Roc'] },
   { id: 'mal', steg: ['Fry', 'Catfish', 'Leviathan'] },
   { id: 'rav', steg: ['Kit', 'Fox', 'Vulpex'] },
+  { id: 'krabba', steg: ['Nipper', 'Crab', 'Carcinos'] },
+  { id: 'hjort', steg: ['Fawn', 'Stag', 'Monarch'] },
+  { id: 'groda', steg: ['Tadpole', 'Frog', 'Toadking'] },
+  { id: 'orm', steg: ['Wyrmling', 'Serpent', 'Wyrm'] },
+  { id: 'katt', steg: ['Kitten', 'Lynx', 'Panthera'] },
 ];
 // förled per element och steg: Ember Newt, Blaze Lizard, Inferno Drake …
 const FORLED = [
@@ -58,6 +71,14 @@ const FORLED = [
   ['Drip', 'Tide', 'Abyss'],
   ['Dusk', 'Shade', 'Umbra'],
 ];
+// expansionens förled: Spark Nipper, Flare Crab, Nova Carcinos …
+const FORLED_EXP = [
+  ['Spark', 'Flare', 'Nova'],
+  ['Sprout', 'Bramble', 'Elder'],
+  ['Zap', 'Volt', 'Tempest'],
+  ['Ripple', 'Current', 'Maelstrom'],
+  ['Gloom', 'Phantom', 'Eclipse'],
+];
 
 // egenskaperna i duellen, en per kropp (text som visas på kortet och i duellen)
 export const FORMER = {
@@ -66,6 +87,11 @@ export const FORMER = {
   uggla: { namn: ['Wise friend', 'Vis vän'], text: ['+1 to your other card in the same lane.', '+1 till ditt andra kort i samma bana.'] },
   mal: { namn: ['Deep current', 'Djup ström'], text: ['+2 in the middle lane.', '+2 i mittenbanan.'] },
   rav: { namn: ['Trickster', 'Skojare'], text: ['-1 to the strongest enemy card in the lane.', '-1 på det starkaste motståndarkortet i banan.'] },
+  krabba: { namn: ['Hard shell', 'Hårt skal'], text: ['+1 in the outer lanes. Tricksters cannot weaken it.', '+1 i ytterbanorna. Skojare kan inte försvaga det.'] },
+  hjort: { namn: ['Herd', 'Flock'], text: ['+1 for each of your other cards in the lane.', '+1 för varje annat eget kort i banan.'] },
+  groda: { namn: ['Leap', 'Språng'], text: ['+2 if the opponent has more cards in the lane.', '+2 om motståndaren har fler kort i banan.'] },
+  orm: { namn: ['Venom', 'Gift'], text: ['-1 to every enemy card in the lane.', '-1 på varje motståndarkort i banan.'] },
+  katt: { namn: ['Prowler', 'Smygare'], text: ['+2 if the opponent has no card in the lane.', '+2 om motståndaren inte har något kort i banan.'] },
 };
 
 export const SALLSYNT = {
@@ -95,8 +121,23 @@ function skapa() {
     if (sallsynt === 'legend') kraft += 2;
     ut.push({
       id, e, k, steg: s, namn: `${FORLED[e][s - 1]} ${KROPP[k].steg[s - 1]}`, sallsynt, kost, kraft, form: kropp,
-      varde: Math.round(SALLSYNT[sallsynt].varde * (1 + e * 0.25)),
+      varde: Math.round(SALLSYNT[sallsynt].varde * (1 + e * 0.25)), serie: e,
     });
+  }
+  // plats för temakorten (75–134) innan expansionen, så att id:na blir index i KORT
+  const exp = [];
+  for (let e = 0; e < 5; e++) for (let k = 5; k < 10; k++) for (let s = 1; s <= 3; s++) {
+    const id = EXP_START + e * 15 + (k - 5) * 3 + (s - 1), kropp = KROPP[k].id;
+    let sallsynt = s === 1 ? 'vanlig' : s === 2 ? 'ovanlig' : 'sallsynt';
+    if (s === 3 && k - 5 === e) sallsynt = 'legend';
+    else if (s === 3 && k - 5 === (e + 2) % 5) sallsynt = 'glans';
+    let kraft = s === 1 ? 2 : s === 2 ? 4 : 6;
+    if (kropp === 'orm' || kropp === 'krabba') kraft -= s === 1 ? 0 : 1;   // giftet och skalet är starka knep
+    if (s === 1 && (k + e) % 2 === 1) kraft += 1;
+    if (sallsynt === 'glans') kraft += 1;
+    if (sallsynt === 'legend') kraft += 2;
+    exp.push({ id, e, k, steg: s, namn: `${FORLED_EXP[e][s - 1]} ${KROPP[k].steg[s - 1]}`, sallsynt, kost: s, kraft, form: kropp, exp: true, serie: EXP,
+      varde: Math.round(SALLSYNT[sallsynt].varde * 2.4) });
   }
   // temakorten: steg 1 ovanliga, steg 2 sällsynta, steg 3 glans (temaelementets egen kropp legendarisk)
   TEMAN.forEach((tm, m) => {
@@ -107,10 +148,11 @@ function skapa() {
         varde: Math.round(SALLSYNT[sallsynt].varde * 1.6) });
     }
   });
-  return ut;
+  return ut.concat(exp);
 }
 export const KORT = skapa();
-export const serieKort = (e) => KORT.slice(e * 15, e * 15 + 15);
+export const serieKort = (e) => (e === EXP ? KORT.slice(EXP_START, EXP_START + 75) : KORT.slice(e * 15, e * 15 + 15));
+export const EXP_MASKOT = EXP_START + 2 * 15 + 4 * 3;   // Zap Kitten på paketet
 export const kortAv = (e, sallsynt) => serieKort(e).filter((c) => c.sallsynt === sallsynt);
 export const temaKort = (m) => KORT.slice(TEMA_START + m * 15, TEMA_START + m * 15 + 15);
 export const TEMA_ODDS = { legend: 0.15 };

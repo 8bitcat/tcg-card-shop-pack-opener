@@ -316,6 +316,10 @@
   "sv": "Skuggserien"
  },
  {
+  "en": "Starfall",
+  "sv": "Stjärnfall"
+ },
+ {
   "en": "Lone hunter",
   "sv": "Ensam jägare"
  },
@@ -354,6 +358,46 @@
  {
   "en": "-1 to the strongest enemy card in the lane.",
   "sv": "-1 på det starkaste motståndarkortet i banan."
+ },
+ {
+  "en": "Hard shell",
+  "sv": "Hårt skal"
+ },
+ {
+  "en": "+1 in the outer lanes. Tricksters cannot weaken it.",
+  "sv": "+1 i ytterbanorna. Skojare kan inte försvaga det."
+ },
+ {
+  "en": "Herd",
+  "sv": "Flock"
+ },
+ {
+  "en": "+1 for each of your other cards in the lane.",
+  "sv": "+1 för varje annat eget kort i banan."
+ },
+ {
+  "en": "Leap",
+  "sv": "Språng"
+ },
+ {
+  "en": "+2 if the opponent has more cards in the lane.",
+  "sv": "+2 om motståndaren har fler kort i banan."
+ },
+ {
+  "en": "Venom",
+  "sv": "Gift"
+ },
+ {
+  "en": "-1 to every enemy card in the lane.",
+  "sv": "-1 på varje motståndarkort i banan."
+ },
+ {
+  "en": "Prowler",
+  "sv": "Smygare"
+ },
+ {
+  "en": "+2 if the opponent has no card in the lane.",
+  "sv": "+2 om motståndaren inte har något kort i banan."
  },
  {
   "en": "Common",
@@ -402,6 +446,10 @@
  {
   "en": "All 15 cards of the {0}! The collectors' club pays you {1} coins.",
   "sv": "Alla 15 kort i {0}! Samlarklubben betalar dig {1} mynt."
+ },
+ {
+  "en": "All {2} cards of the {0}! The collectors' club pays you {1} coins.",
+  "sv": "Alla {2} kort i {0}! Samlarklubben betalar dig {1} mynt."
  },
  {
   "en": "Your assistant ordered a box of the {0}.",
@@ -508,8 +556,8 @@
   "sv": "Din butik börjar bli populär!"
  },
  {
-  "en": "Two thirds of the album! The binder shows where the rest are.",
-  "sv": "Två tredjedelar av albumet! Pärmen visar var resten finns."
+  "en": "50 cards in the album! The binder shows where the rest are.",
+  "sv": "50 kort i albumet! Pärmen visar var resten finns."
  },
  {
   "en": "In the app",
