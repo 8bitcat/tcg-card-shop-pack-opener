@@ -1,13 +1,13 @@
 // TCG Card Shop – start, bildrutan och allt som binder ihop butiken, paketöppningen, duellerna, rutorna, ljudet och appen.
 import { VERSION, WEB, APP_STORE_ID, BUNDLE, STATS_APP } from './config.js';
 import { T, tal } from './sprak.js';
-import { g, V, PAL, anpassa, rect, px, bild, panel, skriv, textW, knapp, zon, zonerKlara, pekskarm, zonAv, stapel, prick, skaka, senastTryckt } from './skarm.js';
+import { g, V, PAL, anpassa, rect, px, bild, panel, skriv, textW, wrap, LINE, knapp, zon, zonerKlara, pekskarm, zonAv, stapel, prick, skaka, senastTryckt } from './skarm.js';
 import * as GR from './grafik.js';
 import { S, nySpelare, spara, markeraDag, speldagar, idag, ager, niva, rykte, geXp, geMynt, nyasteSerie, serieOppen, totaltLager,
   gavaKlar, taGava, laggTillKort, taBortKort, vitrinSalj, lekGiltig, bastaLeken, sidaKomplett, albumAntal, duellDag, fullBelonning,
-  utmanareKlar, ladaErbjudande, svitNu, inkomstFaktor, byggt, harKort, oppnaSerier } from './lager.js';
+  utmanareKlar, ladaErbjudande, svitNu, inkomstFaktor, byggt, harKort, oppnaSerier, handelseNu, temaKomplett, temaGavaKlar, taTemaGava, kopTemaPaket, uppdragNu, taUppdrag } from './lager.js';
 import { KOP, XP, LADA, UPPLAS, STAMKUNDER } from './data.js';
-import { KORT, ELEMENT, GLANSER, FORSTA_PAKETET } from './kort.js';
+import { KORT, ELEMENT, GLANSER, FORSTA_PAKETET, TEMAN, oppnaTemaPaket } from './kort.js';
 import { L, layout, ritaScen, dorrOppnas } from './scen.js';
 import { B, butikHandelser, uppdateraButik, budKlart, krokSamlare, bortaForsaljning, flyttext } from './butik.js';
 import { O, oppnaHandelser, startaOppning, ritaOppning } from './oppna.js';
@@ -68,6 +68,15 @@ function oppnaPaket(e, kort = null) {
   if (S.oppnade === 1) st8('forsta_paket');
   G.var = 'oppna'; musikNu();
 }
+// glanspaketet ur månadens glansserie (rapporten s2)
+function oppnaTema() {
+  if (!(S.handelse.paket > 0)) { visa('handelse'); return; }
+  const m = handelseNu().m;
+  S.handelse.paket--; spara();
+  startaOppning(TEMAN[m].e, oppnaTemaPaket(m), { tema: m });
+  st8('handelse_paket_oppnat');
+  G.var = 'oppna'; musikNu();
+}
 function oppnaNagot() {
   const serier = [0, 1, 2, 3, 4].filter((e) => S.lager[e] > 0);
   if (serier.length === 1) oppnaPaket(serier[0]); else visa('oppnaVal');
@@ -78,9 +87,14 @@ oppnaHandelser({
     guideHandelse('oppnat');
     const glans = o.kort.some((id) => GLANSER(KORT[id].sallsynt));
     if (glans) { st8('glans_dragen'); happyMoment('glans', speldagar()); }
+    // temasidan blev komplett (s2): 10 000 mynt
+    if (o.tema != null && temaKomplett(o.tema) && !S.sidor['t' + o.tema]) {
+      S.sidor['t' + o.tema] = Date.now(); geMynt(10000); st8('handelse_sida_klar');
+      visa('beloning', { titel: T(['Album page complete!', 'Albumsidan är komplett!']), ikon: 'album', text: T(['All 15 cards of the {0}! The collectors\' club pays you {1} coins.', 'Alla 15 kort i {0}! Samlarklubben betalar dig {1} mynt.'], T(TEMAN[o.tema].namn), tal(10000)) });
+    }
     // en sida i albumet blev komplett
     const e = o.e;
-    if (sidaKomplett(e) && !S.sidor[e]) {
+    if (o.tema == null && sidaKomplett(e) && !S.sidor[e]) {
       S.sidor[e] = Date.now(); const m = 2000 * (e + 1); geMynt(m); st8('sida_' + e);
       const upp = geXp(XP.sida); if (upp) G.nivaKo.push(upp);
       visa('beloning', { titel: T(['Album page complete!', 'Albumsidan är komplett!']), ikon: 'album', text: T(['All 15 cards of the {0}! The collectors\' club pays you {1} coins.', 'Alla 15 kort i {0}! Samlarklubben betalar dig {1} mynt.'], T(ELEMENT[e].serie), tal(m)) });
@@ -90,7 +104,7 @@ oppnaHandelser({
     // guidens första paket: spelaren trycker själv på Till butiken (rapporten u5), och samlaren står redan där (m1)
     if (G.forsta) { G.forsta = false; G.forstaKlar = true; }
   },
-  igen: () => oppnaPaket(O.e),
+  igen: () => (O.tema != null ? oppnaTema() : oppnaPaket(O.e)),
   tillbaka: () => { tillButiken(); if (G.forstaKlar) { G.forstaKlar = false; G.krok = krokSamlare(8, 300, true); } },
   lasta: () => guideAktiv() && !G.forstaKlar,
   baraTillbaka: () => !!G.forstaKlar,
@@ -264,6 +278,11 @@ function oppna(namn, data = {}) {
 }
 handlingar({
   ljud: (n) => ljud.spela(n),
+  handelse: { nu: handelseNu, oppna: () => { stang(); oppnaTema(); },
+    gava: () => { if (taTemaGava()) { ljud.spela('box'); st8('handelse_gava'); toast(T(['A free Glimmer pack!', 'Ett gratis glanspaket!']), PAL.gul0); } },
+    uppdrag: () => { if (taUppdrag()) { ljud.spela('box'); st8('handelse_uppdrag'); toast(T(['Task done: a Glimmer pack!', 'Uppdraget klart: ett glanspaket!']), PAL.gul0); } },
+    kop: () => { if (kopTemaPaket()) { ljud.spela('kassa'); st8('handelse_kop'); } else { skaka(senastTryckt()); ljud.spela('warn'); toast(T(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), PAL.ora0, { d: 4, kop: 'myntficka' }); } },
+    uppdragNu, gavaKlar: temaGavaKlar },
   visad: (namn) => {
     st8('ruta_' + namn);
     if (namn === 'butik') st8('butik_oppnad');
@@ -354,6 +373,7 @@ function ritaButik(t) {
     const y = Math.round(L.sy + f.y - f.t * 16); skriv(f.s, Math.round(f.x), y, { align: 'c', color: f.farg, shadow: PAL.kontur });
     if (!f.mynt && f.s[0] === '+') { f.mynt = true; skickaMynt(f.x, L.sy + f.y, Number(String(f.s).replace(/[^0-9]/g, '')) || 0, t); }
   }
+  if (S.guide.klar) ritaVimpel(t, sy);
   ritaGolvrad(t, sy, h);
   // verktygsraden under HUD: bygg ut, kompisar, topplista (med text, rapporten u1)
   const ty = V.top + HUD_H;
@@ -402,6 +422,18 @@ function nastaFredag() {
   m.setDate(d.getDate() + add); return m.getTime() - d.getTime();
 }
 const kortTid = (ms) => { const h = Math.floor(ms / 3600e3); return h >= 24 ? `${Math.floor(h / 24)} d ${h % 24} h` : `${h} h ${Math.floor(ms / 60000) % 60} min`; };
+// vimpeln för månadens glansserie, uppe till höger på väggen (rapporten s2)
+function ritaVimpel(t, sy) {
+  // smal nog att inte nå skylten (W 195 → x ≥ 131); långa temanamn bryts på två rader
+  const h = handelseNu(), tm = TEMAN[h.m], dagar = Math.max(1, Math.ceil(h.kvar / 864e5));
+  const w = 60, x = V.W - w - 4, y = sy + 4, rader = wrap(T(tm.namn), w - 4), hh = rader.length * LINE + 13;
+  rect(x, y, w, hh, PAL.kontur); rect(x + 1, y + 1, w - 2, hh - 2, tm.ramp[3]); rect(x + 1, y + 1, w - 2, 1, tm.ramp[1]);
+  for (let i = 0; i < 4; i++) { const gx = x + 4 + ((i * 17 + Math.floor(t * 3) * 7) % (w - 8)), gy = y + 3 + ((i * 5 + Math.floor(t * 3)) % (hh - 6)); px(gx, gy, PAL.vit); }
+  rader.forEach((s, i) => skriv(s, x + w / 2, y + 3 + i * LINE, { align: 'c', color: PAL.vit, shadow: PAL.kontur }));
+  skriv(T(['{0} d left', '{0} d kvar'], dagar), x + w / 2, y + 3 + rader.length * LINE, { align: 'c', color: tm.ramp[0] });
+  if (temaGavaKlar() || (uppdragNu().gjort >= uppdragNu().mal && !uppdragNu().tagen) || S.handelse.paket > 0) prick(x + w - 2, y + 1);
+  zon('vimpel', x, y, w, hh, () => visa('handelse'));
+}
 function ritaGolvrad(t, sy, h) {
   const y = sy + h - 18, bw = Math.floor((V.W - 8) / 3);
   const midnatt = new Date(); midnatt.setHours(24, 0, 0, 0);

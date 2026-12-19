@@ -8,6 +8,26 @@
 //   form: kroppens egenskap i duellen (se FORMER)
 
 export const ANTAL = 75;
+// månadens glansserie (rapporten s2, grundregel 11): ett tema per årstid, 15 glittrande kort var, id 75–134.
+// Händelsen löper en kalendermånad; temat följer årstiden, så samlingen fortsätter månad för månad.
+//   e = elementet korten räknas som i duellen, ramp = kort och paket, vf = varelsens färger (grafik.js)
+export const TEMA_START = 75;
+export const TEMAN = [
+  { id: 'frost', namn: ['Frost Glimmer', 'Frostglans'], forled: ['Frost', 'Rime', 'Aurora'], e: 3,
+    ramp: ['#f4fcff', '#bfe6f4', '#86bede', '#5a86b8', '#34507e'],
+    vf: { kropp: ['#f4fcff', '#c4e6f6', '#8cc0e0', '#5a86b8'], mage: ['#ffffff', '#eaf6fc', '#c0dcec', '#8aaecc'], dek: ['#ffe0f4', '#e0b4f0', '#a888dc', '#6a5aa8'], ram: ['#a8c8e0', '#7a9cc4', '#5474a0', '#38507a'] } },
+  { id: 'blom', namn: ['Bloom Glimmer', 'Blomsterglans'], forled: ['Petal', 'Blossom', 'Verdant'], e: 1,
+    ramp: ['#ffe4f0', '#f6a8c8', '#d8709e', '#a04a78', '#5e2c4a'],
+    vf: { kropp: ['#ffd8e8', '#f4a4c4', '#d0709c', '#9a4a74'], mage: ['#fff8ec', '#fce4ec', '#f0c0d0', '#c08ca0'], dek: ['#e8f8a8', '#b4e070', '#74b048', '#467a30'], ram: ['#e8a4c0', '#c07498', '#94507a', '#6a3858'] } },
+  { id: 'sol', namn: ['Sun Glimmer', 'Solglans'], forled: ['Sunny', 'Solar', 'Zenith'], e: 2,
+    ramp: ['#fff8c8', '#ffd860', '#f0a830', '#b87420', '#6e4416'],
+    vf: { kropp: ['#fff4b8', '#ffd860', '#f0a830', '#b87420'], mage: ['#fffaf0', '#fff0c8', '#f8d898', '#d0a868'], dek: ['#ffffff', '#fff0a0', '#ffb84a', '#e07a2a'], ram: ['#f0c860', '#d09a38', '#a06e28', '#70481e'] } },
+  { id: 'skord', namn: ['Harvest Glimmer', 'Skördeglans'], forled: ['Acorn', 'Amber', 'Harvest'], e: 0,
+    ramp: ['#ffe0b0', '#e8a868', '#c07440', '#8a4a2a', '#52301e'],
+    vf: { kropp: ['#f8d8a0', '#e0a060', '#b06e3a', '#7a4626'], mage: ['#fff2d8', '#f6dca8', '#d8b078', '#a07a4c'], dek: ['#ffe080', '#e8a040', '#c0602a', '#7a3420'], ram: ['#d8a070', '#b07448', '#844e30', '#5a3420'] } },
+];
+// temat just nu: dec–feb frost, mar–maj blom, jun–aug sol, sep–nov skörd
+export const temaNu = (d = new Date()) => Math.floor(((d.getMonth() + 1) % 12) / 3);
 export const SERIER = 5;
 
 // elementen: namn, kort namn på serien och färgramp (ljus → mörk) för ram, paket och låda
@@ -78,11 +98,28 @@ function skapa() {
       varde: Math.round(SALLSYNT[sallsynt].varde * (1 + e * 0.25)),
     });
   }
+  // temakorten: steg 1 ovanliga, steg 2 sällsynta, steg 3 glans (temaelementets egen kropp legendarisk)
+  TEMAN.forEach((tm, m) => {
+    for (let k = 0; k < 5; k++) for (let s = 1; s <= 3; s++) {
+      const sallsynt = s === 1 ? 'ovanlig' : s === 2 ? 'sallsynt' : k === tm.e ? 'legend' : 'glans';
+      let kraft = (s === 1 ? 3 : s === 2 ? 5 : 7) + (KROPP[k].id === 'bjorn' ? 1 : 0) + (sallsynt === 'legend' ? 1 : 0);
+      ut.push({ id: TEMA_START + m * 15 + k * 3 + (s - 1), e: tm.e, k, steg: s, namn: `${tm.forled[s - 1]} ${KROPP[k].steg[s - 1]}`, sallsynt, kost: s, kraft, form: KROPP[k].id, tema: m,
+        varde: Math.round(SALLSYNT[sallsynt].varde * 1.6) });
+    }
+  });
   return ut;
 }
 export const KORT = skapa();
 export const serieKort = (e) => KORT.slice(e * 15, e * 15 + 15);
 export const kortAv = (e, sallsynt) => serieKort(e).filter((c) => c.sallsynt === sallsynt);
+export const temaKort = (m) => KORT.slice(TEMA_START + m * 15, TEMA_START + m * 15 + 15);
+export const TEMA_ODDS = { legend: 0.15 };
+// ett glanspaket: tre steg 1, ett steg 2 och sist ett glans- eller legendariskt kort (oddsen står i rutan)
+export function oppnaTemaPaket(m, slump = Math.random) {
+  const lista = temaKort(m), valj = (f) => { const l = lista.filter(f); return l[Math.floor(slump() * l.length) % l.length].id; };
+  const topp = slump() < TEMA_ODDS.legend ? 'legend' : 'glans';
+  return [valj((c) => c.steg === 1), valj((c) => c.steg === 1), valj((c) => c.steg === 1), valj((c) => c.steg === 2), valj((c) => c.sallsynt === topp)];
+}
 export const elementNamn = (e) => ELEMENT[e].namn;
 
 // ett paket ur serien e: fem kort, den sällsynta platsen sist (den som glänser). slump() = Math.random som standard.

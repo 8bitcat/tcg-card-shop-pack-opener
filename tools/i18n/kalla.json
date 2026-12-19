@@ -236,6 +236,22 @@
   "sv": "Hoppa över"
  },
  {
+  "en": "Frost Glimmer",
+  "sv": "Frostglans"
+ },
+ {
+  "en": "Bloom Glimmer",
+  "sv": "Blomsterglans"
+ },
+ {
+  "en": "Sun Glimmer",
+  "sv": "Solglans"
+ },
+ {
+  "en": "Harvest Glimmer",
+  "sv": "Skördeglans"
+ },
+ {
   "en": "Fire",
   "sv": "Eld"
  },
@@ -488,12 +504,20 @@
   "sv": "{0} är din. Lycka till med butiken!"
  },
  {
-  "en": "{0} packs of the {1} in stock!",
-  "sv": "{0} paket av {1} i lager!"
+  "en": "A free Glimmer pack!",
+  "sv": "Ett gratis glanspaket!"
+ },
+ {
+  "en": "Task done: a Glimmer pack!",
+  "sv": "Uppdraget klart: ett glanspaket!"
  },
  {
   "en": "Not enough coins yet.",
   "sv": "Inte tillräckligt med mynt än."
+ },
+ {
+  "en": "{0} packs of the {1} in stock!",
+  "sv": "{0} paket av {1} i lager!"
  },
  {
   "en": "Built!",
@@ -596,6 +620,10 @@
   "sv": "Topplista"
  },
  {
+  "en": "{0} d left",
+  "sv": "{0} d kvar"
+ },
+ {
   "en": "Take it!",
   "sv": "Ta det!"
  },
@@ -658,6 +686,10 @@
  {
   "en": "Tap or swipe the pack to tear it open",
   "sv": "Tryck eller dra över paketet för att riva upp det"
+ },
+ {
+  "en": "Last card: Shiny {0}% · Legendary {1}%",
+  "sv": "Sista kortet: Glans {0} % · Legendarisk {1} %"
  },
  {
   "en": "Last card: Rare {0}% · Shiny {1}% · Legendary {2}%",
@@ -752,12 +784,56 @@
   "sv": "{0} kvar"
  },
  {
+  "en": "A glittering series for a limited time. It ends in {0}.",
+  "sv": "En glittrande serie under begränsad tid. Den slutar om {0}."
+ },
+ {
+  "en": "{0} days",
+  "sv": "{0} dagar"
+ },
+ {
   "en": "Album {0}/{1}",
   "sv": "Album {0}/{1}"
  },
  {
   "en": "Page reward {0}",
   "sv": "Sidans pris {0}"
+ },
+ {
+  "en": "Daily gift: a free Glimmer pack",
+  "sv": "Dagens gåva: ett gratis glanspaket"
+ },
+ {
+  "en": "Take it",
+  "sv": "Ta den"
+ },
+ {
+  "en": "Tomorrow",
+  "sv": "I morgon"
+ },
+ {
+  "en": "Daily task: sell {0} packs ({1}/{0})",
+  "sv": "Dagens uppdrag: sälj {0} paket ({1}/{0})"
+ },
+ {
+  "en": "Done ✓",
+  "sv": "Klar ✓"
+ },
+ {
+  "en": "Claim",
+  "sv": "Hämta"
+ },
+ {
+  "en": "Buy a Glimmer pack",
+  "sv": "Köp ett glanspaket"
+ },
+ {
+  "en": "Open a Glimmer pack ({0})",
+  "sv": "Öppna ett glanspaket ({0})"
+ },
+ {
+  "en": "No Glimmer packs yet",
+  "sv": "Inga glanspaket än"
  },
  {
   "en": "Cost {0} · Power {1}",
@@ -886,10 +962,6 @@
  {
   "en": "Prize: pack + {0}",
   "sv": "Pris: paket + {0}"
- },
- {
-  "en": "Done ✓",
-  "sv": "Klar ✓"
  },
  {
   "en": "Friday Duel Night",
@@ -1022,10 +1094,6 @@
  {
   "en": "A new free pack waits on the counter every day. One missed day is forgiven.",
   "sv": "Ett nytt gratispaket väntar på disken varje dag. En missad dag förlåts."
- },
- {
-  "en": "Take it",
-  "sv": "Ta den"
  },
  {
   "en": "Come back tomorrow",

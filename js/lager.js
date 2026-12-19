@@ -1,6 +1,6 @@
 // TCG Card Shop – det som sparas (localStorage) och butikens ekonomi: lager, hyllor, vitrin, kort, rykte, gåvor och köp.
 import { SERIE, LADA, BYGG, KOP, GAVOR, rykteNiva, XP, PRISNIVA, prisFor, DUELL_VINSTER_PER_DAG } from './data.js';
-import { KORT, STARTLEK, serieKort, ANTAL } from './kort.js';
+import { KORT, STARTLEK, serieKort, ANTAL, temaNu, temaKort } from './kort.js';
 
 const NYCKEL = 'tcgcardshop.spar';
 const DAG = 864e5;
@@ -18,6 +18,7 @@ function ny() {
     lek: [...STARTLEK],
     vitrin: [null, null, null, null, null],
     sidor: {}, omslag: '',
+    handelse: { paket: 0, gava: '', uppdrag: { dag: '', start: 0, tagen: false } },   // månadens glansserie (s2)
     duell: { vinster: 0, forluster: 0, dag: '', idag: 0, utmanare: '', kvall: '', kvallSteg: 0, forstaVinst: 0 },
     gava: { i: 0, sista: '' }, svit: { n: 0, sista: '', bast: 0, forlat: '' },
     sald: 0, intakt: 0, kunderGick: 0, oppnade: 0, borta: Date.now(),
@@ -33,7 +34,7 @@ function lasIn() {
     if (s && s.v === 1) {
       const b = ny();
       for (const k of Object.keys(b)) if (s[k] === undefined) s[k] = b[k];
-      for (const k of ['duell', 'gava', 'svit', 'kop', 'erbj', 'guide', 'ljud', 'bygg', 'sidor', 'kort']) s[k] = { ...b[k], ...(s[k] || {}) };
+      for (const k of ['duell', 'gava', 'svit', 'kop', 'erbj', 'guide', 'ljud', 'bygg', 'sidor', 'kort', 'handelse']) s[k] = { ...b[k], ...(s[k] || {}) };
       return s;
     }
   } catch { /* trasig sparning: börja om */ }
@@ -179,7 +180,25 @@ export const totaltLager = () => S.lager.reduce((a, b) => a + b, 0);
 // ---------- korten ----------
 export const antalAv = (id) => S.kort[id] | 0;
 export const harKort = (id) => S.album.includes(id);
-export const albumAntal = () => S.album.length;
+export const albumAntal = () => S.album.filter((id) => id < ANTAL).length;
+// ---------- månadens glansserie (rapporten s2, grundregel 11) ----------
+export const TEMA_PRIS = 600, UPPDRAG_PAKET = 15;
+export function handelseNu(nu = new Date()) {
+  const slut = new Date(nu.getFullYear(), nu.getMonth() + 1, 1).getTime();
+  return { m: temaNu(nu), slut, kvar: slut - nu.getTime(), nyckel: `${nu.getFullYear()}-${nu.getMonth() + 1}` };
+}
+export const temaAntal = (m) => temaKort(m).filter((c) => S.album.includes(c.id)).length;
+export const temaKomplett = (m) => temaAntal(m) === 15;
+export const temaGavaKlar = () => S.handelse.gava !== idag();
+export function taTemaGava() { if (!temaGavaKlar()) return false; S.handelse.gava = idag(); S.handelse.paket = (S.handelse.paket | 0) + 1; spara(true); return true; }
+export function kopTemaPaket() { if (S.mynt < TEMA_PRIS) return false; S.mynt -= TEMA_PRIS; S.handelse.paket = (S.handelse.paket | 0) + 1; spara(true); return true; }
+// dagens uppdrag: sälj 15 paket i dag → ett glanspaket
+export function uppdragNu() {
+  const u = S.handelse.uppdrag;
+  if (u.dag !== idag()) { u.dag = idag(); u.start = S.sald; u.tagen = false; spara(); }
+  return { gjort: Math.min(UPPDRAG_PAKET, S.sald - u.start), mal: UPPDRAG_PAKET, tagen: u.tagen };
+}
+export function taUppdrag() { const u = uppdragNu(); if (u.tagen || u.gjort < u.mal) return false; S.handelse.uppdrag.tagen = true; S.handelse.paket = (S.handelse.paket | 0) + 1; spara(true); return true; }
 // lägger korten i samlingen; svarar med de id som var nya i albumet
 export function laggTillKort(ids) {
   const nya = [];

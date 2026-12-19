@@ -6,7 +6,7 @@
 //   baksida(holo)       48×64 kortets baksida           silhuett(id)      48×64 kort man inte har
 //   varelse(id)         varelsen ensam (≤ 40×30)        paket(e, rivet)   32×44 boosterpaket
 //   lada(e)             36×24 grossistens kartong       ikon(namn)        12×12   elementIkon(e) 8×8
-import { KORT, ELEMENT, KROPP, SALLSYNT, GLANSER } from './kort.js';
+import { KORT, ELEMENT, KROPP, SALLSYNT, GLANSER, TEMAN } from './kort.js';
 import { text } from './font.js';
 
 const A = () => window.ARK;
@@ -101,8 +101,8 @@ const ORANGEN = ['#ffd890', '#f6a848', '#d0782a', '#9a5420'];   // näbbar och k
 const MORK = '#2a1a26';
 
 // ett varelseritverk: en skiss 40×30 med materialen klara
-function verk(e) {
-  const S = Skiss(40, 30), F = VF[e];
+function verk(e, vf = null) {
+  const S = Skiss(40, 30), F = vf || VF[e];
   const m = {
     fjarr: S.M(F.ram.slice(1).concat([F.ram[3]]), { z: 1 }),       // ben och vingar längst bort
     bak: S.M(F.dek, { z: 2 }),                                      // fenor och vingar bakom kroppen
@@ -451,7 +451,7 @@ function smycke(v, a) {
 }
 
 function skissa(id) {
-  const c = KORT[id], v = verk(c.e);
+  const c = KORT[id], v = verk(c.e, c.tema != null ? TEMAN[c.tema].vf : null);
   const a = KROPPAR[c.form][c.steg - 1](v);
   element(v, a, c.steg);
   if (c.sallsynt === 'legend') smycke(v, a);
@@ -475,6 +475,13 @@ const FLYGER = (c) => c.form === 'mal' || (c.form === 'uggla' && c.steg === 3);
 function bakgrund(P, ox, oy, e, c) {
   const hash = A().hash, R4 = (x, y, w, h, f) => P.rect(ox + x, oy + y, w, h, H(f));
   const pxl = (x, y, f) => P.px(ox + x, oy + y, H(f));
+  if (c && c.tema != null) {
+    // temakortens bakgrund: band i temats mörkare toner och glitter (rapporten s2)
+    const r = TEMAN[c.tema].ramp;
+    [r[4], r[3], r[3], r[2], r[2], r[3]].forEach((f, i) => R4(0, i * 5, 40, 5, f));
+    for (let i = 0; i < 12; i++) { const gx = Math.floor(hash(i + c.id, 7) * 38) + 1, gy = Math.floor(hash(i + c.id, 8) * 24) + 1; pxl(gx, gy, '#ffffff'); if (i % 3 === 0) { pxl(gx - 1, gy, r[0]); pxl(gx + 1, gy, r[0]); pxl(gx, gy - 1, r[0]); pxl(gx, gy + 1, r[0]); } }
+    return;
+  }
   if (e === 0) {          // solnedgång med glöd
     const band = ['#5a2c4a', '#7a3a58', '#a04c62', '#c86a68', '#e89470'];
     band.forEach((f, i) => R4(0, i * 5, 40, 5, f));
@@ -548,8 +555,8 @@ export function kortBild(id) {
     const c = KORT[id], el = ELEMENT[c.e];
     const [cv, g] = duk(48, 64);
     const P = A().Pix(48, 64);
-    const rampen = c.sallsynt === 'legend' ? RAMP_LEGEND : c.sallsynt === 'glans' ? RAMP_GLANS : el.ramp;
-    ram(P, rampen, c.sallsynt === 'glans');
+    const rampen = c.tema != null ? TEMAN[c.tema].ramp : c.sallsynt === 'legend' ? RAMP_LEGEND : c.sallsynt === 'glans' ? RAMP_GLANS : el.ramp;
+    ram(P, rampen, c.sallsynt === 'glans' || c.tema != null);
     const rr = R(rampen);
     // bildfönstret
     P.rect(3, 3, 42, 32, rr[4]);

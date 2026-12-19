@@ -3,7 +3,7 @@
 // Det stora paketet (64×88) ritas här i samma pixelstorlek som allt annat; varelsen i fönstret är seriens legend.
 import { g, V, PAL, rect, px, bild, skriv, stycke, knapp, zon, textW, pek } from './skarm.js';
 import * as GR from './grafik.js';
-import { KORT, ELEMENT, SALLSYNT, GLANSER, ODDS, oppnaPaket } from './kort.js';
+import { KORT, ELEMENT, SALLSYNT, GLANSER, ODDS, oppnaPaket, TEMAN, TEMA_START, TEMA_ODDS } from './kort.js';
 import { S, laggTillKort, geXp, spara } from './lager.js';
 import { XP } from './data.js';
 import { T, tal } from './sprak.js';
@@ -16,9 +16,11 @@ const hexi = (c) => parseInt(c.slice(1), 16);
 const storCache = new Map();
 // det stora paketet; rivet 0 = helt, 1 = toppen avriven
 function storPaket(e, rivet, kanter = true) {
-  const steg = Math.round(rivet * 4), k = e + ':' + steg + (kanter ? '' : 'u');
+  // glanspaketet (rapporten s2) har temats färger och temats legendariska varelse i fönstret
+  const tm = O.tema != null ? TEMAN[O.tema] : null;
+  const steg = Math.round(rivet * 4), k = (tm ? 't' + O.tema : e) + ':' + steg + (kanter ? '' : 'u');
   if (storCache.has(k)) return storCache.get(k);
-  const P = window.ARK.Pix(64, 92), r = ELEMENT[e].ramp.map(hexi);
+  const P = window.ARK.Pix(64, 92), r = (tm ? tm.ramp : ELEMENT[e].ramp).map(hexi);
   const topp = 6 + steg * 3;   // var toppen slutar (rivs av uppifrån)
   for (let y = topp; y < 90; y++) for (let x = 2; x < 62; x++) {
     const band = (x + Math.floor(y / 3)) % 14;
@@ -39,7 +41,7 @@ function storPaket(e, rivet, kanter = true) {
   if (steg > 0 && kanter) for (let i = 0; i < 4; i++) P.rect(8 + i * 13, topp - 2, 10, 3, 0xfff8ec);   // kortkanter sticker upp
   P.kontur();
   const c = P.canvas();
-  const v = GR.varelse(e * 15 + e * 3 + 2);
+  const v = GR.varelse(tm ? TEMA_START + O.tema * 15 + tm.e * 3 + 2 : e * 15 + e * 3 + 2);
   if (v) c.getContext('2d').drawImage(v, Math.round(32 - v.width / 2), Math.round(40 - v.height / 2));
   storCache.set(k, c);
   return c;
@@ -48,10 +50,11 @@ function storPaket(e, rivet, kanter = true) {
 // toppen som rivs av: översta 18 raderna av det hela paketet
 const toppCache = new Map();
 function paketTopp(e) {
-  if (toppCache.has(e)) return toppCache.get(e);
+  const tk = O.tema != null ? 't' + O.tema : e;
+  if (toppCache.has(tk)) return toppCache.get(tk);
   const c = document.createElement('canvas'); c.width = 64; c.height = 19;
   c.getContext('2d').drawImage(storPaket(e, 0), 0, 0);
-  toppCache.set(e, c); return c;
+  toppCache.set(tk, c); return c;
 }
 const lugn = (a) => 1 - (1 - Math.max(0, Math.min(1, a))) ** 3;
 // rivningen (rapporten a1): toppen rivs av och flyger iväg, korten glider upp ur paketet och folien faller.
@@ -80,8 +83,8 @@ function rivAnimation(d, cx, cy) {
 }
 
 // starta: e = serie, kort = fasta kort (guidens första paket) eller null
-export function startaOppning(e, kort = null) {
-  Object.assign(O, { aktiv: true, e, kort: kort || oppnaPaket(e), fas: 'paket', rivT: 0, vandT: 0, i: 0, nya: [], t0: performance.now() / 1000, gnistor: [], upp: 0 });
+export function startaOppning(e, kort = null, o = {}) {
+  Object.assign(O, { aktiv: true, e, tema: o.tema ?? null, kort: kort || oppnaPaket(e), fas: 'paket', rivT: 0, vandT: 0, i: 0, nya: [], t0: performance.now() / 1000, gnistor: [], upp: 0 });
   S.oppnade++; spara();
   H.st8?.('paket_oppnat');
 }
@@ -113,7 +116,7 @@ export function ritaOppning(t, dt) {
   g.globalAlpha = 1;
   // rutmönster i mattan
   for (let y = bot - 40; y < bot; y += 4) for (let x = (y / 4) % 2 ? 0 : 4; x < W; x += 8) px(x, y, PAL.plo3);
-  skriv(T(ELEMENT[O.e].serie), W / 2, top + 10, { align: 'c', color: PAL.gul1, shadow: PAL.kontur });
+  skriv(O.tema != null ? T(TEMAN[O.tema].namn) : T(ELEMENT[O.e].serie), W / 2, top + 10, { align: 'c', color: PAL.gul1, shadow: PAL.kontur });
   const cx = Math.round(W / 2), cy = Math.round(V.H * 0.42);
 
   if (O.fas === 'paket') {
@@ -130,7 +133,8 @@ export function ritaOppning(t, dt) {
     {
       stycke(T(['Tap or swipe the pack to tear it open', 'Tryck eller dra över paketet för att riva upp det']), 10, cy + 54, W - 20, { align: 'c', color: PAL.vit1 });
       // oddsen syns på paketet (3.1.1)
-      stycke(T(['Last card: Rare {0}% · Shiny {1}% · Legendary {2}%', 'Sista kortet: Sällsynt {0} % · Glans {1} % · Legendarisk {2} %'], Math.round(ODDS.sallsynt * 100), Math.round(ODDS.glans * 100), Math.round(ODDS.legend * 100)), 10, bot - 36, W - 20, { align: 'c', color: PAL.plo0 });
+      if (O.tema != null) stycke(T(['Last card: Shiny {0}% · Legendary {1}%', 'Sista kortet: Glans {0} % · Legendarisk {1} %'], Math.round((1 - TEMA_ODDS.legend) * 100), Math.round(TEMA_ODDS.legend * 100)), 10, bot - 36, W - 20, { align: 'c', color: PAL.plo0 });
+      else stycke(T(['Last card: Rare {0}% · Shiny {1}% · Legendary {2}%', 'Sista kortet: Sällsynt {0} % · Glans {1} % · Legendarisk {2} %'], Math.round(ODDS.sallsynt * 100), Math.round(ODDS.glans * 100), Math.round(ODDS.legend * 100)), 10, bot - 36, W - 20, { align: 'c', color: PAL.plo0 });
       zon('paket', cx - 40, cy - 54, 80, 108, () => tryck(t), { ljud: null });
     }
     return;
@@ -175,7 +179,7 @@ export function ritaOppning(t, dt) {
     bild(GR.kortBild(id), cx - 24, cy - 40);
     if (GLANSER(s)) GR.svep(g, cx - 24, cy - 40, t);
     kortText(id, cx, cy + 30);
-    const kvar = S.lager[O.e];
+    const kvar = O.tema != null ? (S.handelse.paket | 0) : S.lager[O.e];
     const by = bot - 34;
     if (H.baraTillbaka?.()) knapp('oppna_klar', 30, by, W - 60, 26, T(['Back to the shop', 'Till butiken']), () => H.tillbaka?.(), { farg: 'gul' });
     else if (!H.lasta?.()) {
