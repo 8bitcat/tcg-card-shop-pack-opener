@@ -59,9 +59,9 @@ const PRODUKTER = [
   { sku: PFX + 'butiksagare', typ: 'NON_CONSUMABLE', usd: 11.99, loc: { 'en-US': ['Shop Owner', 'Double income, hall, shelf, 60,000'], sv: ['Butiksägaren', 'Dubbla intäkter, hall, hylla, 60 000'] } },
   { sku: PFX + 'myntkista', typ: 'CONSUMABLE', usd: 19.99, loc: { 'en-US': ['Coin Chest', '100,000 coins'], sv: ['Myntkistan', '100 000 mynt'] } },
   // rapporten p6/p7 (2026-12-19): utseenden och säsongspasset. Skickas in med nästa version efter 1.0.
-  { sku: PFX + 'rygg', typ: 'NON_CONSUMABLE', usd: 0.99, loc: { 'en-US': ['Starry Card Backs', 'A night sky on every card back'], sv: ['Stjärnryggar', 'En natthimmel på varje kortrygg'] } },
-  { sku: PFX + 'vintertema', typ: 'NON_CONSUMABLE', usd: 1.99, loc: { 'en-US': ['Winter Shop', 'Snow, a garland and winter wallpaper'], sv: ['Vinterbutiken', 'Snö, girlang och vintertapet'] } },
-  { sku: PFX + 'pass', typ: 'CONSUMABLE', usd: 2.99, loc: { 'en-US': ['Season Pass', 'This month\'s paid track of rewards'], sv: ['Säsongspasset', 'Månadens betalda belöningsspår'] } },
+  { sku: PFX + 'rygg', typ: 'NON_CONSUMABLE', not: 'Cosmetic only. Open the shop with the Buy button (far right at the bottom). After purchase every card you open in a pack shows a starry back with a golden moon. It can be turned off in Menu > Settings. Restore purchases is in the shop and in Settings.', usd: 0.99, loc: { 'en-US': ['Starry Card Backs', 'A night sky on every card back'], sv: ['Stjärnryggar', 'En natthimmel på varje kortrygg'] } },
+  { sku: PFX + 'vintertema', typ: 'NON_CONSUMABLE', not: 'Cosmetic only. Open the shop with the Buy button (far right at the bottom). After purchase the shop gets blue winter wallpaper, snow outside the window and a garland over the sign. It can be turned off in Menu > Settings. Restore purchases is in the shop and in Settings.', usd: 1.99, loc: { 'en-US': ['Winter Shop', 'Snow, a garland and winter wallpaper'], sv: ['Vinterbutiken', 'Snö, girlang och vintertapet'] } },
+  { sku: PFX + 'pass', typ: 'CONSUMABLE', not: 'Consumable, valid for the calendar month it is bought in (not a subscription). Tap the event sign at the top right of the shop, then Season pass > Open. The free track is always available; the purchase unlocks the second column of rewards (Glimmer packs, coins and one legendary card at step 10). Steps are earned by opening packs and winning duels.', usd: 2.99, loc: { 'en-US': ['Season Pass', 'This month\'s paid track of rewards'], sv: ['Säsongspasset', 'Månadens betalda belöningsspår'] } },
 ];
 // 1.2: köpens namn och text på de övriga 13 språken ur tools/i18n/butik-<id>.json
 {
@@ -153,7 +153,7 @@ if (cmd === 'allt') {
   for (const P of PRODUKTER) {
     let iap = list.find((x) => x.attributes.productId === P.sku);
     if (!iap) {
-      const attributes = { name: P.namn, productId: P.sku, inAppPurchaseType: P.typ, ...(REVIEW ? { reviewNote: REVIEW } : {}) };
+      const attributes = { name: P.namn, productId: P.sku, inAppPurchaseType: P.typ, ...((P.not || REVIEW) ? { reviewNote: P.not || REVIEW } : {}) };
       iap = (await call('POST', '/v2/inAppPurchases', { data: { type: 'inAppPurchases', attributes, relationships: { app: { data: { type: 'apps', id: APP } } } } })).data;
       console.log(`+ skapad: ${P.sku} (${iap.id}, ${P.typ})`);
     } else console.log(`✓ finns: ${P.sku} (${iap.id})`);
@@ -180,7 +180,8 @@ if (cmd === 'allt') {
     // granskningsbilden, när den finns
     if (fs.existsSync(BILD)) {
       const bild = await tyst404(call('GET', `/v2/inAppPurchases/${id}/appStoreReviewScreenshot`));
-      if (!bild?.data) console.log('  + granskningsbild:', await laddaUppBild(id, BILD));
+      const egen = path.join(STORE, 'iap', P.sku.slice(PFX.length) + '.jpg');   // egen bild för köpet om den finns (p6/p7)
+      if (!bild?.data) console.log('  + granskningsbild:', await laddaUppBild(id, fs.existsSync(egen) ? egen : BILD));
     }
   }
   console.log('--- läget nu:');
