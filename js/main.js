@@ -350,7 +350,7 @@ handlingar({
     skaka(senastTryckt());
     st8('mynt_saknas');
     // rapporten p1: hos grossisten och i Bygg ut visas Myntfickan som erbjudande en gång om dagen, annars lappen
-    if (['lager', 'bygg'].includes(R.namn) && S.guide.klar && S.erbj.fickaDag !== idag()) {
+    if ((R.namn === 'lager' || R.namn === 'bygg') && S.guide.klar && S.erbj.fickaDag !== idag()) {
       S.erbj.fickaDag = idag(); spara(); st8('erbjudande_visat'); st8('erbj_myntficka_saknas');
       setTimeout(() => ovanpa('erbjudande', { k: 'myntficka', skal: T(['Short on coins? The Coin Pocket gets the shop going again.', 'Ont om mynt? Myntfickan sätter fart på butiken igen.']) }), 420);
       return;
