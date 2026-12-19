@@ -1,0 +1,35 @@
+// Prov (rapporten s7): marknaden – dagspris per serie, den heta serien, lappen på hyllan och raden i albumet.
+import { chromium } from 'playwright';
+import { startServer } from './serve.mjs';
+const PORT = 9400 + Math.floor(Math.random() * 300), srv = await startServer(PORT);
+const lang = process.argv[2] || 'sv';
+const br = await chromium.launch(); const pg = await br.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const fel = []; pg.on('pageerror', (e) => fel.push(e.message));
+await pg.route('**/*.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
+await pg.addInitScript(() => { if (sessionStorage.getItem('x')) return; sessionStorage.setItem('x', 1);
+  localStorage.setItem('tcgcardshop.spar', JSON.stringify({ v: 1, mynt: 20000, xp: 3000, lager: [12, 9, 0, 0, 0], hyllor: [0, 1, -1, -1], bygg: { hylla2: 1 }, kort: { 0: 1, 8: 2 }, album: [0, 8], lek: [0, 3, 6, 9, 12, 1, 4, 5], guide: { steg: 6, klar: true }, sessioner: 5, erbj: { ladaSedd: true, pase: true, hylla: true, parm: true, agare: true }, sett: { notisFragad: true } })); });
+await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}`);
+await pg.waitForFunction(() => window.__S);
+await pg.waitForTimeout(800);
+await pg.evaluate(() => { while (window.__R.namn) window.__stang(); });
+const sk = 844 / await pg.evaluate(() => window.__V.H);
+const tryck = async (id, v = 350) => { const z = await pg.evaluate((id) => { const z = window.__zon(id); return z && { x: z.x + z.w / 2, y: z.y + z.h / 2 }; }, id); if (!z) { console.log('saknas', id); return false; } await pg.mouse.click(z.x * sk, z.y * sk); await pg.waitForTimeout(v); return true; };
+const bild = async (n) => { await pg.waitForTimeout(400); await pg.screenshot({ path: `shots/marknad-${n}-${lang}.png` }); };
+await pg.evaluate(() => { window.__S.sett.hetDag = ''; });
+await pg.waitForTimeout(1200);
+const ts = await pg.evaluate(() => window.__G.toast?.s || null);
+await bild('1-butik');
+const info = await pg.evaluate(async () => {
+  const L = await import('./js/lager.js');
+  const dn = L.dagIndex(), ut = [];
+  for (let d = dn; d < dn + 30; d++) ut.push({ het: L.hetSerie(d), m: [0, 1, 2, 3, 4].map((e) => L.marknad(e, d)) });
+  return { het: L.hetSerie(), m0: L.marknad(0), v8: L.kortVarde(8), dag: ut };
+});
+const hetDagar = info.dag.filter((d) => d.het >= 0).length, minM = Math.min(...info.dag.flatMap((d) => d.m)), maxM = Math.max(...info.dag.flatMap((d) => d.m));
+const fordelning = [0, 1].map((e) => info.dag.filter((d) => d.het === e).length);
+console.log('toast:', ts); console.log('het i dag', info.het, 'marknad e0', info.m0, 'värde id8', info.v8, 'hetdagar', hetDagar, 'fördelning', fordelning, 'min', minM, 'max', maxM);
+await pg.evaluate(() => window.__visa('album', { e: 0 })); await bild('2-album0');
+await pg.evaluate(() => { window.__R.data.e = 1; }); await bild('3-album1');
+const ok = ts && hetDagar === 30 && new Set(info.dag.map((d) => d.het)).size >= 3 && minM >= 0.8 && maxM === 1.5 && !fel.length;
+console.log(ok ? 'GODKÄNT' : 'UNDERKÄNT', fel);
+await br.close(); srv.close(); process.exit(ok ? 0 : 1);

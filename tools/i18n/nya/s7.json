@@ -1,0 +1,62 @@
+{
+ "{0} is hot today! Customers buy more and its cards are worth 50% more.": {
+  "de": "{0} ist heute angesagt! Die Kunden kaufen mehr und die Karten sind 50 % mehr wert.",
+  "fr": "{0} est en vogue aujourd'hui ! Les clients achètent plus et ses cartes valent 50 % de plus.",
+  "es": "¡{0} está de moda hoy! Los clientes compran más y sus cartas valen un 50 % más.",
+  "it": "{0} va a ruba oggi! I clienti comprano di più e le sue carte valgono il 50% in più.",
+  "pt": "{0} está em alta hoje! Os clientes compram mais e as cartas valem 50% a mais.",
+  "nl": "{0} is vandaag populair! Klanten kopen meer en de kaarten zijn 50% meer waard.",
+  "da": "{0} er populær i dag! Kunderne køber mere, og kortene er 50 % mere værd.",
+  "nb": "{0} er populær i dag! Kundene kjøper mer, og kortene er verdt 50 % mer.",
+  "fi": "{0} on tänään kuuma! Asiakkaat ostavat enemmän ja kortit ovat 50 % arvokkaampia.",
+  "pl": "{0} jest dziś na topie! Klienci kupują więcej, a karty są warte 50% więcej.",
+  "tr": "{0} bugün çok popüler! Müşteriler daha çok alıyor ve kartları %50 daha değerli.",
+  "id": "{0} lagi populer hari ini! Pelanggan membeli lebih banyak dan kartunya bernilai 50% lebih.",
+  "ms": "{0} sedang popular hari ini! Pelanggan membeli lebih banyak dan kadnya bernilai 50% lebih."
+ },
+ "HOT today! Cards worth {0}%": {
+  "de": "Heute angesagt! Karten {0} % wert",
+  "fr": "En vogue ! Cartes à {0} %",
+  "es": "¡De moda hoy! Cartas al {0} %",
+  "it": "Va a ruba! Carte al {0}%",
+  "pt": "Em alta! Cartas a {0}%",
+  "nl": "Populair! Kaarten {0}% waard",
+  "da": "Populær i dag! Kort {0} % værd",
+  "nb": "Populær i dag! Kort verdt {0} %",
+  "fi": "Kuuma tänään! Kortit {0} %",
+  "pl": "Na topie! Karty warte {0}%",
+  "tr": "Bugün popüler! Kartlar %{0}",
+  "id": "Populer! Kartu bernilai {0}%",
+  "ms": "Popular! Kad bernilai {0}%"
+ },
+ "Market today: {0}%": {
+  "de": "Markt heute: {0} %",
+  "fr": "Marché du jour : {0} %",
+  "es": "Mercado hoy: {0} %",
+  "it": "Mercato oggi: {0}%",
+  "pt": "Mercado hoje: {0}%",
+  "nl": "Markt vandaag: {0}%",
+  "da": "Markedet i dag: {0} %",
+  "nb": "Markedet i dag: {0} %",
+  "fi": "Markkina tänään: {0} %",
+  "pl": "Rynek dziś: {0}%",
+  "tr": "Bugünkü piyasa: %{0}",
+  "id": "Pasar hari ini: {0}%",
+  "ms": "Pasaran hari ini: {0}%"
+ },
+ "HOT": {
+  "de": "TOP",
+  "fr": "EN VOGUE",
+  "es": "DE MODA",
+  "it": "TOP",
+  "pt": "EM ALTA",
+  "nl": "HOT",
+  "da": "HOT",
+  "nb": "HOT",
+  "fi": "KUUMA",
+  "pl": "TOP",
+  "tr": "POPÜLER",
+  "id": "LARIS",
+  "ms": "LARIS"
+ }
+}

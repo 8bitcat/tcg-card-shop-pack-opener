@@ -4,7 +4,7 @@
 import { g, V, PAL, rect, px, panel, band, knapp, zon, skriv, stycke, textW, wrap, LINE, stapel, pek, zonAntal, klippZoner, bild, prick } from './skarm.js';
 import * as GR from './grafik.js';
 import { S, spara, ager, niva, rykte, serieOppen, ladaPris, kopLada, hyllPris, kanBygga, byggt, bygg, vitrinPlatser, vitrinLagg, vitrinTa,
-  albumAntal, temaAntal, TEMA_PRIS, kortVarde, kanGraderas, GRAD_PRIS, harKort, antalAv, dubbletter, saljDubbletter, sidaAntal, sidaKomplett, bastaLeken, LEK_STORLEK, gavaKlar, svitNu, utmanareKlar, nyasteSerie, totaltLager, ladaErbjudande, harInred, inreda, kanNagotInredas } from './lager.js';
+  albumAntal, temaAntal, TEMA_PRIS, kortVarde, kanGraderas, GRAD_PRIS, harKort, antalAv, dubbletter, saljDubbletter, sidaAntal, sidaKomplett, bastaLeken, LEK_STORLEK, gavaKlar, svitNu, utmanareKlar, nyasteSerie, totaltLager, ladaErbjudande, marknad, hetSerie, dubVarde, dagIndex, harInred, inreda, kanNagotInredas } from './lager.js';
 import { SERIE, LADA, PRISNIVA, BYGG, BYGGORDNING, INRED, INREDORDNING, KOP, KOPORDNING, GAVOR, UPPLAS, prisFor } from './data.js';
 import { KORT, ELEMENT, SALLSYNT, FORMER, ODDS, ANTAL, serieKort, GLANSER, TEMAN, temaKort, TEMA_ODDS, TEMA_START } from './kort.js';
 import { T, tal, SPRAKLISTA, SPRAK, sprakNamn, bytSprak } from './sprak.js';
@@ -245,6 +245,11 @@ const RUTA = {
     } else {
       skriv(T(ELEMENT[e].serie) + (sidaKomplett(e) ? ' ✓' : ''), r.ix, y, { color: sidaKomplett(e) ? PAL.gul4 : ink });
       skriv(T(['Page reward {0}', 'Sidans pris {0}'], tal(2000 * (e + 1))), r.ix + r.iw, y, { align: 'r', color: S.sidor[e] ? PAL.filt3 : ink2 });
+      // marknaden i dag (s7): procent av det vanliga värdet och pil mot i går
+      const m = marknad(e), ig = marknad(e, dagIndex() - 1), het = hetSerie() === e;
+      y += 11;
+      const pil = m > ig ? '▲' : m < ig ? '▼' : '';
+      skriv(het ? T(['HOT today! Cards worth {0}%', 'HET i dag! Korten värda {0} %'], Math.round(m * 100)) : T(['Market today: {0}%', 'Marknaden i dag: {0} %'], Math.round(m * 100)) + (pil ? ' ' + pil : ''), r.ix, y, { color: het ? PAL.ora3 : m >= 1 ? PAL.filt3 : ink2 });
     }
     y += 12;
     const lista = (e === 5 ? temaKort(hm) : serieKort(e)).map((c) => c.id);
@@ -388,7 +393,7 @@ const RUTA = {
       }
       y += 32;
     }
-    const dub = dubbletter(), antal = dub.reduce((a, x) => a + x.n, 0), summa = dub.reduce((a, x) => a + KORT[x.id].varde * x.n, 0);
+    const dub = dubbletter(), antal = dub.reduce((a, x) => a + x.n, 0), summa = dub.reduce((a, x) => a + dubVarde(x.id) * x.n, 0);
     knapp('salj_dub', r.ix, r.y + r.h - 34, r.iw, 22, antal ? T(['Sell {0} duplicates: {1}', 'Sälj {0} dubbletter: {1}'], antal, tal(summa)) : T(['No duplicates to sell', 'Inga dubbletter att sälja']), () => { if (!antal) return; H.saltDub?.(saljDubbletter()); }, { farg: antal ? 'gul' : 'gra', av: !antal, ljud: null });
   },
   valjKort(d) {

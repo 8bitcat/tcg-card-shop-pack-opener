@@ -417,4 +417,8 @@ export default {
   "Things for the empty floor. Each one brings a few more customers.": "Barang untuk lantai yang kosong. Tiap barang menarik lebih banyak pelanggan.",
   "+{0}% customers": "+{0}% pelanggan",
   "In the shop ✓": "Di toko ✓",
+  "{0} is hot today! Customers buy more and its cards are worth 50% more.": "{0} lagi populer hari ini! Pelanggan membeli lebih banyak dan kartunya bernilai 50% lebih.",
+  "HOT today! Cards worth {0}%": "Populer! Kartu bernilai {0}%",
+  "Market today: {0}%": "Pasar hari ini: {0}%",
+  "HOT": "LARIS",
 };

@@ -416,4 +416,8 @@ export default {
   "Things for the empty floor. Each one brings a few more customers.": "Oggetti per il pavimento vuoto. Ognuno porta qualche cliente in più.",
   "+{0}% customers": "+{0}% di clienti",
   "In the shop ✓": "Nel negozio ✓",
+  "{0} is hot today! Customers buy more and its cards are worth 50% more.": "{0} va a ruba oggi! I clienti comprano di più e le sue carte valgono il 50% in più.",
+  "HOT today! Cards worth {0}%": "Va a ruba! Carte al {0}%",
+  "Market today: {0}%": "Mercato oggi: {0}%",
+  "HOT": "TOP",
 };

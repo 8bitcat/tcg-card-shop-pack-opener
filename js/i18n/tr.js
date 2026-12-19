@@ -417,4 +417,8 @@ export default {
   "Things for the empty floor. Each one brings a few more customers.": "Boş zemin için eşyalar. Her biri biraz daha müşteri getirir.",
   "+{0}% customers": "+%{0} müşteri",
   "In the shop ✓": "Dükkânda ✓",
+  "{0} is hot today! Customers buy more and its cards are worth 50% more.": "{0} bugün çok popüler! Müşteriler daha çok alıyor ve kartları %50 daha değerli.",
+  "HOT today! Cards worth {0}%": "Bugün popüler! Kartlar %{0}",
+  "Market today: {0}%": "Bugünkü piyasa: %{0}",
+  "HOT": "POPÜLER",
 };

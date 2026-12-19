@@ -676,6 +676,10 @@
   "sv": "Topplista"
  },
  {
+  "en": "{0} is hot today! Customers buy more and its cards are worth 50% more.",
+  "sv": "{0} är het i dag! Kunderna köper mer och korten är värda 50 % mer."
+ },
+ {
   "en": "{0} d left",
   "sv": "{0} d kvar"
  },
@@ -890,6 +894,14 @@
  {
   "en": "No Glimmer packs yet",
   "sv": "Inga glanspaket än"
+ },
+ {
+  "en": "HOT today! Cards worth {0}%",
+  "sv": "HET i dag! Korten värda {0} %"
+ },
+ {
+  "en": "Market today: {0}%",
+  "sv": "Marknaden i dag: {0} %"
  },
  {
   "en": "Cost {0} · Power {1}",
@@ -1530,6 +1542,10 @@
  {
   "en": "Order!",
   "sv": "Beställ!"
+ },
+ {
+  "en": "HOT",
+  "sv": "HET"
  },
  {
   "en": "FREE",

@@ -176,7 +176,7 @@ export function fyllHyllor() {
   return andrat;
 }
 export const hyllPris = (e) => prisFor(e, S.pris[e]);
-export const kopChans = (e) => PRISNIVA[S.pris[e]].kop;
+export const kopChans = (e) => Math.min(0.98, PRISNIVA[S.pris[e]].kop + (hetSerie() === e ? 0.15 : 0));
 // en kund köper från hylla i: svarar med { antal, summa } eller null om hyllan är tom
 export function salj(i, onskat) {
   const e = S.hyllor[i];
@@ -195,7 +195,19 @@ export const harKort = (id) => S.album.includes(id);
 // ---------- gradering (rapporten s4): ett glans- eller legendariskt kort hos graderaren i en timme ----------
 export const GRAD_TID = 3600e3, GRAD_PRIS = 150;
 export const betygFaktor = (b) => (b >= 10 ? 5 : b === 9 ? 3 : b === 8 ? 2 : b === 7 ? 1.5 : b === 6 ? 1.2 : 1);
-export const kortVarde = (id) => Math.round(KORT[id].varde * (S.betyg[id] ? betygFaktor(S.betyg[id]) : 1));
+// rapporten s7: marknaden. Varje serie får ett dagspris (80–125 % av det vanliga) och en av de öppna serierna är «het»
+// (150 %, och kunderna köper gärnare dess paket). Samma för alla spelare samma dag; ändras vid midnatt.
+export const dagIndex = (t = Date.now()) => Math.floor(new Date(idag(t) + 'T12:00').getTime() / 864e5);
+const hashTal = (a) => { let x = Math.imul(a | 0, 2654435761) >>> 0; x ^= x >>> 13; x = Math.imul(x, 1274126177) >>> 0; x ^= x >>> 16; return (x >>> 0) / 4294967296; };
+export function hetSerie(dn = dagIndex()) { const o = oppnaSerier(); return o.length >= 2 ? o[Math.floor(hashTal(dn * 13 + 7) * o.length)] : -1; }
+export function marknad(e, dn = dagIndex()) {
+  if (e == null || e < 0 || e > 4) return 1;
+  if (hetSerie(dn) === e) return 1.5;
+  return Math.round((0.8 + hashTal(dn * 31 + e * 101 + 5) * 0.45) * 20) / 20;
+}
+const mk = (id) => (KORT[id].tema != null ? 1 : marknad(KORT[id].e));
+export const dubVarde = (id) => Math.max(1, Math.round(KORT[id].varde * mk(id)));
+export const kortVarde = (id) => Math.round(KORT[id].varde * mk(id) * (S.betyg[id] ? betygFaktor(S.betyg[id]) : 1));
 export const kanGraderas = (id) => !!KORT[id] && (KORT[id].sallsynt === 'glans' || KORT[id].sallsynt === 'legend') && (S.kort[id] | 0) > 0 && !S.betyg[id] && !S.gradering;
 export function skickaGradering(id) {
   if (!kanGraderas(id) || S.mynt < GRAD_PRIS) return false;
@@ -261,7 +273,7 @@ export function dubbletter() {
 }
 export function saljDubbletter() {
   let summa = 0, antal = 0;
-  for (const { id, n } of dubbletter()) { summa += KORT[id].varde * n; antal += n; S.kort[id] -= n; }
+  for (const { id, n } of dubbletter()) { summa += dubVarde(id) * n; antal += n; S.kort[id] -= n; }
   S.mynt += summa * inkomstFaktor();
   spara(true);
   return { summa: summa * inkomstFaktor(), antal };

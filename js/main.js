@@ -5,7 +5,7 @@ import { g, V, PAL, anpassa, rect, px, bild, panel, skriv, textW, wrap, LINE, kn
 import * as GR from './grafik.js';
 import { S, nySpelare, spara, markeraDag, speldagar, idag, ager, niva, rykte, geXp, geMynt, nyasteSerie, serieOppen, totaltLager,
   gavaKlar, taGava, laggTillKort, taBortKort, vitrinSalj, lekGiltig, bastaLeken, sidaKomplett, albumAntal, duellDag, fullBelonning,
-  utmanareKlar, ladaErbjudande, svitNu, inkomstFaktor, byggt, kanNagotInredas, harKort, oppnaSerier, dubbletter, skickaGradering, graderingKlar, GRAD_PRIS, handelseNu, temaKomplett, temaGavaKlar, taTemaGava, kopTemaPaket, uppdragNu, taUppdrag } from './lager.js';
+  utmanareKlar, ladaErbjudande, svitNu, inkomstFaktor, byggt, kanNagotInredas, hetSerie, harKort, oppnaSerier, dubbletter, skickaGradering, graderingKlar, GRAD_PRIS, handelseNu, temaKomplett, temaGavaKlar, taTemaGava, kopTemaPaket, uppdragNu, taUppdrag } from './lager.js';
 import { KOP, XP, LADA, UPPLAS, STAMKUNDER } from './data.js';
 import { KORT, ELEMENT, GLANSER, FORSTA_PAKETET, TEMAN, oppnaTemaPaket } from './kort.js';
 import { L, layout, ritaScen, dorrOppnas } from './scen.js';
@@ -441,6 +441,8 @@ function ritaButik(t) {
     if (!f.mynt && f.s[0] === '+') { f.mynt = true; skickaMynt(f.x, L.sy + f.y, Number(String(f.s).replace(/[^0-9]/g, '')) || 0, t); }
   }
   if (S.guide.klar) ritaVimpel(t, sy);
+  // marknaden (s7): en gång om dagen berättar butiken vilken serie som är het
+  if (S.guide.klar && !oppen() && !G.toast && S.sett.hetDag !== idag()) { const he = hetSerie(); S.sett.hetDag = idag(); if (he >= 0) { toast(T(['{0} is hot today! Customers buy more and its cards are worth 50% more.', '{0} är het i dag! Kunderna köper mer och korten är värda 50 % mer.'], T(ELEMENT[he].serie)), PAL.ora0, { d: 5 }); st8('het_serie'); } }
   if (S.gradering && !oppen() && Math.floor(t) % 2 === 0) { const g2 = graderingKlar(); if (g2) { ljud.spela('holo'); st8('gradering_klar'); visa('graderat', g2); } }
   ritaGolvrad(t, sy, h);
   // verktygsraden under HUD: bygg ut, kompisar, topplista (med text, rapporten u1)

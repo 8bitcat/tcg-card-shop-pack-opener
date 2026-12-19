@@ -5,7 +5,7 @@
 import { g, PAL, rect, px, skugga, bild, skriv, zon, prick, textW } from './skarm.js';
 import { figur, AGARE } from './figurer.js';
 import * as GR from './grafik.js';
-import { S, harHylla, byggt, vitrinPlatser, ager, harInred } from './lager.js';
+import { S, harHylla, byggt, vitrinPlatser, ager, harInred, hetSerie } from './lager.js';
 import { T } from './sprak.js';
 import { text } from './font.js';
 import { KORT, ELEMENT, SALLSYNT, GLANSER } from './kort.js';
@@ -259,6 +259,12 @@ export function ritaScen(t, kunder, H = {}) {
       rect(x + 6, y + hy.h + 10, hy.w - 12, 1, PAL.gr3);
       skriv(String(n), x + hy.w / 2, y + hy.h + 3, { align: 'c', color: n ? PAL.ink : PAL.ora3 });
       if (n === 0 && Math.floor(t * 2) % 2) prick(x + hy.w - 4, y + 4);
+      // den heta serien (s7): en röd lapp «HET» som gungar lite ovanför hyllan
+      if (e === hetSerie()) {
+        const lt = T(['HOT', 'HET']), lw = textW(lt) + 6, lx = Math.round(x + hy.w / 2 - lw / 2), ly = y - 8 + Math.round(Math.sin(t * 3));
+        rect(lx - 1, ly - 1, lw + 2, 10, PAL.kontur); rect(lx, ly, lw, 8, '#d9643a'); rect(lx, ly, lw, 1, '#f28a5a');
+        skriv(lt, lx + 3, ly, { color: '#fff8ec' });
+      }
     } else skriv(T(['Empty', 'Tom']), x + hy.w / 2, y + 26, { align: 'c', color: PAL.gr2 });
     zon('hylla' + i, x, y, hy.w, hy.h + 10, () => H.oppna?.('hylla', { i }));
   }

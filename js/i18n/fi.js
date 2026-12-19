@@ -417,4 +417,8 @@ export default {
   "Things for the empty floor. Each one brings a few more customers.": "Tavaroita tyhjälle lattialle. Jokainen tuo vähän lisää asiakkaita.",
   "+{0}% customers": "+{0} % asiakkaita",
   "In the shop ✓": "Kaupassa ✓",
+  "{0} is hot today! Customers buy more and its cards are worth 50% more.": "{0} on tänään kuuma! Asiakkaat ostavat enemmän ja kortit ovat 50 % arvokkaampia.",
+  "HOT today! Cards worth {0}%": "Kuuma tänään! Kortit {0} %",
+  "Market today: {0}%": "Markkina tänään: {0} %",
+  "HOT": "KUUMA",
 };

@@ -417,4 +417,8 @@ export default {
   "Things for the empty floor. Each one brings a few more customers.": "Dinge für den leeren Boden. Jedes lockt ein paar Kunden mehr an.",
   "+{0}% customers": "+{0} % Kunden",
   "In the shop ✓": "Im Laden ✓",
+  "{0} is hot today! Customers buy more and its cards are worth 50% more.": "{0} ist heute angesagt! Die Kunden kaufen mehr und die Karten sind 50 % mehr wert.",
+  "HOT today! Cards worth {0}%": "Heute angesagt! Karten {0} % wert",
+  "Market today: {0}%": "Markt heute: {0} %",
+  "HOT": "TOP",
 };
