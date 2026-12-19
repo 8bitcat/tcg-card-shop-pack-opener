@@ -192,64 +192,128 @@
   "sv": "100 000 mynt. Bygg ut hela butiken på en gång."
  },
  {
-  "en": "No bonus",
-  "sv": "Ingen bonus"
- },
- {
-  "en": "Cost 1: +1",
-  "sv": "Kostnad 1: +1"
- },
- {
-  "en": "One card each",
-  "sv": "Ett kort var"
- },
- {
   "en": "jag",
   "sv": "mot"
  },
  {
-  "en": "Round {0}/{1}",
-  "sv": "Runda {0}/{1}"
+  "en": "Your turn",
+  "sv": "Din tur"
  },
  {
-  "en": "Energy",
-  "sv": "Energi"
+  "en": "Blocked",
+  "sv": "Stopp"
  },
  {
-  "en": "Cost {0}, power {1}",
-  "sv": "Kostnad {0}, kraft {1}"
+  "en": "Tired -{0}",
+  "sv": "Trött -{0}"
  },
  {
-  "en": "Finish",
-  "sv": "Avsluta"
+  "en": "A Guard is in the way. Attack the Guard first.",
+  "sv": "En vakt står i vägen. Anfall vakten först."
  },
  {
-  "en": "Done",
-  "sv": "Klar"
+  "en": "{0} has {1} life. Bring it to 0 to win!",
+  "sv": "{0} har {1} liv. Få ner det till 0 så vinner du!"
  },
  {
-  "en": "Now tap a lane. The most power in a lane wins it.",
-  "sv": "Tryck nu på en bana. Mest kraft i banan vinner den."
+  "en": "mot",
+  "sv": "jag"
  },
  {
-  "en": "Tap this card. It costs 1 energy, and you have 1.",
-  "sv": "Tryck på det här kortet. Det kostar 1 energi, och du har 1."
+  "en": "This card has 0 attack.",
+  "sv": "Kortet har 0 i anfall."
  },
  {
-  "en": "Round 2: you have 2 energy. Tap a card to play.",
-  "sv": "Runda 2: du har 2 energi. Tryck på ett kort att lägga."
+  "en": "A new card can attack next turn.",
+  "sv": "Ett nytt kort kan anfalla nästa tur."
  },
  {
-  "en": "Last round: 3 energy. Win two of the three lanes!",
-  "sv": "Sista rundan: 3 energi. Vinn två av de tre banorna!"
+  "en": "A Prowler cannot be attacked until it attacks.",
+  "sv": "En smygare kan inte anfallas förrän den har anfallit."
  },
  {
-  "en": "Tap Finish. Win two lanes to win the duel!",
-  "sv": "Tryck på Avsluta. Vinn två banor så vinner du duellen!"
+  "en": "The board is empty",
+  "sv": "Bordet är tomt"
  },
  {
-  "en": "Tap Done. You both reveal your cards at the same time.",
-  "sv": "Tryck på Klar. Ni visar era kort samtidigt."
+  "en": "End turn",
+  "sv": "Avsluta tur"
+ },
+ {
+  "en": "{0}'s turn",
+  "sv": "{0}s tur"
+ },
+ {
+  "en": "Your side is full (4 cards).",
+  "sv": "Din sida är full (4 kort)."
+ },
+ {
+  "en": "Costs {0} energy. You have {1}.",
+  "sv": "Kostar {0} energi. Du har {1}."
+ },
+ {
+  "en": "{0} atk · {1} life",
+  "sv": "{0} anf · {1} liv"
+ },
+ {
+  "en": "cost {0}",
+  "sv": "kostar {0}"
+ },
+ {
+  "en": "Your turn. Tap a card in your hand to play it.",
+  "sv": "Din tur. Tryck på ett kort på handen för att lägga ut det."
+ },
+ {
+  "en": "Tap one of your cards, then what it should attack.",
+  "sv": "Tryck på ett av dina kort och sedan på det som ska anfallas."
+ },
+ {
+  "en": "Nothing more to do. Tap End turn.",
+  "sv": "Inget mer att göra. Tryck på Avsluta tur."
+ },
+ {
+  "en": "{0} is playing …",
+  "sv": "{0} spelar …"
+ },
+ {
+  "en": "You won!",
+  "sv": "Du vann!"
+ },
+ {
+  "en": "A draw",
+  "sv": "Oavgjort"
+ },
+ {
+  "en": "You lost",
+  "sv": "Du förlorade"
+ },
+ {
+  "en": "Now tap what to attack. Hit the opponent's hero to bring its life down!",
+  "sv": "Tryck nu på det som ska anfallas. Träffa motståndarens hjälte så sjunker livet!"
+ },
+ {
+  "en": "Tap your side of the board to play the card.",
+  "sv": "Tryck på din sida av bordet för att lägga ut kortet."
+ },
+ {
+  "en": "You have 1 energy. Tap a card that costs 1.",
+  "sv": "Du har 1 energi. Tryck på ett kort som kostar 1."
+ },
+ {
+  "en": "You get 1 more energy every turn. Tap a card to play.",
+  "sv": "Du får 1 energi till varje tur. Tryck på ett kort att lägga ut."
+ },
+ {
+  "en": "Your card is ready. Tap it to attack.",
+  "sv": "Ditt kort är redo. Tryck på det för att anfalla."
+ },
+ {
+  "en": "Tap End turn. Cards you played can attack next turn.",
+  "sv": "Tryck på Avsluta tur. Korten du lade ut kan anfalla nästa tur."
+ },
+ {
+  "en": "Tap End turn.",
+  "sv": "Tryck på Avsluta tur."
  },
  {
   "en": "Welcome to your own card shop in Wickport! A free pack of Glimmerbeasts is waiting on the counter. Tap it.",
@@ -344,84 +408,100 @@
   "sv": "Stjärnfall"
  },
  {
-  "en": "Lone hunter",
-  "sv": "Ensam jägare"
+  "en": "Crystal",
+  "sv": "Kristall"
  },
  {
-  "en": "+2 if it is alone on your side of the lane.",
-  "sv": "+2 om det är ensamt på din sida av banan."
+  "en": "Crystal Series",
+  "sv": "Kristallserien"
  },
  {
-  "en": "Sturdy",
-  "sv": "Stadig"
+  "en": "Coral",
+  "sv": "Korall"
  },
  {
-  "en": "A strong body. No special trick.",
-  "sv": "En stark kropp. Inget extra knep."
+  "en": "Coral Series",
+  "sv": "Korallserien"
+ },
+ {
+  "en": "Quick",
+  "sv": "Snabb"
+ },
+ {
+  "en": "Can attack the same turn you play it.",
+  "sv": "Kan anfalla samma tur som du lägger ut det."
+ },
+ {
+  "en": "Guard",
+  "sv": "Vakt"
+ },
+ {
+  "en": "Enemies must attack the Guard first.",
+  "sv": "Motståndaren måste anfalla vakten först."
  },
  {
   "en": "Wise friend",
   "sv": "Vis vän"
  },
  {
-  "en": "+1 to your other card in the same lane.",
-  "sv": "+1 till ditt andra kort i samma bana."
+  "en": "When played: your other cards get +1 attack.",
+  "sv": "När det läggs ut: dina andra kort får +1 i anfall."
  },
  {
-  "en": "Deep current",
-  "sv": "Djup ström"
+  "en": "Shield",
+  "sv": "Sköld"
  },
  {
-  "en": "+2 in the middle lane.",
-  "sv": "+2 i mittenbanan."
+  "en": "The first hit it takes does no damage.",
+  "sv": "Första träffen det tar gör ingen skada."
  },
  {
   "en": "Trickster",
   "sv": "Skojare"
  },
  {
-  "en": "-1 to the strongest enemy card in the lane.",
-  "sv": "-1 på det starkaste motståndarkortet i banan."
+  "en": "When played: 2 damage to the strongest enemy card.",
+  "sv": "När det läggs ut: 2 skada på motståndarens starkaste kort."
  },
  {
   "en": "Hard shell",
   "sv": "Hårt skal"
  },
  {
-  "en": "+1 in the outer lanes. Tricksters cannot weaken it.",
-  "sv": "+1 i ytterbanorna. Skojare kan inte försvaga det."
+  "en": "Takes 1 less damage from every hit.",
+  "sv": "Tar 1 mindre skada av varje träff."
  },
  {
   "en": "Herd",
   "sv": "Flock"
  },
  {
-  "en": "+1 for each of your other cards in the lane.",
-  "sv": "+1 för varje annat eget kort i banan."
+  "en": "+1 attack for each of your other cards.",
+  "sv": "+1 i anfall för varje annat eget kort."
  },
  {
   "en": "Leap",
   "sv": "Språng"
  },
  {
-  "en": "+2 if the opponent has more cards in the lane.",
-  "sv": "+2 om motståndaren har fler kort i banan."
+  "en": "Can jump past a Guard and hit the hero.",
+  "sv": "Kan hoppa förbi en vakt och träffa hjälten."
  },
  {
   "en": "Venom",
   "sv": "Gift"
  },
  {
-  "en": "-1 to every enemy card in the lane.",
-  "sv": "-1 på varje motståndarkort i banan."
+  "en": "Any card it damages is knocked out.",
+  "sv": "Ett kort som det skadar slås ut."
  },
  {
   "en": "Prowler",
   "sv": "Smygare"
  },
  {
-  "en": "+2 if the opponent has no card in the lane.",
-  "sv": "+2 om motståndaren inte har något kort i banan."
+  "en": "Cannot be attacked until it attacks.",
+  "sv": "Kan inte anfallas förrän det har anfallit."
  },
  {
   "en": "Common",
@@ -1016,12 +1096,12 @@
   "sv": "Inga glanspaket än"
  },
  {
-  "en": "Season pass",
-  "sv": "Säsongspasset"
- },
- {
   "en": "Open packs and win duels to climb. Points: pack 1, Glimmer pack 2, duel win 3. Starts over every month.",
   "sv": "Öppna paket och vinn dueller för att klättra. Poäng: paket 1, glanspaket 2, vunnen duell 3. Börjar om varje månad."
+ },
+ {
+  "en": "Season pass",
+  "sv": "Säsongspasset"
  },
  {
   "en": "{0} points",
@@ -1060,8 +1140,8 @@
   "sv": "Marknaden i dag: {0} %"
  },
  {
-  "en": "Cost {0} · Power {1}",
-  "sv": "Kostnad {0} · Kraft {1}"
+  "en": "Cost {0} · Attack {1} · Life {2}",
+  "sv": "Kostar {0} · Anfall {1} · Liv {2}"
  },
  {
   "en": "Grade {0}/10. ",
@@ -1324,40 +1404,40 @@
   "sv": "Tryck på ett kort för att lägga till eller ta bort. Guldkant = i leken."
  },
  {
-  "en": "Three rounds. Round 1 gives 1 energy, round 2 gives 2 and round 3 gives 3. A card costs its number in energy.",
-  "sv": "Tre rundor. Runda 1 ger 1 energi, runda 2 ger 2 och runda 3 ger 3. Ett kort kostar sin siffra i energi."
+  "en": "You have 15 life. The opponent's life is shown at the top. Bring it to 0 to win.",
+  "sv": "Du har 15 liv. Motståndarens liv står överst. Få ner det till 0 så vinner du."
  },
  {
-  "en": "Tap a card in your hand, then a lane. Up to two cards per lane. Tap Done.",
-  "sv": "Tryck på ett kort på handen och sedan på en bana. Högst två kort per bana. Tryck på Klar."
+  "en": "Every turn you get 1 more energy (up to 5) and draw a card. A card costs its number in energy.",
+  "sv": "Varje tur får du 1 energi till (högst 5) och drar ett kort. Ett kort kostar sin siffra i energi."
  },
  {
-  "en": "Both sides play at the same time. After round 3, the most power wins each lane. Win two lanes to win.",
-  "sv": "Båda sidor lägger samtidigt. Efter runda 3 vinner mest kraft varje bana. Vinn två banor så vinner du."
+  "en": "Tap a card in your hand, then your side of the board. Up to 4 cards on the board.",
+  "sv": "Tryck på ett kort på handen och sedan på din sida av bordet. Högst 4 kort på bordet."
  },
  {
-  "en": "Fire beats Moss, Moss beats Storm, Storm beats Tide, Tide beats Shadow, Shadow beats Fire: +2 power.",
-  "sv": "Eld slår Mossa, Mossa slår Storm, Storm slår Tidvatten, Tidvatten slår Skugga, Skugga slår Eld: +2 kraft."
+  "en": "From the next turn a card can attack once per turn: tap it, then an enemy card or the hero.",
+  "sv": "Från nästa tur kan ett kort anfalla en gång per tur: tryck på det och sedan på ett motståndarkort eller hjälten."
  },
  {
-  "en": "Every lane has a bonus, shown above it.",
-  "sv": "Varje bana har en bonus, som står ovanför den."
+  "en": "Orange is attack, red is life. Two cards that fight hurt each other. A card with 0 life is out.",
+  "sv": "Orange är anfall, rött är liv. Två kort som slåss skadar varandra. Ett kort med 0 liv är ute."
  },
  {
-  "en": "You won!",
-  "sv": "Du vann!"
+  "en": "Every creature has an ability, written on the card. Fire beats Moss, Moss beats Storm, Storm beats Tide, Tide beats Shadow, Shadow beats Fire: +1 damage.",
+  "sv": "Varje varelse har en förmåga, som står på kortet. Eld slår Mossa, Mossa slår Storm, Storm slår Tidvatten, Tidvatten slår Skugga, Skugga slår Eld: +1 skada."
  },
  {
-  "en": "A draw",
-  "sv": "Oavgjort"
+  "en": "Your life",
+  "sv": "Ditt liv"
  },
  {
-  "en": "You lost",
-  "sv": "Du förlorade"
+  "en": "Opponent",
+  "sv": "Motståndaren"
  },
  {
-  "en": "Lane {0}",
-  "sv": "Bana {0}"
+  "en": "Turns",
+  "sv": "Turer"
  },
  {
   "en": "Again",

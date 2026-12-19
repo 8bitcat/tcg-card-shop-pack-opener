@@ -1,0 +1,24 @@
+// Prov (Carl 19 dec, serierna Kristall och Korall): grossisten, hyllan, albumflikarna, ett kort och ett paket med åtta serier.
+import { chromium } from 'playwright';
+import { startServer } from './serve.mjs';
+const PORT = 9800 + Math.floor(Math.random() * 100), srv = await startServer(PORT);
+const br = await chromium.launch(); const pg = await br.newPage({ viewport: { width: 390, height: 844 } });
+const fel = []; pg.on('pageerror', (e) => fel.push(e.message));
+await pg.route('**/*.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
+await pg.addInitScript(() => { if (sessionStorage.getItem('x')) return; sessionStorage.setItem('x', 1);
+  const kort = {}; for (const id of [0, 3, 6, 210, 211, 213, 216, 225, 226, 228, 229, 239]) kort[id] = 1;
+  localStorage.setItem('tcgcardshop.spar', JSON.stringify({ v: 1, mynt: 50000, xp: 99999, lager: [5, 0, 0, 0, 0, 0], hyllor: [0, -1, -1, -1], bygg: {}, kort, album: Object.keys(kort).map(Number), lek: [0, 3, 6, 9, 12, 1, 4, 5], guide: { steg: 6, klar: true }, duell: { vinster: 3, forluster: 1 }, sessioner: 5, erbj: { ladaSedd: true, pase: true, hylla: true, parm: true, agare: true }, sett: { notisFragad: true, regler: true, coach: true } })); });
+await pg.goto(`http://127.0.0.1:${PORT}/?lang=sv&notch=1`);
+await pg.waitForFunction(() => window.__S); await pg.waitForTimeout(800);
+const vis = async (namn, d, fil) => { await pg.evaluate(([n, d]) => { while (window.__R.namn) window.__stang(); window.__visa(n, d); }, [namn, d]); await pg.waitForTimeout(400); await pg.screenshot({ path: `shots/serier-${fil}.png` }); };
+await vis('lager', {}, 'grossist');
+await vis('hylla', { i: 0 }, 'hylla');
+await vis('album', { e: 6 }, 'album-kristall');
+await vis('album', { e: 7 }, 'album-korall');
+await vis('album', { e: 't' }, 'album-tema');
+await vis('kort', { id: 239 }, 'kort-239');
+await vis('regler', {}, 'regler');
+await pg.evaluate(() => { while (window.__R.namn) window.__stang(); window.__S.lager[6] = 3; window.__oppna(6); });
+await pg.waitForTimeout(2500); await pg.screenshot({ path: 'shots/serier-paket.png' });
+console.log(fel.length ? 'UNDERKÄNT ' + fel.join(' | ') : 'GODKÄNT');
+await br.close(); srv.close();

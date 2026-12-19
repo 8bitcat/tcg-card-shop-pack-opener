@@ -27,22 +27,9 @@ for (let i = 0; i < 16; i++) { await pg.mouse.click(195, 420); await pg.waitForT
 await bild('4-oppnat');
 const r2 = await pg.evaluate(async () => { const K = await import('./js/kort.js'); return window.__O.kort.filter((id) => id >= K.EXP_START).length; });
 await pg.evaluate(() => { while (window.__R.namn) window.__stang(); window.__G.var = 'butik'; window.__visa('album', { e: 5 }); }); await bild('5-album');
-// förmågorna i duellen
-const d = await pg.evaluate(async () => {
-  const D = await import('./js/duell.js'), K = await import('./js/kort.js');
-  const id = (namn) => K.KORT.find((c) => c.namn === namn).id;
-  const bana = (jag, mot, b = 0) => { const X = D.nyDuell({ lek: [0, 3, 6, 9, 12, 1, 4, 5], motLek: [0, 3, 6, 9, 12, 1, 4, 5], fro: 1, styrka: 0.5 }); X.bonusar = [{ typ: 'ingen' }, { typ: 'ingen' }, { typ: 'ingen' }]; X.jag.banor[b] = jag.map(id); X.mot.banor[b] = mot.map(id); return D.banKraft(X, b); };
-  return {
-    katt: bana(['Spark Kitten'], []).jag[0] - K.KORT[id('Spark Kitten')].kraft,
-    krabbaYtter: bana(['Spark Nipper'], ['Blaze Lizard'], 0).jag[0] - K.KORT[id('Spark Nipper')].kraft,
-    krabbaMitt: bana(['Spark Nipper'], ['Blaze Lizard'], 1).jag[0] - K.KORT[id('Spark Nipper')].kraft,
-    orm: bana(['Spark Wyrmling'], ['Blaze Lizard', 'Ember Newt']).mot.map((x, i) => x),
-    groda: bana(['Spark Tadpole'], ['Blaze Lizard', 'Ember Newt']).jag[0] - K.KORT[id('Spark Tadpole')].kraft,
-    hjort: bana(['Spark Fawn', 'Sprout Fawn'], []).jag[0] - K.KORT[id('Spark Fawn')].kraft,
-    ravMotKrabba: bana(['Ember Kit'], ['Spark Nipper'], 0).mot[0] - K.KORT[id('Spark Nipper')].kraft,
-  };
-});
+// förmågorna i duellen provas utan webbläsare i tools/prov-duellregler.mjs (Carl 19 dec: duellen tur för tur)
+const d = {};
 console.log(JSON.stringify(r0), 'lager5', r1, 'exp i albumet', r2, JSON.stringify(d));
-const ok = r0.lager === 6 && r1 > 0 && r2 >= 5 && d.katt === 2 && d.krabbaYtter === 1 && d.krabbaMitt === 0 && d.groda === 2 && d.hjort === 1 && d.ravMotKrabba === 1 && !fel.length;
+const ok = r0.lager === 8 && r1 > 0 && r2 >= 5 && !fel.length;
 console.log(ok ? 'GODKÄNT' : 'UNDERKÄNT', fel);
 await br.close(); srv.close(); process.exit(ok ? 0 : 1);

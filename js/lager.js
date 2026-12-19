@@ -10,8 +10,8 @@ function ny() {
   for (const id of STARTLEK) kort[id] = 1;
   return {
     v: 1, skapad: Date.now(), mynt: 500, xp: 0,
-    lager: [0, 0, 0, 0, 0, 0],          // paket i lagret per serie (index 5 = expansionen)
-    pris: [1, 1, 1, 1, 1, 1],             // prisnivå per serie (0 lågt, 1 lagom, 2 högt)
+    lager: [0, 0, 0, 0, 0, 0, 0, 0],    // paket i lagret per serie (5 = expansionen, 6 Kristall, 7 Korall)
+    pris: [1, 1, 1, 1, 1, 1, 1, 1],       // prisnivå per serie (0 lågt, 1 lagom, 2 högt)
     hyllor: [0, -1, -1, -1],            // vilken serie varje hylla visar (-1 = tom). Index 3 = Glanshyllan.
     bygg: {},
     kort, album: [...STARTLEK],         // kort = antal ex per id, album = alla kort man någonsin haft
@@ -37,8 +37,8 @@ function lasIn() {
     if (s && s.v === 1) {
       const b = ny();
       for (const k of Object.keys(b)) if (s[k] === undefined) s[k] = b[k];
-      while (s.lager.length < 6) s.lager.push(0);    // sparfiler från före expansionen
-      while (s.pris.length < 6) s.pris.push(1);
+      while (s.lager.length < SERIE_ID.length) s.lager.push(0);    // sparfiler från före expansionen och de nya serierna
+      while (s.pris.length < SERIE_ID.length) s.pris.push(1);
       for (const k of ['duell', 'gava', 'svit', 'kop', 'erbj', 'guide', 'ljud', 'bygg', 'sidor', 'kort', 'handelse', 'byten', 'betyg', 'inred']) s[k] = { ...b[k], ...(s[k] || {}) };
       return s;
     }
@@ -237,7 +237,7 @@ export const dagIndex = (t = Date.now()) => Math.floor(new Date(idag(t) + 'T12:0
 const hashTal = (a) => { let x = Math.imul(a | 0, 2654435761) >>> 0; x ^= x >>> 13; x = Math.imul(x, 1274126177) >>> 0; x ^= x >>> 16; return (x >>> 0) / 4294967296; };
 export function hetSerie(dn = dagIndex()) { const o = oppnaSerier(); return o.length >= 2 ? o[Math.floor(hashTal(dn * 13 + 7) * o.length)] : -1; }
 export function marknad(e, dn = dagIndex()) {
-  if (e == null || e < 0 || e > 5) return 1;
+  if (e == null || e < 0 || e >= SERIE_ID.length) return 1;
   if (hetSerie(dn) === e) return 1.5;
   return Math.round((0.8 + hashTal(dn * 31 + e * 101 + 5) * 0.45) * 20) / 20;
 }

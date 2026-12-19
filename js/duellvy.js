@@ -1,186 +1,302 @@
-// TCG Card Shop – duellskärmen: spelbordet med grön filt och tre banor, motståndarens kort överst, dina nederst och
-// handen längst ner. Tryck på ett kort på handen och sedan på en bana (eller dra kortet dit). «Klar» vänder rundan.
-import { g, V, PAL, rect, px, bild, skriv, stycke, knapp, zon, textW, pek, platta, wrap, LINE } from './skarm.js';
+// TCG Card Shop – duellskärmen (Carl 19 dec: en riktig match, tur för tur, med liv och energi).
+//   Överst motståndaren (liv, energi, kort på handen), sedan bordet med motståndarens kort och dina, under det din
+//   rad (liv, energi, «Avsluta tur»), en rad som förklarar och sist handen.
+//   · Tryck på ett kort på handen och sedan på din sida av bordet för att lägga ut det (eller tryck två gånger).
+//   · Tryck på ett av dina kort på bordet och sedan på det du vill anfalla: ett kort eller motståndarens hjälte.
+//   · Motståndaren spelar sin tur ett drag i taget, så att man ser vad som händer.
+import { g, V, PAL, rect, px, bild, skriv, stycke, knapp, zon, textW, platta, wrap, LINE } from './skarm.js';
 import * as GR from './grafik.js';
-import { KORT, ELEMENT, FORMER, slar } from './kort.js';
-import { RUNDOR, kanLagga, lagg, angra, klar, banKraft, kvarEnergi, energi, BONUSAR } from './duell.js';
+import { KORT, ELEMENT, FORMER, statsAv, stilAv, slar } from './kort.js';
+import { kanSpela, spela, kanAnfalla, malFor, anfallMed, slutaTur, motSteg, anfall, MAX_ENERGI, MAX_BORD } from './duell.js';
 import { figur } from './figurer.js';
 import { T } from './sprak.js';
 
-export const DV = { D: null, mot: null, vald: null, vand: null, vandT: 0, info: null, drag: null, t: 0 };
+export const DV = { D: null, mot: null, vald: null, anf: null, info: null, t: 0, fx: [], pos: {}, sist: {}, nasta: 0 };
 let H = {};
 export const duellHandelser = (h) => { H = h; };
-export function visaDuell(D, mot, o = {}) { Object.assign(DV, { D, mot, vald: null, vand: null, vandT: 0, info: null, drag: null, coach: !!o.coach, ljus: null, fore: null }); }
+export function visaDuell(D, mot, o = {}) {
+  Object.assign(DV, { D, mot, vald: null, anf: null, info: null, coach: !!o.coach, fx: [], pos: {}, sist: {}, nasta: 0, banner: null, visas: null, medd: null, slutT: 0, slutKallad: false, hjalte: {} });
+  DV.banner = { text: T(['Your turn', 'Din tur']), t0: -1 };
+}
 
-const KB = 48, KH = 64, LAP = 14;   // kortet och hur mycket kort nummer två i en bana sticker fram
-function banX(b) { const W = V.W, bw = Math.floor((W - 12) / 3); return 6 + b * bw; }
-function banW() { return Math.floor((V.W - 12) / 3); }
+const KB = 48, KH = 64, TW = 42, TH = 50, SIDOR = Object.keys({ mot: 1, jag: 1 });
+const skakar = (key, t) => { const f = DV.fx.find((x) => x.typ === 'skak' && x.key === key && t - x.t0 < 0.3 && t >= x.t0); return f ? Math.round(Math.sin((t - f.t0) * 60) * 2) : 0; };
+const medd = (text) => { DV.medd = { text, t0: DV.t }; };
 
+// ---------- händelserna från reglerna blir rörelser och siffror ----------
+function spelaUpp(ev) {
+  if (!ev) return;
+  const t = DV.t, D = DV.D;
+  for (const e of ev) {
+    if (e.typ === 'spela') {
+      DV.fx.push({ typ: 'in', uid: e.uid, t0: t });
+      if (e.s === 'mot') DV.visas = { id: e.id, t0: t };
+      H.ljud?.('place');
+    } else if (e.typ === 'anfall') {
+      const fran = DV.pos[e.uid], till = e.mal === 'hjalte' ? DV.hjalte[e.s === 'jag' ? 'mot' : 'jag'] : DV.pos[e.mal];
+      if (fran && till) DV.fx.push({ typ: 'lunge', uid: e.uid, dx: (till.x - fran.x) * 0.6, dy: (till.y - fran.y) * 0.6, t0: t });
+      H.ljud?.('flip');
+    } else if (e.typ === 'skada') {
+      const p = DV.pos[e.uid];
+      if (p) DV.fx.push({ typ: 'tal', x: p.x, y: p.y - 6, s: e.n > 0 ? '-' + e.n : T(['Blocked', 'Stopp']), farg: e.n > 0 ? PAL.rod0 : PAL.bla0, t0: t + 0.15 });
+      DV.fx.push({ typ: 'skak', key: e.uid, t0: t + 0.15 });
+    } else if (e.typ === 'hjalteskada') {
+      const p = DV.hjalte[e.s];
+      if (p) DV.fx.push({ typ: 'tal', x: p.x, y: p.y, s: '-' + e.n, farg: PAL.rod0, t0: t + 0.15, stor: true });
+      DV.fx.push({ typ: 'skak', key: 'h_' + e.s, t0: t + 0.15 });
+      setTimeout(() => H.ljud?.('close'), 150);
+    } else if (e.typ === 'dor') {
+      const p = DV.pos[e.uid], k = DV.sist[e.uid];
+      if (p && k) DV.fx.push({ typ: 'spok', k, s: e.s, x: p.x - TW / 2, y: p.y - TH / 2, t0: t + 0.15 });
+    } else if (e.typ === 'buff') {
+      const p = DV.pos[e.uid];
+      if (p) DV.fx.push({ typ: 'tal', x: p.x, y: p.y - 6, s: '+1', farg: PAL.filt0, t0: t + 0.1 });
+    } else if (e.typ === 'trott') {
+      const p = DV.hjalte[e.s];
+      if (p) DV.fx.push({ typ: 'tal', x: p.x, y: p.y, s: T(['Tired -{0}', 'Trött -{0}'], e.n), farg: PAL.rod0, t0: t, stor: true });
+      DV.fx.push({ typ: 'skak', key: 'h_' + e.s, t0: t });
+    } else if (e.typ === 'tur') {
+      DV.banner = { text: T(['Your turn', 'Din tur']), t0: t };
+      H.ljud?.('shine');
+    }
+  }
+  if (D.laget === 'slut' && !DV.slutT) DV.slutT = t + 0.5;
+}
+
+// ---------- ritningen ----------
 export function ritaDuell(t, dt) {
   const D = DV.D; if (!D) return;
   DV.t = t;
+  DV.fx = DV.fx.filter((f) => t - f.t0 < 1.2);
   const W = V.W, top = V.top, bot = V.H - V.bot;
+  const hy = bot - KH - 4, iy = hy - 44, by = iy - 24, fy0 = top + 32, fy1 = by - 4;
+  const minTur = D.vem === 'jag' && D.laget === 'spel';
+  if (D.vem === 'mot' && D.laget === 'spel' && t >= DV.nasta) {          // motståndaren spelar ett drag i taget
+    if (!DV.nasta) DV.nasta = t + 0.7;
+    else { const ev = motSteg(D); spelaUpp(ev); const typ = ev?.[0]?.typ; DV.nasta = t + (typ === 'spela' ? 1.1 : typ === 'anfall' ? 0.8 : typ === 'vila' ? 0.3 : 0); if (typ === 'tur') DV.nasta = 0; }
+  }
+  if (D.laget === 'slut' && !DV.slutT) DV.slutT = t + 0.3;
+
   // bordet
   rect(0, 0, W, V.H, PAL.tra3);
   for (let y = 0; y < V.H; y += 6) rect(0, y, W, 1, PAL.tra4);
-  const fy0 = top + 30, fy1 = bot - 96;
   rect(3, fy0 - 3, W - 6, fy1 - fy0 + 6, PAL.kontur); rect(4, fy0 - 2, W - 8, fy1 - fy0 + 4, PAL.tra1);
   rect(6, fy0, W - 12, fy1 - fy0, PAL.filt2);
   for (let y = fy0; y < fy1; y += 3) for (let x = 6 + (y % 2) * 2; x < W - 6; x += 5) px(x, y, PAL.filt1);
-  // motståndaren överst
-  const mf = figur(DV.mot.look, 0, 0);
-  bild(mf, 8, top + 2);
-  skriv(DV.mot.namn, 28, top + 6, { color: PAL.vit, shadow: PAL.kontur });
-  skriv(T(['Round {0}/{1}', 'Runda {0}/{1}'], D.runda, RUNDOR), W - 8, top + 6, { align: 'r', color: PAL.gul1, shadow: PAL.kontur });
-  skriv(T(ELEMENT[DV.mot.e].namn), 28, top + 17, { color: ELEMENT[DV.mot.e].ramp[0] });
-  // banorna
-  const mitt = Math.round((fy0 + fy1) / 2), bw = banW();
-  const vis = D.laget === 'slut' ? null : D.lagda;
-  for (let b = 0; b < 3; b++) {
-    const x = banX(b), bx = x + Math.floor((bw - KB) / 2);
-    // banans linje och bonus
-    rect(x + 2, mitt - 8, bw - 4, 16, PAL.filt3);
-    rect(x + 2, mitt - 8, bw - 4, 1, PAL.filt4); rect(x + 2, mitt + 7, bw - 4, 1, PAL.filt1);
-    const bon = D.bonusar[b];
-    const bt = bon.typ === 'element' ? T(BONUSAR.element.text, T(ELEMENT[bon.e].namn)) : T(BONUSAR[bon.typ].text);
-    if (bon.typ === 'element') bild(GR.elementIkon(bon.e), x + 4, mitt - 4);
-    skriv(bt, x + bw / 2 + (bon.typ === 'element' ? 4 : 0), mitt - 3, { align: 'c', color: bon.typ === 'ingen' ? PAL.filt0 : PAL.gul0 });
-    // kraften per sida
-    const extra = { jag: (vis || []).filter((l) => l.b === b).map((l) => l.id) };
-    const k = banKraft(D, b, extra);
-    const ledJ = k.sj > k.sm, ledM = k.sm > k.sj;
-    // efter Klar räknar bansiffrorna upp från förra värdet medan korten vänds (rapporten a3)
-    const ra = DV.fore && DV.vand ? Math.max(0, Math.min(1, (t - DV.vandT - 0.45) / 0.45)) : 1;
-    const visM = ra < 1 ? Math.round(DV.fore[b].sm + (k.sm - DV.fore[b].sm) * ra) : k.sm, visJ = ra < 1 ? Math.round(DV.fore[b].sj + (k.sj - DV.fore[b].sj) * ra) : k.sj;
-    bricka(x + bw / 2, mitt - 20, visM, ledM && ra >= 1 ? 'ora' : 'plo');
-    bricka(x + bw / 2, mitt + 10, visJ, ledJ && ra >= 1 ? 'gul' : 'plo');
-    // vem som leder: en krona och ett ord vid den ledande siffran (rapporten u3/m4)
-    if (ledJ && ra >= 1) krona(x + bw / 2 - Math.max(16, textW(String(k.sj)) + 8) / 2 - 13, mitt + 13);
-    if (ledM && ra >= 1) krona(x + bw / 2 - Math.max(16, textW(String(k.sm)) + 8) / 2 - 13, mitt - 17);
-    // banvinnaren lyser bana för bana efter sista vändningen (rapporten a4): fast sken först, sedan blink
-    const slut = D.laget === 'slut', lt = slut ? t - (DV.vandT || 0) - 1.0 - b * 0.45 : -1;
-    const lys = slut && lt >= 0 && (lt < 0.3 || Math.floor(t * 5) % 2 === 0);
-    if (slut && lt >= 0 && (ledJ || ledM) && !DV.ljus?.[b]) { (DV.ljus ||= [])[b] = true; H.ljud?.(ledJ ? 'shine' : 'tap'); }
-    // motståndarens kort (ovanför linjen, från linjen och uppåt)
-    D.mot.banor[b].forEach((id, i) => {
-      const y = mitt - 24 - KH - i * LAP;
-      // motståndarens nya kort vänds med samma rörelse som i paketet (rapporten a3): rygg 0,2 s, vändning 0,25 s
-      const va = DV.vand && DV.vand.mot.some((l) => l.id === id) ? (t - DV.vandT - 0.2) / 0.25 : 1, nyss = va < 1;
-      if (nyss) vandKort(id, bx + KB / 2, y, Math.max(0, va)); else kortMed(id, bx, y, k.mot[i], t);
-      if (slut && ledM && lys) ram(bx, y, PAL.ora0);
-      if (!nyss && DV.vald == null) zon(`info_m${b}_${i}`, bx, y, KB, KH, () => { DV.info = id; }, { ljud: 'tap' });
+  const mitt = Math.round((fy0 + fy1) / 2);
+  rect(10, mitt, W - 20, 1, PAL.filt3);
+
+  // motståndarens rad överst
+  const mal = DV.anf != null ? malFor(D, 'jag', DV.anf) : [];
+  {
+    const sk = skakar('h_mot', t), y = top + 2;
+    const kanMal = mal.includes('hjalte');
+    if (kanMal) { const f = Math.floor(t * 4) % 2 ? PAL.rod1 : PAL.gul0; rect(2, y - 1, W - 4, 28, f); }
+    rect(3 + sk, y, W - 6, 26, PAL.kontur); rect(4 + sk, y + 1, W - 8, 24, PAL.plo3);
+    bild(figur(DV.mot.look, 0, 0), 6 + sk, y + 1);
+    skriv(DV.mot.namn, 26 + sk, y + 3, { color: PAL.vit, shadow: PAL.kontur });
+    skriv(T(ELEMENT[DV.mot.e].namn), 26 + sk, y + 14, { color: ELEMENT[DV.mot.e].ramp[0] });
+    hjarta(W - 44 + sk, y + 5, D.mot.liv, D.mot.max);
+    // energi och kort på handen
+    const hx = W - 74;
+    for (let i = 0; i < Math.min(5, D.mot.hand.length); i++) { rect(hx - i * 4, y + 6, 6, 9, PAL.kontur); rect(hx - i * 4 + 1, y + 7, 4, 7, PAL.plo1); }
+    skriv(String(D.mot.hand.length), hx + 9, y + 7, { color: PAL.vit1 });
+    DV.hjalte.mot = { x: W - 34, y: y + 12 };
+    zon('mal_hjalte', 3, y, W - 6, 26, () => {
+      if (DV.anf != null && kanMal) { spelaUpp(anfallMed(D, 'jag', DV.anf, 'hjalte')); DV.anf = null; H.guide?.('anfall'); }
+      else if (DV.anf != null) { medd(T(['A Guard is in the way. Attack the Guard first.', 'En vakt står i vägen. Anfall vakten först.'])); H.ljud?.('close'); }
+      else medd(T(['{0} has {1} life. Bring it to 0 to win!', '{0} har {1} liv. Få ner det till 0 så vinner du!'], DV.mot.namn, Math.max(0, D.mot.liv)));
+    }, { ljud: DV.anf != null && kanMal ? null : 'tap' });
+  }
+
+  // korten på bordet
+  const radY = { mot: fy0 + Math.max(4, Math.floor((mitt - fy0 - TH) / 2) - 2), jag: mitt + Math.max(4, Math.floor((fy1 - mitt - TH) / 2) + 2) };
+  for (const s of SIDOR) {
+    const bord = D[s].bord, n = bord.length;
+    const steg = TW + 4, x0 = Math.round((W - (n * steg - 4)) / 2);
+    // spöken (kort som just slogs ut) bleknar där de stod
+    for (const f of DV.fx) if (f.typ === 'spok' && f.s === s && t >= f.t0) { g.globalAlpha = Math.max(0, 1 - (t - f.t0) / 0.5); token(f.k, f.x, f.y, s, t, { spok: true }); g.globalAlpha = 1; }
+    bord.forEach((k, i) => {
+      let x = x0 + i * steg, y = radY[s];
+      const ln = DV.fx.find((f) => f.typ === 'lunge' && f.uid === k.uid && t >= f.t0 && t - f.t0 < 0.3);
+      if (ln) { const a = (t - ln.t0) / 0.3, u = a < 0.5 ? a * 2 : (1 - a) * 2; x += Math.round(ln.dx * u); y += Math.round(ln.dy * u); }
+      const inn = DV.fx.find((f) => f.typ === 'in' && f.uid === k.uid && t - f.t0 < 0.25);
+      if (inn) y += Math.round((1 - (t - inn.t0) / 0.25) * (s === 'jag' ? 10 : -10));
+      x += skakar(k.uid, t);
+      DV.pos[k.uid] = { x: x0 + i * steg + TW / 2, y: radY[s] + TH / 2 };
+      DV.sist[k.uid] = { ...k };
+      const valbar = s === 'jag' && minTur && kanAnfalla(D, 'jag', k.uid);
+      const arMal = s === 'mot' && mal.includes(k.uid);
+      token(k, x, y, s, t, { valbar, vald: DV.anf === k.uid, mal: arMal });
+      zon(`kort_${s}_${i}`, x0 + i * steg, radY[s], TW, TH, () => {
+        DV.info = { id: k.id, uid: k.uid, s };
+        if (s === 'jag') {
+          if (!minTur) return;
+          if (valbar) { DV.anf = DV.anf === k.uid ? null : k.uid; DV.vald = null; H.guide?.('valt'); }
+          else medd(k.redo ? T(['This card has 0 attack.', 'Kortet har 0 i anfall.']) : T(['A new card can attack next turn.', 'Ett nytt kort kan anfalla nästa tur.']));
+        } else if (DV.anf != null) {
+          if (arMal) { spelaUpp(anfallMed(D, 'jag', DV.anf, k.uid)); DV.anf = null; H.guide?.('anfall'); }
+          else { medd(k.smyg ? T(['A Prowler cannot be attacked until it attacks.', 'En smygare kan inte anfallas förrän den har anfallit.']) : T(['A Guard is in the way. Attack the Guard first.', 'En vakt står i vägen. Anfall vakten först.'])); H.ljud?.('close'); }
+        }
+      }, { ljud: arMal ? null : 'tap' });
     });
-    // dina kort (under linjen)
-    const mina = [...D.jag.banor[b], ...extra.jag];
-    mina.forEach((id, i) => {
-      const y = mitt + 24 + i * LAP;
-      const ny = extra.jag.includes(id);
-      kortMed(id, bx, y, k.jag[i], t, ny);
-      if (slut && ledJ && lys) ram(bx, y, PAL.gul0);
-      if (!ny && DV.vald == null) zon(`info_j${b}_${i}`, bx, y, KB, KH, () => { DV.info = id; }, { ljud: 'tap' });
-      if (ny && D.laget === 'spel') zon('angra_' + id, bx, y, KB, KH, () => { const sistLagd = D.lagda[D.lagda.length - 1]; if (sistLagd?.id === id) { angra(D); H.ljud?.('tap'); } });
-    });
-    // tryckyta för att lägga det valda kortet i banan
-    if (DV.vald != null && D.laget === 'spel') {
-      const ok = kanLagga(D, DV.vald, b);
-      if (ok) {
-        const lys = Math.floor(t * 4) % 2 ? PAL.gul0 : PAL.gul2;
-        rect(x + 2, mitt + 22, bw - 4, 1, lys); rect(x + 2, fy1 - 2, bw - 4, 1, lys); rect(x + 2, mitt + 22, 1, fy1 - mitt - 24, lys); rect(x + bw - 3, mitt + 22, 1, fy1 - mitt - 24, lys);
-      }
-      zon('bana' + b, x, mitt - 8, bw, fy1 - mitt + 8, () => { if (ok) { lagg(D, DV.vald, b); DV.vald = null; H.ljud?.('place'); H.guide?.('lagt'); } else H.ljud?.('close'); }, { ljud: null });
+    if (s === 'jag' && DV.vald != null && minTur) {
+      // platsen där det valda kortet hamnar
+      const ok = kanSpela(D, 'jag', DV.vald), lx = n ? x0 + n * steg : Math.round((W - TW) / 2), y = radY.jag;
+      if (ok) { const f = Math.floor(t * 4) % 2 ? PAL.gul0 : PAL.gul2; rect(lx, y, TW, 1, f); rect(lx, y + TH - 1, TW, 1, f); rect(lx, y, 1, TH, f); rect(lx + TW - 1, y, 1, TH, f); skriv('+', lx + TW / 2, y + TH / 2 - 4, { align: 'c', color: f }); }
+      zon('bord_jag', 6, mitt + 2, W - 12, fy1 - mitt - 2, () => lagg(DV.vald), { ljud: null });
     }
   }
-  // handen och energin
-  const hy = bot - 90;
-  rect(0, hy - 4, W, bot - hy + 4 + V.bot, PAL.plo4); rect(0, hy - 4, W, 1, PAL.plo1);
-  const e = energi(D), kvar = kvarEnergi(D);
-  for (let i = 0; i < 3; i++) {
-    const ex = 10 + i * 12, full = i < kvar, finns = i < e;
-    rect(ex, hy + 2, 9, 9, PAL.kontur); rect(ex + 1, hy + 3, 7, 7, !finns ? PAL.plo3 : full ? PAL.bla1 : PAL.plo2);
-    if (full) px(ex + 2, hy + 4, PAL.bla0);
+  if (D.mot.bord.length === 0 && D.jag.bord.length === 0 && D.tur <= 2) skriv(T(['The board is empty', 'Bordet är tomt']), W / 2, mitt - 12, { align: 'c', color: PAL.filt0 });
+
+  // din rad: liv, energi och Avsluta tur
+  {
+    const sk = skakar('h_jag', t);
+    rect(3 + sk, by, W - 6, 22, PAL.kontur); rect(4 + sk, by + 1, W - 8, 20, PAL.plo3);
+    hjarta(8 + sk, by + 3, D.jag.liv, D.jag.max);
+    DV.hjalte.jag = { x: 22, y: by + 10 };
+    const ex = 42;
+    for (let i = 0; i < MAX_ENERGI; i++) {
+      const x = ex + i * 8, finns = i < D.jag.maxEnergi, full = i < D.jag.energi;
+      rect(x, by + 6, 7, 9, PAL.kontur); rect(x + 1, by + 7, 5, 7, !finns ? PAL.plo4 : full ? PAL.bla1 : PAL.plo2);
+      if (full) px(x + 2, by + 8, PAL.bla0);
+    }
+    skriv(`${D.jag.energi}/${D.jag.maxEnergi}`, ex + MAX_ENERGI * 8 + 2, by + 7, { color: PAL.bla0 });
   }
-  skriv(T(['Energy', 'Energi']), 48, hy + 3, { color: PAL.bla0 });
+  const kw = Math.max(56, textW(T(['End turn', 'Avsluta tur'])) + 10), inget = minTur && !D.jag.hand.some((id) => kanSpela(D, 'jag', id)) && !D.jag.bord.some((k) => kanAnfalla(D, 'jag', k.uid));
+  if (minTur) {
+    knapp('duell_klar', W - kw - 5, by + 1, kw, 20, T(['End turn', 'Avsluta tur']), () => {
+      DV.vald = null; DV.anf = null; const ev = slutaTur(D); DV.nasta = 0; spelaUpp(ev);
+      DV.banner = { text: T(['{0}\'s turn', '{0}s tur'], DV.mot.namn), t0: t }; H.ljud?.('flip'); H.guide?.('klar');
+    }, { farg: inget ? 'gul' : 'papp', ljud: null });
+    if (inget && !DV.coach) { const f = Math.floor(t * 3) % 2 ? PAL.gul0 : PAL.gul2; rect(W - kw - 7, by - 1, kw + 4, 1, f); rect(W - kw - 7, by + 22, kw + 4, 1, f); }
+    knapp('duell_regler', W - kw - 27, by + 1, 20, 20, '?', () => H.regler?.(), { farg: 'plo' });
+  }
+
+  // handen
+  rect(0, hy - 4, W, bot - hy + 4 + V.bot, PAL.plo4); rect(0, hy - 4, W, 1, PAL.plo1);
   const hand = D.jag.hand, n = hand.length, handPos = {};
-  const steg = Math.min(KB + 4, Math.floor((W - 16 - KB) / Math.max(1, n - 1)));
-  const hx0 = Math.round((W - ((n - 1) * steg + KB)) / 2);
+  const hsteg = Math.min(KB + 3, Math.floor((W - 12 - KB) / Math.max(1, n - 1)));
+  const hx0 = Math.round((W - ((n - 1) * hsteg + KB)) / 2);
   hand.forEach((id, i) => {
-    const x = hx0 + i * steg, vald = DV.vald === id, kan = KORT[id].kost <= kvar && D.laget === 'spel';
-    const y = hy + 18 - (vald ? 6 : 0);
+    const x = hx0 + i * hsteg, vald = DV.vald === id, kan = minTur && kanSpela(D, 'jag', id);
+    const y = hy - (vald ? 8 : kan ? 2 : 0);
     bild(GR.kortBild(id), x, y);
     handPos[id] = { x, y };
-    if (!kan) { g.globalAlpha = 0.45; rect(x, y, KB, KH, PAL.plo4); g.globalAlpha = 1; }
+    if (!kan) { g.globalAlpha = 0.4; rect(x, y, KB, KH, PAL.plo4); g.globalAlpha = 1; }
     if (vald) { rect(x - 1, y - 1, KB + 2, 1, PAL.gul0); rect(x - 1, y + KH, KB + 2, 1, PAL.gul0); rect(x - 1, y, 1, KH, PAL.gul0); rect(x + KB, y, 1, KH, PAL.gul0); }
-    zon('hand' + i, x, y, Math.min(steg, KB), KH, () => { if (D.laget !== 'spel') return; DV.vald = vald ? null : id; DV.info = id; H.guide?.('valt'); }, { ljud: 'tap' });
+    zon('hand' + i, x, y, i === n - 1 ? KB : Math.min(hsteg, KB), KH, () => {
+      if (D.laget !== 'spel') return;
+      DV.info = { id }; DV.anf = null;
+      if (vald && kan) { lagg(id); return; }
+      DV.vald = vald ? null : id; H.guide?.('valt');
+      if (!vald && !kan && minTur) medd(D.jag.bord.length >= MAX_BORD ? T(['Your side is full (4 cards).', 'Din sida är full (4 kort).']) : T(['Costs {0} energy. You have {1}.', 'Kostar {0} energi. Du har {1}.'], KORT[id].kost, D.jag.energi));
+    }, { ljud: 'tap' });
   });
-  // info om det valda kortet
-  // alltid ett kort med läsbar text: det valda, det senast tryckta, annars första kortet på handen
-  const infoId = DV.vald ?? (DV.info != null ? DV.info : D.laget === 'spel' ? hand[0] : null);
-  const kw = 64, coach = DV.coach && D.laget === 'spel' ? coachSteg(D, kvar) : null;
+
+  // raden som förklarar: lärduellens steg, ett meddelande, det valda kortet eller vad man kan göra nu
+  const coach = DV.coach && minTur ? coachSteg(D) : null;
+  const ruta = (text, farg = PAL.vit1, bak = PAL.plo4) => { rect(4, iy, W - 8, 38, PAL.kontur); rect(5, iy + 1, W - 10, 36, bak); stycke(text, 8, iy + 3, W - 16, { color: farg }); };
   if (coach) {
-    // lärduellen: infofältet säger vad spelaren ska göra just nu, och målet lyser (rapporten m3)
-    const ph = Math.max(2, wrap(coach.text, W - 18).length) * LINE + 6, iy = hy - 6 - ph, puls = Math.floor(t * 4) % 2 ? PAL.gul0 : PAL.gul2;
-    rect(4, iy, W - 8, ph, PAL.kontur); rect(5, iy + 1, W - 10, ph - 2, PAL.vit1); rect(5, iy + 1, W - 10, 1, PAL.gul1);
-    stycke(coach.text, 9, iy + 3, W - 18, { color: PAL.ink });
-    const m = coach.mal === 'kort' ? handPos[coach.id] : coach.mal === 'klar' ? { x: W - kw - 6, y: hy - 5, w: kw, h: 22 } : null;
-    if (m) { const w = m.w || KB, h = m.h || KH; rect(m.x - 3, m.y - 3, w + 6, 2, puls); rect(m.x - 3, m.y + h + 1, w + 6, 2, puls); rect(m.x - 3, m.y - 1, 2, h + 2, puls); rect(m.x + w + 1, m.y - 1, 2, h + 2, puls); }
-  } else if (infoId != null) {
-    const c = KORT[infoId], f = FORMER[c.form];
-    const iy = hy - 28;
-    rect(4, iy, W - 8, 22, PAL.plo4); rect(4, iy, W - 8, 1, PAL.plo1);
-    skriv(c.namn + ' · ' + T(['Cost {0}, power {1}', 'Kostnad {0}, kraft {1}'], c.kost, c.kraft), 8, iy + 3, { color: PAL.gul0 });
-    skriv(T(f.text), 8, iy + 12, { color: PAL.vit1 });
+    rect(4, iy, W - 8, 38, PAL.kontur); rect(5, iy + 1, W - 10, 36, PAL.vit1); rect(5, iy + 1, W - 10, 1, PAL.gul1);
+    stycke(coach.text, 8, iy + 3, W - 16, { color: PAL.ink });
+    const puls = Math.floor(t * 4) % 2 ? PAL.gul0 : PAL.gul2;
+    const m = coach.mal === 'kort' ? { ...handPos[coach.id], w: KB, h: KH } : coach.mal === 'klar' ? { x: W - kw - 5, y: by + 1, w: kw, h: 20 }
+      : coach.mal === 'bord' ? { x: 6, y: radY.jag, w: W - 12, h: TH } : coach.mal === 'token' ? { x: DV.pos[coach.uid].x - TW / 2, y: radY.jag, w: TW, h: TH }
+        : coach.mal === 'hjalte' ? { x: 3, y: top + 2, w: W - 6, h: 26 } : null;
+    if (m && m.x != null) { const { w, h } = m; rect(m.x - 3, m.y - 3, w + 6, 2, puls); rect(m.x - 3, m.y + h + 1, w + 6, 2, puls); rect(m.x - 3, m.y - 1, 2, h + 2, puls); rect(m.x + w + 1, m.y - 1, 2, h + 2, puls); }
+  } else if (DV.medd && t - DV.medd.t0 < 2.2) ruta(DV.medd.text, PAL.gul0);
+  else if (DV.info != null || DV.vald != null) {
+    const inf = DV.vald != null ? { id: DV.vald } : DV.info, c = KORT[inf.id], f = FORMER[c.form];
+    const k = inf.uid != null ? D[inf.s]?.bord.find((x) => x.uid === inf.uid) : null, st = statsAv(c.id);
+    rect(4, iy, W - 8, 38, PAL.kontur); rect(5, iy + 1, W - 10, 36, PAL.plo4);
+    skriv(c.namn, 8, iy + 3, { color: PAL.gul0 });
+    const a = k ? anfall(D, inf.s, k) : st.atk, l = k ? k.liv : st.liv;
+    skriv(T(['{0} atk · {1} life', '{0} anf · {1} liv'], a, l) + (k ? '' : ' · ' + T(['cost {0}', 'kostar {0}'], c.kost)), W - 8, iy + 3, { align: 'r', color: PAL.vit1 });
+    stycke(T(f.namn) + ': ' + T(f.text), 8, iy + 13, W - 16, { color: PAL.vit1 });
+  } else if (minTur) {
+    ruta(D.jag.hand.some((id) => kanSpela(D, 'jag', id)) ? T(['Your turn. Tap a card in your hand to play it.', 'Din tur. Tryck på ett kort på handen för att lägga ut det.'])
+      : D.jag.bord.some((k) => kanAnfalla(D, 'jag', k.uid)) ? T(['Tap one of your cards, then what it should attack.', 'Tryck på ett av dina kort och sedan på det som ska anfallas.'])
+        : T(['Nothing more to do. Tap End turn.', 'Inget mer att göra. Tryck på Avsluta tur.']));
+  } else if (D.laget === 'spel') ruta(T(['{0} is playing …', '{0} spelar …'], DV.mot.namn), PAL.vit1);
+
+  // motståndarens nya kort visas stort en stund
+  if (DV.visas && t - DV.visas.t0 < 1.0) {
+    const x = Math.round(W / 2 - KB / 2), y = Math.round(mitt - KH / 2);
+    rect(x - 3, y - 3, KB + 6, KH + 6, PAL.kontur); bild(GR.kortBild(DV.visas.id), x, y);
   }
-  // Klar-knappen
-  if (D.laget === 'spel') {
-    knapp('duell_klar', W - kw - 6, hy - 5, kw, 22, D.runda === RUNDOR ? T(['Finish', 'Avsluta']) : T(['Done', 'Klar']), () => { DV.vald = null; DV.fore = [0, 1, 2].map((b) => banKraft(D, b, { jag: D.lagda.filter((l) => l.b === b).map((l) => l.id) })); DV.vand = klar(D); DV.vandT = t; H.ljud?.('flip'); H.runda?.(DV.vand); }, { farg: 'gul', ljud: null });
-    knapp('duell_regler', W - kw - 36, hy - 5, 26, 22, '?', () => H.regler?.(), { farg: 'plo' });
+  // siffror som flyger upp
+  for (const f of DV.fx) {
+    if (f.typ !== 'tal' || t < f.t0) continue;
+    const a = (t - f.t0) / 0.9; if (a > 1) continue;
+    skriv(f.s, f.x, f.y - Math.round(a * 12), { align: 'c', color: f.farg, outline: PAL.kontur, scale: f.stor ? 2 : 1 });
+  }
+  // banderollen: vems tur det är, och slutet
+  if (DV.banner && (DV.banner.t0 < 0 ? (DV.banner.t0 = t, true) : t - DV.banner.t0 < 1.1)) {
+    const w = textW(DV.banner.text, 2) + 20, x = Math.round(W / 2 - w / 2), y = mitt - 12;
+    platta(x, y, w, 24, 'gul'); skriv(DV.banner.text, W / 2, y + 4, { align: 'c', color: PAL.ink, scale: 2 });
+  }
+  if (D.laget === 'slut' && DV.slutT && t >= DV.slutT) {
+    const vann = D.resultat?.vann, txt = vann ? T(['You won!', 'Du vann!']) : D.resultat?.oavgjort ? T(['A draw', 'Oavgjort']) : T(['You lost', 'Du förlorade']);
+    const w = textW(txt, 2) + 20, x = Math.round(W / 2 - w / 2), y = mitt - 12;
+    platta(x, y, w, 24, vann ? 'gul' : 'plo'); skriv(txt, W / 2, y + 4, { align: 'c', color: vann ? PAL.ink : PAL.vit, scale: 2 });
+    if (!DV.slutKallad && t - DV.slutT > 1.6) { DV.slutKallad = true; H.slut?.(); }
   }
 }
-// vad lärduellen ber spelaren göra just nu
-function coachSteg(D, kvar) {
-  if (DV.vand && DV.t - DV.vandT < 0.6) return null;
-  if (DV.vald != null && [0, 1, 2].some((b) => kanLagga(D, DV.vald, b))) return { text: T(['Now tap a lane. The most power in a lane wins it.', 'Tryck nu på en bana. Mest kraft i banan vinner den.']), mal: 'bana' };
-  const kan = D.jag.hand.filter((id) => KORT[id].kost <= kvar && [0, 1, 2].some((b) => kanLagga(D, id, b)));
+
+function lagg(id) {
+  const D = DV.D;
+  if (!kanSpela(D, 'jag', id)) { H.ljud?.('close'); return; }
+  spelaUpp(spela(D, 'jag', id)); DV.vald = null; DV.info = null; H.guide?.('lagt');
+}
+
+// lärduellen: vad spelaren ska göra just nu
+function coachSteg(D) {
+  if (DV.anf != null) return { text: T(['Now tap what to attack. Hit the opponent\'s hero to bring its life down!', 'Tryck nu på det som ska anfallas. Träffa motståndarens hjälte så sjunker livet!']), mal: 'hjalte' };
+  if (DV.vald != null && kanSpela(D, 'jag', DV.vald)) return { text: T(['Tap your side of the board to play the card.', 'Tryck på din sida av bordet för att lägga ut kortet.']), mal: 'bord' };
+  const kan = D.jag.hand.filter((id) => kanSpela(D, 'jag', id));
   if (kan.length) {
-    const id = kan.sort((a, b) => KORT[b].kraft - KORT[a].kraft || KORT[b].kost - KORT[a].kost)[0];
-    const text = D.runda === 1 ? T(['Tap this card. It costs 1 energy, and you have 1.', 'Tryck på det här kortet. Det kostar 1 energi, och du har 1.'])
-      : D.runda === 2 ? T(['Round 2: you have 2 energy. Tap a card to play.', 'Runda 2: du har 2 energi. Tryck på ett kort att lägga.'])
-        : T(['Last round: 3 energy. Win two of the three lanes!', 'Sista rundan: 3 energi. Vinn två av de tre banorna!']);
-    return { text, mal: 'kort', id };
+    const id = kan.sort((a, b) => KORT[b].kost - KORT[a].kost || statsAv(b).atk - statsAv(a).atk)[0];
+    return { text: D.tur <= 1 ? T(['You have 1 energy. Tap a card that costs 1.', 'Du har 1 energi. Tryck på ett kort som kostar 1.']) : T(['You get 1 more energy every turn. Tap a card to play.', 'Du får 1 energi till varje tur. Tryck på ett kort att lägga ut.']), mal: 'kort', id };
   }
-  return { text: D.runda === RUNDOR ? T(['Tap Finish. Win two lanes to win the duel!', 'Tryck på Avsluta. Vinn två banor så vinner du duellen!']) : T(['Tap Done. You both reveal your cards at the same time.', 'Tryck på Klar. Ni visar era kort samtidigt.']), mal: 'klar' };
+  const redo = D.jag.bord.find((k) => kanAnfalla(D, 'jag', k.uid));
+  if (redo && DV.pos[redo.uid]) return { text: T(['Your card is ready. Tap it to attack.', 'Ditt kort är redo. Tryck på det för att anfalla.']), mal: 'token', uid: redo.uid };
+  return { text: D.jag.bord.length ? T(['Tap End turn. Cards you played can attack next turn.', 'Tryck på Avsluta tur. Korten du lade ut kan anfalla nästa tur.']) : T(['Tap End turn.', 'Tryck på Avsluta tur.']), mal: 'klar' };
 }
-// kortet vänds: rygg → smalt → framsida, i jämna bredder (samma som paketet)
-function vandKort(id, cx, y, a) {
-  const fram = a >= 0.5, del = fram ? (a - 0.5) * 2 : 1 - a * 2;
-  const bredd = Math.max(2, Math.round(KB / 2 * del) * 2);
-  g.imageSmoothingEnabled = false;
-  g.drawImage(fram ? GR.kortBild(id) : GR.baksida(false), 0, 0, KB, KH, Math.round(cx - bredd / 2), y, bredd, KH);
+
+// ett hjärta med livet
+function hjarta(x, y, liv, max) {
+  bild(GR.ikon('hjarta'), x, y);
+  skriv(String(Math.max(0, liv)), x + 14, y + 2, { color: liv <= max / 3 ? PAL.rod0 : PAL.vit, shadow: PAL.kontur });
 }
-function krona(x, y) {
-  // 11×8: tre spetsar och ett band, guld med mörk kontur
-  y -= 2;
-  rect(x, y + 4, 11, 5, PAL.kontur);
-  for (const dx of [0, 5, 10]) rect(x + dx - (dx === 5 ? 1 : 0), y, dx === 5 ? 3 : 1, 5, PAL.kontur);
-  rect(x + 1, y + 5, 9, 3, PAL.gul2); rect(x + 1, y + 5, 9, 1, PAL.gul0);
-  px(x + 5, y + 1, PAL.gul0); px(x + 5, y + 2, PAL.gul0); px(x + 5, y + 3, PAL.gul2);
-  px(x + 1, y + 4, PAL.gul2); px(x + 9, y + 4, PAL.gul2); px(x + 3, y + 6, PAL.ora2); px(x + 7, y + 6, PAL.ora2);
+
+// ett kort på bordet: varelsen i en ram med anfall och liv
+function token(k, x, y, s, t, o = {}) {
+  const c = KORT[k.id], st = statsAv(k.id), ramp = (stilAv(c) || ELEMENT[c.e]).ramp, f = c.form;
+  const vakt = f === 'bjorn' && !k.smyg;
+  if (k.smyg && !o.spok) g.globalAlpha = 0.6;
+  if (o.vald) rect(x - 3, y - 3, TW + 6, TH + 6, PAL.gul0);
+  else if (o.mal) rect(x - 3, y - 3, TW + 6, TH + 6, Math.floor(t * 4) % 2 ? PAL.rod1 : PAL.gul0);
+  else if (o.valbar) rect(x - 2, y - 2, TW + 4, TH + 4, Math.floor(t * 3) % 2 ? PAL.filt0 : PAL.filt4);
+  rect(x, y, TW, TH, PAL.kontur);
+  rect(x + 1, y + 1, TW - 2, TH - 2, vakt ? PAL.gul2 : ramp[2]);
+  rect(x + 1, y + 1, TW - 2, 1, vakt ? PAL.gul0 : ramp[1]);
+  const wx = x + (vakt ? 3 : 2), wy = y + (vakt ? 3 : 2), ww = TW - (vakt ? 6 : 4), wh = 34 - (vakt ? 1 : 0);
+  rect(wx, wy, ww, wh, ramp[4]);
+  const v = GR.varelse(k.id);
+  g.save(); g.beginPath(); g.rect(wx, wy, ww, wh); g.clip();
+  bild(v, Math.round(wx + ww / 2 - v.width / 2), wy + wh - v.height);
+  g.restore();
+  if (k.skold) { rect(x - 1, y - 1, TW + 2, 1, PAL.bla0); rect(x - 1, y + TH, TW + 2, 1, PAL.bla0); rect(x - 1, y, 1, TH, PAL.bla0); rect(x + TW, y, 1, TH, PAL.bla0); }
+  bild(GR.elementIkon(c.e), x + TW / 2 - 4, y + 38);
+  // anfall och liv
+  const a = DV.D ? anfall(DV.D, s, k) : k.atk;
+  ruta(x + 1, y + 37, a, PAL.ora2, a > st.atk ? PAL.filt0 : PAL.vit);
+  ruta(x + TW - 14, y + 37, Math.max(0, k.liv), PAL.rod2, k.liv < k.max ? PAL.rod0 : PAL.vit);
+  if (!k.redo && s === 'jag' && DV.D?.vem === 'jag' && !o.spok) skriv('z', x + TW - 6, y + 3, { color: PAL.vit1, shadow: PAL.kontur });
+  g.globalAlpha = 1;
 }
-function ram(x, y, f) { rect(x - 2, y - 2, KB + 4, 2, f); rect(x - 2, y + KH, KB + 4, 2, f); rect(x - 2, y, 2, KH, f); rect(x + KB, y, 2, KH, f); }
-function bricka(cx, y, n, farg) {
-  const s = String(n), w = Math.max(16, textW(s) + 8);
-  platta(cx - w / 2, y, w, 12, farg);
-  skriv(s, cx, y + 2, { align: 'c', color: farg === 'gul' ? PAL.ink : PAL.vit });
-}
-// ett kort i en bana, med den verkliga kraften (grön = högre än tryckt, röd = lägre)
-function kortMed(id, x, y, kraft, t, ny = false) {
-  bild(GR.kortBild(id), x, y);
-  const c = KORT[id];
-  if (c.sallsynt === 'glans' || c.sallsynt === 'legend') GR.svep(g, x, y, t);
-  if (ny) { g.globalAlpha = 0.25 + 0.15 * Math.sin(t * 6); rect(x, y, KB, KH, PAL.gul0); g.globalAlpha = 1; }
-  if (kraft !== c.kraft) {
-    const s = String(kraft), w = textW(s) + 6, bx = x + KB - w - 1, by = y + KH - 12;
-    rect(bx, by, w, 10, PAL.kontur); rect(bx + 1, by + 1, w - 2, 8, kraft > c.kraft ? PAL.filt1 : PAL.rod2);
-    skriv(s, bx + w / 2, by + 1, { align: 'c', color: PAL.vit });
-  }
+function ruta(x, y, n, bak, farg) {
+  rect(x, y, 13, 12, PAL.kontur); rect(x + 1, y + 1, 11, 10, bak);
+  skriv(String(n), x + 7, y + 2, { align: 'c', color: farg, shadow: PAL.kontur });
 }

@@ -69,26 +69,30 @@ await shot('duellval');
 console.log('guiden:', JSON.stringify(await steg()));
 await tryck('duell_stam', 500);
 await shot('duell-coach');
-// spela tre rundor: lägg det första kort som går, sedan Klar
-for (let r = 0; r < 3; r++) {
-  for (let k = 0; k < 3; k++) {
-    const ok = await ev(() => { const D = window.__DV.D; return D && D.laget === 'spel'; });
-    if (!ok) break;
-    const hand = await ev(() => window.__DV.D.jag.hand.length);
-    let lagt = false;
-    for (let i = 0; i < hand && !lagt; i++) {
-      await tryck('hand' + i, 150);
-      if (r === 0 && k === 0 && i === 0) await shot('duell-coach-bana');
-      for (let b = 0; b < 3; b++) { const z = await ev((b) => !!window.__zon('bana' + b), b); if (z) { const fore = await ev(() => window.__DV.D.lagda.length); await tryck('bana' + b, 150); if (await ev(() => window.__DV.D.lagda.length) > fore) { lagt = true; break; } } }
-      if (!lagt) await ev(() => { window.__DV.vald = null; });
-    }
-    if (!lagt) break;
+// spela lärduellen tur för tur (Carl 19 dec): lägg ut det som går, anfall hjälten, Avsluta tur
+await ev(async () => { const m = await import('/js/duell.js'); window.__DM = m; });
+for (let varv = 0; varv < 25; varv++) {
+  const L = await ev(() => { const D = window.__DV.D; return { laget: D.laget, vem: D.vem }; });
+  if (L.laget !== 'spel') break;
+  if (L.vem !== 'jag') { await pg.waitForTimeout(600); continue; }
+  for (let n = 0; n < 6; n++) {
+    const i = await ev(() => { const D = window.__DV.D; return D.jag.hand.findIndex((id) => window.__DM.kanSpela(D, 'jag', id)); });
+    if (i < 0) break;
+    await tryck('hand' + i, 150);
+    if (varv === 0 && n === 0) await shot('duell-coach-bord');
+    await tryck('bord_jag', 300);
   }
-  if (r === 0) await shot('duell-coach-klar');
-  if (r === 1) await shot('duell-runda2');
-  await tryck('duell_klar', 600);
+  for (let n = 0; n < 5; n++) {
+    const a = await ev(() => { const D = window.__DV.D; if (D.laget !== 'spel') return null; const i = D.jag.bord.findIndex((k) => window.__DM.kanAnfalla(D, 'jag', k.uid)); if (i < 0) return null; const mal = window.__DM.malFor(D, 'jag', D.jag.bord[i].uid); return { i, mal: mal.includes('hjalte') ? 'mal_hjalte' : 'kort_mot_' + D.mot.bord.findIndex((k) => k.uid === mal[0]) }; });
+    if (!a) break;
+    await tryck('kort_jag_' + a.i, 150); await tryck(a.mal, 500);
+  }
+  if (varv === 0) await shot('duell-coach-klar');
+  if (varv === 1) await shot('duell-tur2');
+  if (!(await ev(() => window.__DV.D.laget === 'spel'))) break;
+  await tryck('duell_klar', 800);
 }
-await pg.waitForTimeout(2200);
+await pg.waitForTimeout(3500);
 await shot('duellslut');
 await tryck('duell_hem');
 await pg.waitForTimeout(500);

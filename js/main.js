@@ -7,7 +7,7 @@ import { S, nySpelare, spara, markeraDag, speldagar, idag, ager, niva, rykte, ge
   gavaKlar, taGava, laggTillKort, taBortKort, vitrinSalj, lekGiltig, bastaLeken, sidaKomplett, albumAntal, duellDag, fullBelonning,
   utmanareKlar, ladaErbjudande, svitNu, inkomstFaktor, byggt, kanNagotInredas, hetSerie, ladaPris, harKort, oppnaSerier, dubbletter, skickaGradering, graderingKlar, GRAD_PRIS, handelseNu, temaKomplett, temaGavaKlar, taTemaGava, kopTemaPaket, uppdragNu, taUppdrag, passPoang } from './lager.js';
 import { KOP, XP, LADA, UPPLAS, STAMKUNDER } from './data.js';
-import { KORT, ELEMENT, GLANSER, FORSTA_PAKETET, TEMAN, oppnaTemaPaket, SERIE_ID, EXP } from './kort.js';
+import { KORT, ELEMENT, GLANSER, FORSTA_PAKETET, TEMAN, oppnaTemaPaket, SERIE_ID, EXP, ANTAL } from './kort.js';
 import { L, layout, ritaScen, dorrOppnas } from './scen.js';
 import { B, butikHandelser, uppdateraButik, budKlart, krokSamlare, bortaForsaljning, flyttext } from './butik.js';
 import { O, oppnaHandelser, startaOppning, ritaOppning } from './oppna.js';
@@ -250,14 +250,15 @@ function duell(typ) {
 }
 duellHandelser({
   ljud: (n) => ljud.spela(n), guide: (h) => guideHandelse(h), regler: () => visa('regler'),
-  runda: () => { const D = G.duell?.D; if (D?.laget === 'slut') setTimeout(() => duellSlut(), 3000); /* efter att banvinnarna lyst (a4) */ },
+  slut: () => duellSlut(),   // duellvyn ropar när banderollen «Du vann!» har visats
 });
 function veckaNr() { const d = new Date(idag() + 'T12:00'); const j = new Date(d.getFullYear(), 0, 1); return d.getFullYear() + '-' + Math.ceil(((d - j) / 864e5 + j.getDay() + 1) / 7); }
 function duellSlut() {
   const { typ, D, mot } = G.duell || {};
   if (!D) return;
-  const res = D.resultat, vann = res.vann, oavgjort = !vann && res.jag === res.mot && res.sj === res.sm;
-  res.oavgjort = oavgjort;
+  if (G.duell.klar) return;
+  G.duell.klar = true;
+  const res = D.resultat, vann = res.vann, oavgjort = !!res.oavgjort;
   const rader = [], e = nyasteSerie();
   let mynt = 0, paket = 0, xp = vann ? XP.vinst : XP.forlust, text = '', igen = typ === 'stamkund', igenText = null;
   if (vann) {
@@ -442,7 +443,7 @@ const NAV = [
   ['lager', 'lager', ['Order', 'Beställ'], () => visa('lager')],
   ['oppna', 'oppna', ['Open', 'Öppna'], () => oppnaNagot()],
   ['duell', 'duell', ['Duel', 'Duell'], () => visa('duell')],
-  ['album', 'album', ['Album', 'Album'], () => visa('album', { e: Math.max(0, Math.min(5, nyasteSerie())) })],
+  ['album', 'album', ['Album', 'Album'], () => visa('album', { e: Math.max(0, nyasteSerie()) })],
   ['butik', 'diamant', ['Buy', 'Köp'], () => visa('butik', { kalla: 'nav' })],
 ];
 const VERKTYG = [
@@ -539,7 +540,7 @@ function ritaGolvrad(t, sy, h) {
       : ['golv_gava', 'gava', kortTid(midnatt - Date.now()), () => visa('gava'), 'papp'],
     kvallNu() && !kvallKlar() ? ['golv_duell', 'duell', T(['Tonight!', 'I kväll!']), () => visa('duell'), 'gul']
       : ['golv_duell', 'duell', kortTid(nastaFredag()), () => visa('duell'), 'papp'],
-    bast ? ['golv_album', 'album', `${bast.n}/${bast.tot}`, () => visa('album', { e: bast.e }), 'papp'] : ['golv_album', 'album', `${albumAntal()}/150`, () => visa('album', { e: 0 }), 'papp'],
+    bast ? ['golv_album', 'album', `${bast.n}/${bast.tot}`, () => visa('album', { e: bast.e }), 'papp'] : ['golv_album', 'album', `${albumAntal()}/${ANTAL}`, () => visa('album', { e: 0 }), 'papp'],
   ];
   chips.forEach(([id, ik, s, f, farg], i) => knapp(id, 4 + i * bw + 1, y, bw - 2, 16, s, f, { farg, ikon: textW(s) + 19 <= bw - 2 ? GR.ikon(ik) : null, nyp: 2 }));
 }
@@ -574,7 +575,7 @@ function ritaNav(t, y) {
     skriv(s, x + bw / 2, y + 20, { align: 'c', color: id === 'butik' ? PAL.vit : PAL.ink });
     if (id === 'oppna' && totaltLager() > 0) { const s2 = String(Math.min(99, totaltLager())), w = textW(s2) + 5; rect(x + bw - w - 2, y + 1, w, 9, PAL.kontur); rect(x + bw - w - 1, y + 2, w - 2, 7, PAL.ora2); skriv(s2, x + bw - 2 - w / 2, y + 2, { align: 'c', color: PAL.vit }); }
     if (id === 'butik' && ladaErbjudande() && !ager('startlada')) { const s2 = timmar(ladaErbjudande()).replace(/ \d+ min$/, ''), w = textW(s2) + 5; rect(x + bw - w - 2, y + 1, w, 9, PAL.kontur); rect(x + bw - w - 1, y + 2, w - 2, 7, PAL.gul2); skriv(s2, x + bw - 2 - w / 2, y + 2, { align: 'c', color: PAL.ink }); }
-    if (id === 'album') { const s2 = `${albumAntal()}/150`, w = textW(s2) + 5; rect(x + bw - w - 2, y + 1, w, 9, PAL.kontur); rect(x + bw - w - 1, y + 2, w - 2, 7, PAL.plo2); skriv(s2, x + bw - 2 - w / 2, y + 2, { align: 'c', color: PAL.vit }); }
+    if (id === 'album') { const s2 = `${albumAntal()}/${ANTAL}`, w = textW(s2) + 5; rect(x + bw - w - 2, y + 1, w, 9, PAL.kontur); rect(x + bw - w - 1, y + 2, w - 2, 7, PAL.plo2); skriv(s2, x + bw - 2 - w / 2, y + 2, { align: 'c', color: PAL.vit }); }
     if (id === 'duell' && ((niva() >= 2 && !utmanareKlar()) || (kvallNu() && !kvallKlar()))) prick(x + bw - 6, y + 4);
   });
 }

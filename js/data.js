@@ -10,6 +10,8 @@ export const SERIE = [
   { inkop: 56, pris: 120, rykte: 7 },
   { inkop: 72, pris: 150, rykte: 9 },
   { inkop: 90, pris: 190, rykte: 11 },   // expansionen Stjärnfallet (s8)
+  { inkop: 110, pris: 230, rykte: 13 },  // Kristallserien (Carl 19 dec)
+  { inkop: 130, pris: 270, rykte: 15 },  // Korallserien
 ];
 // prisnivåerna på hyllan: faktor på det rekommenderade priset och chansen att en kund köper
 export const PRISNIVA = [

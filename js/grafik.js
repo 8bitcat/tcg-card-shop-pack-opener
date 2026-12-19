@@ -6,8 +6,9 @@
 //   baksida(holo)       48×64 kortets baksida           silhuett(id)      48×64 kort man inte har
 //   varelse(id)         varelsen ensam (≤ 40×30)        paket(e, rivet)   32×44 boosterpaket
 //   lada(e)             36×24 grossistens kartong       ikon(namn)        12×12   elementIkon(e) 8×8
-import { KORT, ELEMENT, KROPP, SALLSYNT, GLANSER, TEMAN, EXP, EXP_MASKOT } from './kort.js';
-import { text } from './font.js';
+import { KORT, ELEMENT, KROPP, SALLSYNT, GLANSER, TEMAN, EXP, maskot, stilAv, statsAv, FORMER } from './kort.js';
+import { text, textW } from './font.js';
+import { T } from './sprak.js';
 
 const A = () => window.ARK;
 const H = (s) => (typeof s === 'number' ? s : parseInt(String(s).slice(1), 16));
@@ -683,7 +684,7 @@ function smycke(v, a) {
 }
 
 function skissa(id) {
-  const c = KORT[id], v = verk(c.e, c.tema != null ? TEMAN[c.tema].vf : null);
+  const c = KORT[id], v = verk(c.e, stilAv(c)?.vf || null);
   const a = KROPPAR[c.form][c.steg - 1](v);
   element(v, a, c.steg);
   if (c.sallsynt === 'legend') smycke(v, a);
@@ -707,9 +708,9 @@ const FLYGER = (c) => c.form === 'mal' || (c.form === 'uggla' && c.steg === 3);
 function bakgrund(P, ox, oy, e, c) {
   const hash = A().hash, R4 = (x, y, w, h, f) => P.rect(ox + x, oy + y, w, h, H(f));
   const pxl = (x, y, f) => P.px(ox + x, oy + y, H(f));
-  if (c && c.tema != null) {
-    // temakortens bakgrund: band i temats mörkare toner och glitter (rapporten s2)
-    const r = TEMAN[c.tema].ramp;
+  if (c && stilAv(c)) {
+    // temakortens och de nya seriernas bakgrund: band i seriens mörkare toner och glitter (rapporten s2)
+    const r = stilAv(c).ramp;
     [r[4], r[3], r[3], r[2], r[2], r[3]].forEach((f, i) => R4(0, i * 5, 40, 5, f));
     for (let i = 0; i < 12; i++) { const gx = Math.floor(hash(i + c.id, 7) * 38) + 1, gy = Math.floor(hash(i + c.id, 8) * 24) + 1; pxl(gx, gy, '#ffffff'); if (i % 3 === 0) { pxl(gx - 1, gy, r[0]); pxl(gx + 1, gy, r[0]); pxl(gx, gy - 1, r[0]); pxl(gx, gy + 1, r[0]); } }
     return;
@@ -787,8 +788,8 @@ export function kortBild(id) {
     const c = KORT[id], el = ELEMENT[c.e];
     const [cv, g] = duk(48, 64);
     const P = A().Pix(48, 64);
-    const rampen = c.tema != null ? TEMAN[c.tema].ramp : c.sallsynt === 'legend' ? RAMP_LEGEND : c.sallsynt === 'glans' ? RAMP_GLANS : el.ramp;
-    ram(P, rampen, c.sallsynt === 'glans' || c.tema != null);
+    const rampen = stilAv(c) ? stilAv(c).ramp : c.sallsynt === 'legend' ? RAMP_LEGEND : c.sallsynt === 'glans' ? RAMP_GLANS : el.ramp;
+    ram(P, rampen, c.sallsynt === 'glans' || !!stilAv(c));
     const rr = R(rampen);
     // bildfönstret
     P.rect(3, 3, 42, 32, rr[4]);
@@ -796,7 +797,8 @@ export function kortBild(id) {
     // textytan
     P.rect(3, 36, 42, 16, rr[4]);
     P.rect(4, 37, 40, 14, H(GRADDE)); P.rect(4, 37, 40, 1, H(VIT)); P.rect(4, 50, 40, 1, H('#e0c890'));
-    streck(P, id, 7, 40, 34);
+    const fn = T(FORMER[c.form].namn), fnOk = textW(fn) <= 39;   // förmågans namn i textytan (duellen, Carl 19 dec)
+    if (!fnOk) streck(P, id, 7, 40, 34);
     // nedre raden: elementet och sällsyntheten
     P.rect(13, 55, 5, 5, rr[4]); P.rect(14, 56, 3, 3, H(SALLSYNT[c.sallsynt].farg)); P.px(14, 56, H(VIT));
     if (c.exp) {   // Stjärnfallet (s8): glitter i ramen och en liten stjärna som setmärke
@@ -810,13 +812,19 @@ export function kortBild(id) {
     const B = A().Pix(48, 64);
     B.ellips(6, 6, 5, 5, H(PLOMMON)); B.ellips(6, 6, 4, 4, H(GULD)); B.ellips(6, 6, 3, 3, H(MALVA));
     B.px(4, 3, H('#9a6a88'));
-    B.rect(35, 51, 12, 12, H(PLOMMON)); B.rect(36, 52, 10, 10, H(ORANGE)); B.rect(36, 52, 10, 1, H('#f2934a')); B.rect(36, 52, 1, 10, H('#f2934a'));
-    B.rect(36, 61, 10, 1, H('#a8402c')); B.rect(45, 53, 1, 9, H('#a8402c'));
+    // anfall (orange) och liv (rött) nere till höger
+    B.rect(24, 51, 12, 12, H(PLOMMON)); B.rect(25, 52, 10, 10, H(ORANGE)); B.rect(25, 52, 10, 1, H('#f2934a')); B.rect(25, 52, 1, 10, H('#f2934a'));
+    B.rect(25, 61, 10, 1, H('#a8402c')); B.rect(34, 53, 1, 9, H('#a8402c'));
+    B.rect(35, 51, 12, 12, H(PLOMMON)); B.rect(36, 52, 10, 10, H('#c23e3a')); B.rect(36, 52, 10, 1, H('#e8604c')); B.rect(36, 52, 1, 10, H('#e8604c'));
+    B.rect(36, 61, 10, 1, H('#8c2636')); B.rect(45, 53, 1, 9, H('#8c2636'));
     if (c.sallsynt === 'glans') stjarna(B, 40, 1, VIT, '#7a849e');
     if (c.sallsynt === 'legend') stjarna(B, 40, 1, '#fff4b0', '#a87020');
     g.drawImage(B.canvas(), 0, 0);
     text(g, String(c.kost), 7, 3, { align: 'c', color: GRADDE });
-    text(g, String(c.kraft), 41, 54, { align: 'c', color: VIT, shadow: '#a8402c' });
+    const st = statsAv(id);
+    text(g, String(st.atk), 30, 54, { align: 'c', color: VIT, shadow: '#a8402c' });
+    text(g, String(st.liv), 41, 54, { align: 'c', color: VIT, shadow: '#8c2636' });
+    if (fnOk) text(g, fn, 24, 40, { align: 'c', color: '#6e4a3a' });
     return cv;
   });
 }
@@ -924,7 +932,7 @@ export function paket(e, rivet = 0) {
     }
     P.kontur();
     P.canvas(cv);
-    const lv = varelse(e === EXP ? EXP_MASKOT : e * 15 + e * 3);   // seriens egen varelse i steg 1
+    const lv = varelse(maskot(e));   // seriens egen varelse i steg 1
     g.save(); g.beginPath(); g.rect(7, 10, 18, 16); g.clip();
     const vx = lv.width <= 18 ? Math.round(16 - lv.width / 2) : 25 - lv.width;
     g.drawImage(lv, vx, 25 - lv.height); g.restore();
@@ -997,6 +1005,10 @@ const EI = [
   (P) => { P.ellips(4, 4, 2.5, 2.5, H('#e2c4f0')); P.ellips(5, 3.5, 2, 2, -1); for (const [a, b] of [[5, 2], [6, 3], [5, 3], [6, 4], [5, 4]]) P.px(a, b, -1); },
   // expansionen: en fallande stjärna
   (P) => { P.rect(3, 1, 1, 5, H('#f6d050')); P.rect(1, 3, 5, 1, H('#f6d050')); P.rect(2, 2, 3, 3, H('#f6d050')); P.px(3, 3, H('#fff8ec')); P.px(5, 5, H('#c8a8f0')); P.px(6, 6, H('#c8a8f0')); P.px(7, 7, H('#7a5cc8')); },
+  // Kristall: en slipad kristall
+  (P) => { P.rect(3, 1, 2, 1, H('#c4c8f8')); P.rect(2, 2, 4, 3, H('#9090e0')); P.rect(3, 5, 2, 1, H('#6458b0')); P.px(4, 6, H('#6458b0')); P.px(3, 2, H('#f0f4ff')); P.px(3, 3, H('#f0f4ff')); P.px(5, 3, H('#6458b0')); },
+  // Korall: en grenig korall
+  (P) => { P.rect(3, 3, 1, 4, H('#e8706c')); P.rect(1, 2, 1, 3, H('#e8706c')); P.rect(5, 1, 1, 4, H('#e8706c')); P.rect(1, 4, 3, 1, H('#e8706c')); P.rect(3, 4, 3, 1, H('#e8706c')); P.px(1, 2, H('#ffa894')); P.px(5, 1, H('#ffa894')); P.px(3, 3, H('#ffa894')); P.rect(2, 7, 4, 1, H('#a8485a')); },
 ];
 export function elementIkon(e) {
   return minns('e' + e, () => {

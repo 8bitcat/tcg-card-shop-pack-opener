@@ -6,7 +6,7 @@ import * as GR from './grafik.js';
 import { S, spara, ager, niva, rykte, serieOppen, ladaPris, kopLada, hyllPris, kanBygga, byggt, bygg, vitrinPlatser, vitrinLagg, vitrinTa,
   albumAntal, temaAntal, TEMA_PRIS, kortVarde, kanGraderas, GRAD_PRIS, harKort, antalAv, dubbletter, saljDubbletter, sidaAntal, sidaKomplett, bastaLeken, LEK_STORLEK, gavaKlar, svitNu, utmanareKlar, nyasteSerie, totaltLager, ladaErbjudande, passNu, passSteg, passKanTa, passTa, passNagotAttTa, PASS_STEG, PASS_POANG, PASS_GRATIS, PASS_BETALT, marknad, hetSerie, dubVarde, dagIndex, harInred, inreda, kanNagotInredas } from './lager.js';
 import { SERIE, LADA, PRISNIVA, BYGG, BYGGORDNING, INRED, INREDORDNING, KOP, KOPORDNING, GAVOR, UPPLAS, prisFor } from './data.js';
-import { KORT, ELEMENT, SALLSYNT, FORMER, ODDS, ANTAL, serieKort, GLANSER, TEMAN, temaKort, TEMA_ODDS, TEMA_START, SERIE_ID, EXP } from './kort.js';
+import { KORT, ELEMENT, SALLSYNT, FORMER, ODDS, ANTAL, serieKort, GLANSER, TEMAN, temaKort, TEMA_ODDS, TEMA_START, SERIE_ID, EXP, statsAv } from './kort.js';
 import { T, tal, SPRAKLISTA, SPRAK, sprakNamn, bytSprak } from './sprak.js';
 
 export const R = { namn: null, data: null, ko: [], t0: 0, box: null, stanger: null, yttre: 0 };
@@ -122,12 +122,13 @@ export function ritaRuta(t) {
 const RUTA = {
   // ===== en hylla: vilken serie och vilket pris =====
   hylla(d) {
-    const i = d.i, r = ram(236, 262, i === 3 ? T(KOP.glanshylla.namn) : T(['Shelf {0}', 'Hylla {0}'], i + 1));
+    const i = d.i, r = ram(236, 298, i === 3 ? T(KOP.glanshylla.namn) : T(['Shelf {0}', 'Hylla {0}'], i + 1));
     let y = r.iy;
     skriv(T(['Series on this shelf', 'Serie på hyllan']), r.ix, y, { color: ink2 }); y += 11;
-    const bw = Math.floor((r.iw - 10) / 6);
-    for (let e = 0; e < 6; e++) {
-      const x = r.ix + e * (bw + 2), oppnad = serieOppen(e), vald = S.hyllor[i] === e;
+    const bw = Math.floor((r.iw - 6) / 4);
+    for (let e = 0; e < SERIE_ID.length; e++) {
+      const x = r.ix + (e % 4) * (bw + 2), oppnad = serieOppen(e), vald = S.hyllor[i] === e;
+      if (e === 4) y += 36;
       knapp('hs_' + e, x, y, bw, 32, '', () => {
         if (!oppnad) return H.saknas?.(T(['Unlocks at reputation {0}', 'Låses upp vid rykte {0}'], SERIE[e].rykte));
         S.hyllor[i] = e; spara(); H.ljud?.('shelf');
@@ -156,18 +157,26 @@ const RUTA = {
 
   // ===== grossisten =====
   lager() {
-    const r = ram(240, 300, T(['Wholesaler', 'Grossisten']), { bandFarg: PAL.tra3 });
+    const r = ram(240, Math.min(V.H - V.top - V.bot - 24, 400), T(['Wholesaler', 'Grossisten']), { bandFarg: PAL.tra3 });
     let y = r.iy;
-    y += stycke(T(['A box has {0} packs. Customers buy them from the shelves, and you can open packs yourself.', 'En låda har {0} paket. Kunderna köper dem från hyllorna, och du kan öppna paket själv.'], LADA), r.ix, y, r.iw, { color: ink2 }) + 3;
-    const h = Math.max(28, Math.min(38, Math.floor((r.y + r.h - y - 46) / 6) - 3));
-    for (let e = 0; e < 6; e++) {
+    // texten överst bara när alla åtta serierna får plats under den
+    const intro = T(['A box has {0} packs. Customers buy them from the shelves, and you can open packs yourself.', 'En låda har {0} paket. Kunderna köper dem från hyllorna, och du kan öppna paket själv.'], LADA);
+    const odds = wrap(T(['Last card in every pack: Rare {0}%, Shiny {1}%, Legendary {2}%. Packs are bought with coins only.', 'Sista kortet i varje paket: Sällsynt {0} %, Glans {1} %, Legendarisk {2} %. Paket köps bara med mynt.'], 70, 22, 8), r.iw).length * LINE + 12;
+    const plats = (yy) => Math.floor((r.y + r.h - yy - odds) / SERIE_ID.length) - 3;
+    if (plats(y + wrap(intro, r.iw).length * LINE + 3) >= 25) y += stycke(intro, r.ix, y, r.iw, { color: ink2 }) + 3;
+    const h = Math.max(22, Math.min(36, plats(y))), tat = h < 32;
+    for (let e = 0; e < SERIE_ID.length; e++) {
       const oppnad = serieOppen(e), c = ladaPris(e);
       rad(r.ix - 2, y, r.iw + 4, h);
       if (oppnad) bild(GR.lada(e), r.ix, y + Math.floor((h - 24) / 2)); else bild(GR.ikon('las'), r.ix + 12, y + Math.floor(h / 2) - 6);
       skriv(T(ELEMENT[e].serie), r.ix + 40, y + 3, { color: oppnad ? ink : PAL.ink3 });
       if (oppnad) {
-        skriv(T(['In stock: {0}', 'I lager: {0}'], S.lager[e]), r.ix + 40, y + 13, { color: ink2 });
-        skriv(T(['Shelf price {0}', 'Hyllpris {0}'], tal(hyllPris(e))), r.ix + 40, y + 23, { color: PAL.gul4 });
+        // med åtta serier blir raderna låga: lager och hyllpris på samma rad
+        if (tat) { const l = T(['In stock: {0}', 'I lager: {0}'], S.lager[e]); skriv(l, r.ix + 40, y + 13, { color: ink2 }); skriv(tal(hyllPris(e)), r.ix + 44 + textW(l), y + 13, { color: PAL.gul4 }); }
+        else {
+          skriv(T(['In stock: {0}', 'I lager: {0}'], S.lager[e]), r.ix + 40, y + 13, { color: ink2 });
+          skriv(T(['Shelf price {0}', 'Hyllpris {0}'], tal(hyllPris(e))), r.ix + 40, y + 23, { color: PAL.gul4 });
+        }
         knapp('lada_' + e, r.ix + r.iw - 62, y + Math.floor((h - 20) / 2), 62, 20, tal(c), () => { if (kopLada(e)) H.kopteLada?.(e); else H.saknas?.(); }, { farg: kanKopa(c) ? 'gron' : 'gra', ikon: mynt(), ljud: null });
       } else skriv(T(['Reputation {0}', 'Rykte {0}'], SERIE[e].rykte), r.ix + 40, y + 14, { color: PAL.ora3 });
       y += h + 3;
@@ -267,18 +276,19 @@ const RUTA = {
   // ===== albumet =====
   album(d, t) {
     const r = ram(Math.min(V.W - 8, 250), V.H - V.top - V.bot - 30, T(['Album {0}/{1}', 'Album {0}/{1}'], albumAntal(), ANTAL), { bandFarg: PAL.plo2 });
-    const e = d.e ?? 0, hm = H.handelse.nu().m;
-    const tw = Math.floor((r.iw - 12) / 7);
-    // sjunde fliken: månadens glansserie (s2); den sjätte är expansionen Stjärnfallet (s8)
-    { const x = r.ix + 6 * (tw + 2), vald = e === 6; knapp('flik_6', x, r.iy - 4, tw, 22, '', () => { d.e = 6; d.sy = 0; }, { farg: vald ? 'gul' : 'papp' }); rect(x + 4, r.iy + 2, 8, 8, TEMAN[hm].ramp[2]); px(x + 6, r.iy + 4, PAL.vit); px(x + 9, r.iy + 7, PAL.vit); skriv(`${temaAntal(hm)}`, x + tw - 4, r.iy + 1, { align: 'r', color: temaAntal(hm) === 15 ? PAL.filt3 : ink2 }); }
-    for (let i = 0; i < 6; i++) {
-      const x = r.ix + i * (tw + 2), vald = i === e, komplett = sidaKomplett(i);
-      knapp('flik_' + i, x, r.iy - 4, tw, 22, '', () => { d.e = i; d.sy = 0; }, { farg: vald ? 'gul' : 'papp' });
-      bild(GR.elementIkon(i), x + 4, r.iy + 2);
-      skriv(`${sidaAntal(i)}`, x + tw - 4, r.iy + 1, { align: 'r', color: komplett ? PAL.filt3 : ink2 });
+    const e = d.e ?? 0, hm = H.handelse.nu().m, N = SERIE_ID.length;
+    // flikarna: en per serie (sjätte = Stjärnfallet, sjunde och åttonde = Kristall och Korall) och sist månadens
+    // glansserie (s2), som har e = 't'. Två rader, så att siffrorna får plats.
+    const tw = Math.floor((r.iw - 8) / 5), fx = (n) => r.ix + (n % 5) * (tw + 2), fy = (n) => r.iy - 4 + Math.floor(n / 5) * 22;
+    { const x = fx(N), yy = fy(N), vald = e === 't'; knapp('flik_t', x, yy, tw, 20, '', () => { d.e = 't'; d.sy = 0; }, { farg: vald ? 'gul' : 'papp' }); rect(x + 4, yy + 6, 8, 8, TEMAN[hm].ramp[2]); px(x + 6, yy + 8, PAL.vit); px(x + 9, yy + 11, PAL.vit); skriv(`${temaAntal(hm)}`, x + tw - 4, yy + 5, { align: 'r', color: temaAntal(hm) === 15 ? PAL.filt3 : ink2 }); }
+    for (let i = 0; i < N; i++) {
+      const x = fx(i), yy = fy(i), vald = i === e, komplett = sidaKomplett(i);
+      knapp('flik_' + i, x, yy, tw, 20, '', () => { d.e = i; d.sy = 0; }, { farg: vald ? 'gul' : 'papp' });
+      bild(GR.elementIkon(i), x + 4, yy + 6);
+      skriv(`${sidaAntal(i)}`, x + tw - 4, yy + 5, { align: 'r', color: komplett ? PAL.filt3 : ink2 });
     }
-    let y = r.iy + 22;
-    if (e === 6) {
+    let y = r.iy + 22 + Math.floor(N / 5) * 22;
+    if (e === 't') {
       const klar = temaAntal(hm) === 15;
       skriv(T(TEMAN[hm].namn) + (klar ? ' ✓' : ''), r.ix, y, { color: klar ? PAL.gul4 : ink });
       skriv(T(['Page reward {0}', 'Sidans pris {0}'], tal(10000)), r.ix + r.iw, y, { align: 'r', color: S.sidor['t' + hm] ? PAL.filt3 : ink2 });
@@ -292,7 +302,7 @@ const RUTA = {
       skriv(het ? T(['HOT today! Cards worth {0}%', 'HET i dag! Korten värda {0} %'], Math.round(m * 100)) : T(['Market today: {0}%', 'Marknaden i dag: {0} %'], Math.round(m * 100)) + (pil ? ' ' + pil : ''), r.ix, y, { color: het ? PAL.ora3 : m >= 1 ? PAL.filt3 : ink2 });
     }
     y += 12;
-    const lista = (e === 6 ? temaKort(hm) : serieKort(e)).map((c) => c.id);
+    const lista = (e === 't' ? temaKort(hm) : serieKort(e)).map((c) => c.id);
     const tips = ager('samlarparm') || ager('butiksagare');
     kortNat(r, y, r.y + r.h - y - 10, lista, {
       rita: (id, x, yy) => {
@@ -322,7 +332,7 @@ const RUTA = {
     const x = r.ix + 56, w = r.iw - 56;
     skriv(T(sa.namn), x, y, { color: sa.farg }); y += 11;
     skriv(T(ELEMENT[c.e].namn), x, y, { color: ink2 }); y += 11;
-    skriv(T(['Cost {0} · Power {1}', 'Kostnad {0} · Kraft {1}'], c.kost, c.kraft), x, y, { color: ink }); y += 11;
+    { const st = statsAv(c.id); skriv(T(['Cost {0} · Attack {1} · Life {2}', 'Kostar {0} · Anfall {1} · Liv {2}'], c.kost, st.atk, st.liv), x, y, { color: ink }); y += 11; }
     skriv(T(f.namn), x, y, { color: PAL.plo1 }); y += 10;
     y += stycke(T(f.text), x, y, w, { color: ink2 }) + 2;
     y = Math.max(y, r.iy + 70);
@@ -518,30 +528,32 @@ const RUTA = {
     });
   },
   regler() {
-    const r = ram(236, 304, T(['How to duel', 'Så duellerar man']), { bandFarg: PAL.filt3 });
+    const r = ram(236, Math.min(V.H - V.top - V.bot - 24, 360), T(['How to duel', 'Så duellerar man']), { bandFarg: PAL.filt3 });
     const rader = [
-      T(['Three rounds. Round 1 gives 1 energy, round 2 gives 2 and round 3 gives 3. A card costs its number in energy.', 'Tre rundor. Runda 1 ger 1 energi, runda 2 ger 2 och runda 3 ger 3. Ett kort kostar sin siffra i energi.']),
-      T(['Tap a card in your hand, then a lane. Up to two cards per lane. Tap Done.', 'Tryck på ett kort på handen och sedan på en bana. Högst två kort per bana. Tryck på Klar.']),
-      T(['Both sides play at the same time. After round 3, the most power wins each lane. Win two lanes to win.', 'Båda sidor lägger samtidigt. Efter runda 3 vinner mest kraft varje bana. Vinn två banor så vinner du.']),
-      T(['Fire beats Moss, Moss beats Storm, Storm beats Tide, Tide beats Shadow, Shadow beats Fire: +2 power.', 'Eld slår Mossa, Mossa slår Storm, Storm slår Tidvatten, Tidvatten slår Skugga, Skugga slår Eld: +2 kraft.']),
-      T(['Every lane has a bonus, shown above it.', 'Varje bana har en bonus, som står ovanför den.']),
+      T(['You have 15 life. The opponent\'s life is shown at the top. Bring it to 0 to win.', 'Du har 15 liv. Motståndarens liv står överst. Få ner det till 0 så vinner du.']),
+      T(['Every turn you get 1 more energy (up to 5) and draw a card. A card costs its number in energy.', 'Varje tur får du 1 energi till (högst 5) och drar ett kort. Ett kort kostar sin siffra i energi.']),
+      T(['Tap a card in your hand, then your side of the board. Up to 4 cards on the board.', 'Tryck på ett kort på handen och sedan på din sida av bordet. Högst 4 kort på bordet.']),
+      T(['From the next turn a card can attack once per turn: tap it, then an enemy card or the hero.', 'Från nästa tur kan ett kort anfalla en gång per tur: tryck på det och sedan på ett motståndarkort eller hjälten.']),
+      T(['Orange is attack, red is life. Two cards that fight hurt each other. A card with 0 life is out.', 'Orange är anfall, rött är liv. Två kort som slåss skadar varandra. Ett kort med 0 liv är ute.']),
+      T(['Every creature has an ability, written on the card. Fire beats Moss, Moss beats Storm, Storm beats Tide, Tide beats Shadow, Shadow beats Fire: +1 damage.', 'Varje varelse har en förmåga, som står på kortet. Eld slår Mossa, Mossa slår Storm, Storm slår Tidvatten, Tidvatten slår Skugga, Skugga slår Eld: +1 skada.']),
     ];
     let y = r.iy;
-    for (const s of rader) { rect(r.ix, y + 2, 3, 3, PAL.gul2); y += stycke(s, r.ix + 8, y, r.iw - 8, { color: ink }) + 5; }
+    for (const s of rader) { rect(r.ix, y + 2, 3, 3, PAL.gul2); y += stycke(s, r.ix + 8, y, r.iw - 8, { color: ink }) + 4; }
   },
   duellslut(d) {
     const res = d.res || {};
-    const r = ram(226, 142 + (d.text ? wrap(d.text, 206).length * LINE : 0), res.vann ? T(['You won!', 'Du vann!']) : res.oavgjort ? T(['A draw', 'Oavgjort']) : T(['You lost', 'Du förlorade']), { stang: false, bandFarg: res.vann ? PAL.gul3 : PAL.plo2 });
+    const r = ram(226, 154 + (d.text ? wrap(d.text, 206).length * LINE : 0), res.vann ? T(['You won!', 'Du vann!']) : res.oavgjort ? T(['A draw', 'Oavgjort']) : T(['You lost', 'Du förlorade']), { stang: false, bandFarg: res.vann ? PAL.gul3 : PAL.plo2 });
     let y = r.iy;
-    const bw = Math.floor(r.iw / 3);
-    for (let b = 0; b < 3; b++) {
-      const k = res.banor?.[b] || {}, v = res.vinn?.[b] || 0;
+    // livet som var kvar hos båda, och hur många turer det tog
+    const bw = Math.floor(r.iw / 2);
+    [[T(['Your life', 'Ditt liv']), res.jagLiv ?? 0, res.vann], [T(['Opponent', 'Motståndaren']), res.motLiv ?? 0, !res.vann && !res.oavgjort]].forEach(([namn, liv, bast], b) => {
       const x = r.ix + b * bw, w = bw - 4;
-      rect(x, y, w, 30, PAL.kontur); rect(x + 1, y + 1, w - 2, 28, v > 0 ? PAL.filt0 : v < 0 ? PAL.ora0 : PAL.gr2);
-      skriv(T(['Lane {0}', 'Bana {0}'], b + 1), x + w / 2, y + 4, { align: 'c', color: ink2 });
-      skriv(`${k.sj ?? 0} – ${k.sm ?? 0}`, x + w / 2, y + 16, { align: 'c', color: ink });
-    }
+      rect(x, y, w, 30, PAL.kontur); rect(x + 1, y + 1, w - 2, 28, bast ? PAL.filt0 : PAL.gr2);
+      skriv(namn, x + w / 2, y + 4, { align: 'c', color: ink2 });
+      bild(GR.ikon('hjarta'), x + w / 2 - 12, y + 15); skriv(String(liv), x + w / 2 + 4, y + 17, { color: ink });
+    });
     y += 38;
+    if (res.turer) { skriv(T(['Turns', 'Turer']), r.ix, y, { color: ink2 }); skriv(String(res.turer), r.ix + r.iw, y, { align: 'r', color: ink }); y += 12; }
     for (const [a, b] of d.rader || []) { skriv(a, r.ix, y, { color: ink2 }); skriv(b, r.ix + r.iw, y, { align: 'r', color: ink }); y += 12; }
     if (d.text) y += stycke(d.text, r.ix, y + 2, r.iw, { color: ink, align: 'c' });
     const hw = Math.floor(r.iw / 2) - 2;

@@ -82,26 +82,20 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   for (let i = 0; i < 5; i++) await tryck('hog', 380);
   await bild(1500);
   await ev(() => { window.__G.var = 'butik'; }); await stang();
-  // 3. duellen i tredje rundan
+  // 3. duellen tur för tur (Carl 19 dec): spelar tre turer så att bordet har kort på båda sidor, sedan bild
   await ev(() => window.__duell('stam'));
   await pg.waitForTimeout(500); await stang();
-  for (let r = 0; r < 3; r++) {
-    for (let k = 0; k < 3; k++) {
-      const ok = await ev(() => { const D = window.__DV.D; return D && D.laget === 'spel'; });
-      if (!ok) break;
-      const hand = await ev(() => window.__DV.D.jag.hand.length);
-      let lagt = false;
-      for (let i = hand - 1; i >= 0 && !lagt; i--) {
-        await tryck('hand' + i, 150);
-        for (let b = 0; b < 3; b++) { const z = await ev((b) => !!window.__zon('bana' + b), b); if (z) { const fore = await ev(() => window.__DV.D.lagda.length); await tryck('bana' + ((b + r) % 3), 150); if (await ev(() => window.__DV.D.lagda.length) > fore) { lagt = true; break; } } }
-        if (!lagt) await ev(() => { window.__DV.vald = null; });
-      }
-      if (!lagt) break;
+  await ev(async () => { window.__DM = await import('/js/duell.js'); });
+  for (let varv = 0; varv < 3; varv++) {
+    await pg.waitForFunction(() => { const D = window.__DV.D; return D && (D.vem === 'jag' || D.laget !== 'spel'); }, null, { timeout: 15000 }).catch(() => {});
+    if (!(await ev(() => window.__DV.D.laget === 'spel'))) break;
+    for (let n = 0; n < 4; n++) {
+      const i = await ev(() => { const D = window.__DV.D; return D.jag.hand.findIndex((id) => window.__DM.kanSpela(D, 'jag', id)); });
+      if (i < 0) break;
+      await tryck('hand' + i, 150); await tryck('bord_jag', 300);
     }
-    if (r === 2) break;
+    if (varv === 2) { const i = await ev(() => window.__DV.D.jag.bord.findIndex((k) => window.__DM.kanAnfalla(window.__DV.D, 'jag', k.uid))); if (i >= 0) await tryck('kort_jag_' + i, 200); break; }
     await tryck('duell_klar', 300);
-    await pg.waitForFunction((r) => { const D = window.__DV.D; return D && D.laget === 'spel' && D.runda > r + 1; }, r, { timeout: 15000 }).catch(() => {});
-    await pg.waitForTimeout(400);
   }
   await bild(600);
   await ev(() => { window.__DV.D = null; window.__G.var = 'butik'; }); await stang();

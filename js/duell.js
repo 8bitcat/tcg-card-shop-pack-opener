@@ -1,21 +1,18 @@
-// TCG Card Shop – duellen i tre banor (bara reglerna, ingen ritning; duellvy.js ritar).
-// Regler som går att lära sig på en minut:
-//   · Tre rundor. I runda n har du n energi. Du börjar med tre kort på handen och drar ett kort per runda.
-//   · Lägg kort i banorna (högst två per sida och bana). Båda sidor lägger samtidigt, sedan vänds korten.
-//   · Efter tredje rundan vinner den som har mest kraft i en bana den banan. Två banor vinner matchen.
-//   · Elementcirkeln: ett kort får +2 om ett motståndarkort i samma bana har ett element det slår.
-//   · Varje bana kan ha en bonus (t.ex. «Eld +2») och varje kropp har en liten egenskap (kort.js FORMER).
-import { KORT, slar, serieKort } from './kort.js';
+// TCG Card Shop – duellen (bara reglerna, ingen ritning; duellvy.js ritar). Carl 19 dec: «ge korten förmågor så man
+// kan spela en match på riktigt där energi styr vilka kort du får lägga ut, och att man sen slåss turbaserat med
+// korten och att de har HP».
+//   · Två hjältar med liv (15; tuffare motståndare har upp till 21, lärduellens 10). Den som får ner
+//     motståndarens hjälte till 0 vinner.
+//   · Turvis. Varje tur får du en energi till (högst 5) och drar ett kort. Ett kort kostar sin siffra i energi.
+//   · Lagda kort (högst 4 per sida) kan anfalla från nästa tur, en gång per tur: ett motståndarkort eller hjälten.
+//     Två kort som slåss skadar varandra samtidigt. Kort med 0 liv försvinner.
+//   · Elementcirkeln: ett kort gör +1 skada på ett kort med det element det slår.
+//   · Varje kropp har en förmåga (kort.js FORMER): Snabb, Vakt, Vis vän, Sköld, Skojare, Pansar, Flock, Språng,
+//     Gift och Smygare.
+//   · Tar leken slut får hjälten trötthetsskada (1, 2, 3 …) i stället för ett kort, så duellen alltid tar slut.
+import { KORT, slar, serieKort, statsAv } from './kort.js';
 
-export const RUNDOR = 3, PER_BANA = 2, HAND_START = 3;
-
-// en bana: bonusen som gäller där
-export const BONUSAR = {
-  ingen: { text: ['No bonus', 'Ingen bonus'] },
-  element: { text: ['{0} +2', '{0} +2'] },
-  billig: { text: ['Cost 1: +1', 'Kostnad 1: +1'] },
-  en: { text: ['One card each', 'Ett kort var'] },
-};
+export const LIV = 15, LIV_LAR = 10, MAX_ENERGI = 5, MAX_BORD = 4, HAND_START = 3, MAX_HAND = 7, MAX_TUR = 40;
 
 function blanda(a, slump) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(slump() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 export function slumpFran(fro) { let s = fro >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -24,136 +21,192 @@ export function slumpFran(fro) { let s = fro >>> 0 || 1; return () => { s = (s +
 export function motLek(e, styrka, slump = Math.random) {
   const egna = serieKort(e), andra = serieKort((e + 3) % 5);
   const ut = [];
-  const steg = (s) => { const p3 = 0.05 + styrka * 0.45, p2 = 0.3 + styrka * 0.25; const r = slump(); return r < p3 ? 3 : r < p3 + p2 ? 2 : 1; };
+  const steg = () => { const p3 = 0.05 + styrka * 0.45, p2 = 0.3 + styrka * 0.25; const r = slump(); return r < p3 ? 3 : r < p3 + p2 ? 2 : 1; };
   for (let i = 0; i < 8; i++) {
     const pool = (i < 6 ? egna : andra).filter((c) => c.steg === steg() && !ut.includes(c.id));
     const c = pool.length ? pool[Math.floor(slump() * pool.length)] : (i < 6 ? egna : andra).find((x) => !ut.includes(x.id));
     if (c) ut.push(c.id);
   }
-  // minst tre kort som kostar 1, annars blir första rundan tom
+  // minst tre kort som kostar 1, annars händer inget de första turerna
   const ettor = ut.filter((id) => KORT[id].kost === 1).length;
   for (let k = ettor; k < 3; k++) { const i = ut.findIndex((id) => KORT[id].kost > 1); const ny = (i < 6 ? egna : andra).find((c) => c.kost === 1 && !ut.includes(c.id)); if (i >= 0 && ny) ut[i] = ny.id; }
   return ut;
 }
 
-// ny duell. o = { lek, motLek, bonusar?, fro, styrka }
+// ---------- läget ----------
+// ny duell. o = { lek, motLek, fro, styrka, snall }
 export function nyDuell(o) {
   const slump = slumpFran(o.fro ?? (Math.random() * 1e9));
-  const bon = o.bonusar || [0, 1, 2].map(() => { const r = slump(); return r < 0.4 ? { typ: 'ingen' } : r < 0.75 ? { typ: 'element', e: Math.floor(slump() * 5) } : r < 0.9 ? { typ: 'billig' } : { typ: 'en' }; });
-  const sida = (lek) => { const l = blanda(lek, slump); return { lek: l.slice(HAND_START), hand: l.slice(0, HAND_START), banor: [[], [], []] }; };
-  return { runda: 1, jag: sida(o.lek), mot: sida(o.motLek), bonusar: bon, laget: 'spel', lagda: [], styrka: o.styrka ?? 0.5, slump, motDrag: null, snall: !!o.snall };
+  const sida = (lek, liv, hand) => { const l = blanda(lek, slump); return { lek: l.slice(hand), hand: l.slice(0, hand), bord: [], liv, max: liv, energi: 0, maxEnergi: 0, trott: 0 }; };
+  const D = { tur: 0, vem: 'jag', laget: 'spel', uid: 1, styrka: o.styrka ?? 0.5, slump, snall: !!o.snall,
+    jag: sida(o.lek, LIV, HAND_START), mot: sida(o.motLek, o.snall ? LIV_LAR : LIV + Math.round((o.styrka ?? 0.5) * 6), HAND_START + 1), logg: [] };
+  borja(D, 'jag', false);
+  return D;
 }
-export const energi = (D) => D.runda;
-export const anvand = (D) => D.lagda.reduce((a, l) => a + KORT[l.id].kost, 0);
-export const kvarEnergi = (D) => energi(D) - anvand(D);
-const plats = (D, sida, b) => (D.bonusar[b].typ === 'en' ? 1 : PER_BANA) - D[sida].banor[b].length;
-export function kanLagga(D, id, b) {
-  if (D.laget !== 'spel' || !D.jag.hand.includes(id)) return false;
-  const iBanan = D.lagda.filter((l) => l.b === b).length;
-  return KORT[id].kost <= kvarEnergi(D) && plats(D, 'jag', b) - iBanan > 0;
+export const andra = (s) => (s === 'jag' ? 'mot' : 'jag');
+const nyttKort = (D, id) => { const st = statsAv(id), f = KORT[id].form; return { uid: D.uid++, id, atk: st.atk, liv: st.liv, max: st.liv, redo: false, skold: f === 'mal', smyg: f === 'katt' }; };
+
+// anfallet just nu (Flock räknas varje gång)
+export function anfall(D, s, k) {
+  let a = k.atk;
+  if (KORT[k.id].form === 'hjort') a += D[s].bord.filter((x) => x !== k).length;
+  return Math.max(0, a);
 }
-export function lagg(D, id, b) {
-  if (!kanLagga(D, id, b)) return false;
-  D.lagda.push({ id, b });
-  D.jag.hand = D.jag.hand.filter((x) => x !== id);
-  return true;
-}
-export function angra(D) {
-  const l = D.lagda.pop();
-  if (l) D.jag.hand.push(l.id);
-  return !!l;
+const harVakt = (D, s) => D[s].bord.some((k) => KORT[k.id].form === 'bjorn' && !k.smyg);
+
+// en tur börjar: energin växer, ett kort dras, korten på bordet blir redo
+function borja(D, s, dra = true) {
+  D.vem = s; D.tur++;
+  const p = D[s];
+  p.maxEnergi = Math.min(MAX_ENERGI, p.maxEnergi + 1); p.energi = p.maxEnergi;
+  const ev = [];
+  if (dra) {
+    if (p.lek.length) { const id = p.lek.shift(); if (p.hand.length < MAX_HAND) p.hand.push(id); ev.push({ typ: 'drar', s, id }); }
+    else { p.trott++; p.liv -= p.trott; ev.push({ typ: 'trott', s, n: p.trott }); kollaSlut(D); }
+  }
+  for (const k of p.bord) k.redo = true;
+  kollaSlut(D);
+  return ev;
 }
 
-// ---------- kraften ----------
-// kraften för varje kort i en bana, och summan per sida: { jag: [k…], mot: [k…], sj, sm }
-export function banKraft(D, b, extra = null) {
-  const jagK = [...D.jag.banor[b], ...(extra?.jag || [])], motK = [...D.mot.banor[b], ...(extra?.mot || [])];
-  const bon = D.bonusar[b];
-  const bas = (id, egna, andra) => {
-    const c = KORT[id];
-    let k = c.kraft;
-    if (andra.some((o) => slar(c.e, KORT[o].e))) k += 2;
-    if (bon.typ === 'element' && bon.e === c.e) k += 2;
-    if (bon.typ === 'billig' && c.kost === 1) k += 1;
-    if (c.form === 'odla' && egna.length === 1) k += 2;
-    if (c.form === 'mal' && b === 1) k += 2;
-    k += egna.filter((o) => o !== id && KORT[o].form === 'uggla').length;
-    // expansionen (s8)
-    if (c.form === 'krabba' && b !== 1) k += 1;
-    if (c.form === 'hjort') k += egna.length - 1;
-    if (c.form === 'groda' && andra.length > egna.length) k += 2;
-    if (c.form === 'katt' && andra.length === 0) k += 2;
-    return k;
-  };
-  const kj = jagK.map((id) => bas(id, jagK, motK)), km = motK.map((id) => bas(id, motK, jagK));
-  // räven: -1 på det starkaste motståndarkortet, en gång per räv
-  // krabbans skal: räven väljer bland korten som inte är krabbor
-  const rav = (egna, andraK, andraId) => { for (const id of egna) if (KORT[id].form === 'rav') { const ok = andraK.map((x, i) => (KORT[andraId[i]].form === 'krabba' ? -Infinity : x)); const max = Math.max(...ok); if (max > -Infinity) andraK[ok.indexOf(max)] -= 1; } };
-  rav(jagK, km, motK); rav(motK, kj, jagK);
-  // ormens gift: -1 på varje motståndarkort i banan, en gång per orm
-  const orm = (egna, andraK) => { for (const id of egna) if (KORT[id].form === 'orm') for (let i = 0; i < andraK.length; i++) andraK[i] -= 1; };
-  orm(jagK, km); orm(motK, kj);
-  const sj = kj.reduce((a, x) => a + Math.max(0, x), 0), sm = km.reduce((a, x) => a + Math.max(0, x), 0);
-  return { jag: kj, mot: km, sj, sm };
+// ---------- skada ----------
+// skadar ett kort; svarar med hur mycket som gick in
+function skadaKort(D, s, k, n, kalla) {
+  if (n <= 0) return 0;
+  if (k.skold) { k.skold = false; return 0; }
+  if (KORT[k.id].form === 'krabba') n = Math.max(0, n - 1);
+  if (n <= 0) return 0;
+  k.liv -= n;
+  if (kalla && KORT[kalla.id].form === 'orm') k.liv = Math.min(k.liv, 0);
+  return n;
 }
-export function stallning(D) {
-  const banor = [0, 1, 2].map((b) => banKraft(D, b));
-  const vinn = banor.map((k) => (k.sj > k.sm ? 1 : k.sj < k.sm ? -1 : 0));
-  return { banor, vinn, jag: vinn.filter((v) => v > 0).length, mot: vinn.filter((v) => v < 0).length, sj: banor.reduce((a, k) => a + k.sj, 0), sm: banor.reduce((a, k) => a + k.sm, 0) };
+function stad(D, ev) {
+  for (const s of ['jag', 'mot']) {
+    const doda = D[s].bord.filter((k) => k.liv <= 0);
+    for (const k of doda) ev.push({ typ: 'dor', s, uid: k.uid, id: k.id });
+    D[s].bord = D[s].bord.filter((k) => k.liv > 0);
+  }
+  kollaSlut(D);
+}
+function kollaSlut(D) {
+  if (D.laget !== 'spel') return;
+  const j = D.jag.liv <= 0, m = D.mot.liv <= 0;
+  if (!j && !m && D.tur <= MAX_TUR) return;
+  D.laget = 'slut';
+  const vann = j || m ? (m && !j) : D.jag.liv > D.mot.liv;
+  const oavgjort = (j && m) || (!j && !m && D.jag.liv === D.mot.liv);
+  D.resultat = { vann: vann && !oavgjort, oavgjort, jagLiv: Math.max(0, D.jag.liv), motLiv: Math.max(0, D.mot.liv), turer: Math.ceil(D.tur / 2) };
+}
+
+// ---------- att lägga ut ----------
+export function kanSpela(D, s, id) {
+  const p = D[s];
+  return D.laget === 'spel' && D.vem === s && p.hand.includes(id) && KORT[id].kost <= p.energi && p.bord.length < MAX_BORD;
+}
+// lägger ut kortet och gör förmågan som sker när det läggs. Svarar med händelserna (för ritningen).
+export function spela(D, s, id) {
+  if (!kanSpela(D, s, id)) return null;
+  const p = D[s], o = D[andra(s)], f = KORT[id].form;
+  p.hand.splice(p.hand.indexOf(id), 1); p.energi -= KORT[id].kost;
+  const k = nyttKort(D, id);
+  if (f === 'odla') k.redo = true;                          // Snabb
+  p.bord.push(k);
+  const ev = [{ typ: 'spela', s, uid: k.uid, id }];
+  if (f === 'uggla') for (const x of p.bord) if (x !== k) { x.atk += 1; ev.push({ typ: 'buff', s, uid: x.uid }); }   // Vis vän
+  if (f === 'rav') {                                        // Skojare: 2 skada på det starkaste motståndarkortet
+    const mal = o.bord.filter((x) => !x.smyg).sort((a, b) => anfall(D, andra(s), b) - anfall(D, andra(s), a) || b.liv - a.liv)[0];
+    if (mal) { const n = skadaKort(D, andra(s), mal, 2, k); ev.push({ typ: 'skada', s: andra(s), uid: mal.uid, n, fran: k.uid }); }
+    else { o.liv -= 2; ev.push({ typ: 'hjalteskada', s: andra(s), n: 2, fran: k.uid }); }
+  }
+  stad(D, ev);
+  D.logg.push(ev);
+  return ev;
+}
+
+// ---------- att anfalla ----------
+export function kanAnfalla(D, s, uid) {
+  const k = D[s].bord.find((x) => x.uid === uid);
+  return !!k && D.laget === 'spel' && D.vem === s && k.redo && anfall(D, s, k) > 0;
+}
+// vad kortet får anfalla: uid:n på motståndarens kort och 'hjalte'
+export function malFor(D, s, uid) {
+  if (!kanAnfalla(D, s, uid)) return [];
+  const k = D[s].bord.find((x) => x.uid === uid), o = andra(s);
+  const synliga = D[o].bord.filter((x) => !x.smyg);
+  if (harVakt(D, o)) {
+    const vakter = synliga.filter((x) => KORT[x.id].form === 'bjorn').map((x) => x.uid);
+    return KORT[k.id].form === 'groda' ? [...vakter, 'hjalte'] : vakter;   // Språng hoppar över vakten till hjälten
+  }
+  return [...synliga.map((x) => x.uid), 'hjalte'];
+}
+export function skadaMot(D, s, k, mal) {
+  const n = anfall(D, s, k);
+  return n + (mal && slar(KORT[k.id].e, KORT[mal.id].e) ? 1 : 0);
+}
+export function anfallMed(D, s, uid, malId) {
+  if (!malFor(D, s, uid).includes(malId)) return null;
+  const o = andra(s), k = D[s].bord.find((x) => x.uid === uid);
+  k.redo = false; k.smyg = false;                           // Smygare syns när den har anfallit
+  const ev = [{ typ: 'anfall', s, uid, mal: malId }];
+  if (malId === 'hjalte') {
+    const n = anfall(D, s, k); D[o].liv -= n;
+    ev.push({ typ: 'hjalteskada', s: o, n, fran: uid });
+  } else {
+    const m = D[o].bord.find((x) => x.uid === malId);
+    const ut = skadaMot(D, s, k, m), in_ = skadaMot(D, o, m, k);
+    const n1 = skadaKort(D, o, m, ut, k), n2 = skadaKort(D, s, k, in_, m);
+    ev.push({ typ: 'skada', s: o, uid: m.uid, n: n1, fran: uid, fordel: slar(KORT[k.id].e, KORT[m.id].e) });
+    ev.push({ typ: 'skada', s, uid: k.uid, n: n2, fran: m.uid, fordel: slar(KORT[m.id].e, KORT[k.id].e) });
+  }
+  stad(D, ev);
+  D.logg.push(ev);
+  return ev;
+}
+
+// spelaren trycker «Avsluta tur»: motståndarens tur börjar (motSteg spelar den ett drag i taget)
+export function slutaTur(D) {
+  if (D.laget !== 'spel' || D.vem !== 'jag') return null;
+  return borja(D, 'mot');
 }
 
 // ---------- motståndaren ----------
-// väljer drag för rundan: provar alla sätt att lägga 0–3 kort och tar det bästa (med lite slump efter styrkan)
-function motVal(D) {
-  const hand = D.mot.hand, e = energi(D), alla = [];
-  const prova = (i, kvar, valda) => {
-    alla.push(valda.slice());
-    for (let j = i; j < hand.length; j++) {
-      const id = hand[j];
-      if (KORT[id].kost > kvar) continue;
-      for (let b = 0; b < 3; b++) {
-        const iB = valda.filter((v) => v.b === b).length;
-        if (plats(D, 'mot', b) - iB <= 0) continue;
-        valda.push({ id, b }); prova(j + 1, kvar - KORT[id].kost, valda); valda.pop();
-      }
-    }
-  };
-  prova(0, e, []);
-  // lärduellen (rapporten m3): tills spelaren har vunnit en gång lägger motståndaren bara sitt svagaste ettkort
-  if (D.snall) {
-    const ettor = hand.filter((id) => KORT[id].kost === 1).sort((a, b) => KORT[a].kraft - KORT[b].kraft);
-    // banan där spelaren redan är starkast (med rundans kort), så att de andra banorna förblir spelarens
-    const kraft = [0, 1, 2].map((b) => banKraft(D, b, { jag: D.lagda.filter((l) => l.b === b).map((l) => l.id) }).sj);
-    const b = [0, 1, 2].filter((x) => plats(D, 'mot', x) > 0).sort((x, y) => kraft[y] - kraft[x])[0];
-    return ettor.length && b != null ? [{ id: ettor[0], b }] : [];
+// ett drag i taget, så att ritningen hinner visa vad som händer. Svarar med händelserna, eller med
+// [{typ:'tur'}] när motståndaren är klar (då har spelarens tur börjat).
+export function motSteg(D) {
+  if (D.laget !== 'spel' || D.vem !== 'mot') return null;
+  const p = D.mot, snall = D.snall;
+  // 1. lägga ut: dyraste kortet som går (den snälla lägger bara ett billigt kort per tur)
+  const spelbara = p.hand.filter((id) => kanSpela(D, 'mot', id));
+  const lagda = D.logg.filter((e) => e[0]?.typ === 'spela' && e[0].s === 'mot' && e[0].tur === D.tur).length;
+  if (spelbara.length && !(snall && lagda >= 1)) {
+    const id = snall ? spelbara.sort((a, b) => KORT[a].kost - KORT[b].kost || statsAv(a).atk - statsAv(b).atk)[0]
+      : spelbara.sort((a, b) => KORT[b].kost - KORT[a].kost || (statsAv(b).atk + statsAv(b).liv) - (statsAv(a).atk + statsAv(a).liv) || (D.slump() - 0.5))[0];
+    const ev = spela(D, 'mot', id); ev[0].tur = D.tur;
+    return ev;
   }
-  const varde = (val) => {
-    let p = 0;
-    for (let b = 0; b < 3; b++) {
-      const k = banKraft(D, b, { mot: val.filter((v) => v.b === b).map((v) => v.id) });
-      const d = k.sm - k.sj;
-      p += d > 0 ? 10 + Math.min(d, 4) : d === 0 ? 2 : Math.max(d, -6);
+  // 2. anfalla: varje redo kort, det starkaste först
+  const redo = p.bord.filter((k) => kanAnfalla(D, 'mot', k.uid)).sort((a, b) => anfall(D, 'mot', b) - anfall(D, 'mot', a));
+  if (redo.length) {
+    const k = redo[0], mal = malFor(D, 'mot', k.uid);
+    if (snall) {                                            // lärduellen: anfaller bara ibland, och då hjälten
+      if (D.slump() < 0.5 || !mal.includes('hjalte')) { k.redo = false; return [{ typ: 'vila', s: 'mot', uid: k.uid }]; }
+      return anfallMed(D, 'mot', k.uid, 'hjalte');
     }
-    p += val.reduce((a, v) => a + KORT[v.id].kost, 0) * (D.runda === RUNDOR ? 3 : 1.5);
-    return p + (D.slump() - 0.5) * (1 - D.styrka) * 14;
-  };
-  let bast = [], bv = -1e9;
-  for (const v of alla) { const x = varde(v); if (x > bv) { bv = x; bast = v; } }
-  return bast;
-}
-
-// spelaren trycker «Klar»: båda sidornas kort läggs i banorna. Svarar med vad som lades (för vändningen).
-export function klar(D) {
-  if (D.laget !== 'spel') return null;
-  const mv = motVal(D);
-  for (const l of D.lagda) D.jag.banor[l.b].push(l.id);
-  for (const l of mv) { D.mot.banor[l.b].push(l.id); D.mot.hand = D.mot.hand.filter((x) => x !== l.id); }
-  const rundan = { jag: D.lagda.slice(), mot: mv };
-  D.lagda = [];
-  if (D.runda >= RUNDOR) { D.laget = 'slut'; D.resultat = stallning(D); D.resultat.vann = D.resultat.jag > D.resultat.mot || (D.resultat.jag === D.resultat.mot && D.resultat.sj > D.resultat.sm); }
-  else {
-    D.runda++;
-    for (const s of ['jag', 'mot']) if (D[s].lek.length) D[s].hand.push(D[s].lek.shift());
+    const ja = anfall(D, 'mot', k), redoSumma = redo.reduce((a, x) => a + anfall(D, 'mot', x), 0);
+    // hotet mot motståndarens egen hjälte: hur mycket spelarens bord slår nästa tur
+    const hot = D.jag.bord.reduce((a, x) => a + anfall(D, 'jag', x), 0), fara = hot >= p.liv * 0.5 ? 1.6 : 1;
+    const varde = (x, s) => anfall(D, s, x) * 2 + x.liv * 0.8 + (x.skold ? 1 : 0);
+    const val = mal.map((m) => {
+      if (m === 'hjalte') return { m, v: (redoSumma >= D.jag.liv ? 100 : 0) + ja * (1.1 + D.styrka * 0.6) * (D.jag.liv <= 6 ? 1.5 : 1) };
+      const t = D.jag.bord.find((x) => x.uid === m), ut = skadaMot(D, 'mot', k, t), in_ = skadaMot(D, 'jag', t, k);
+      const dodar = !t.skold && (ut - (KORT[t.id].form === 'krabba' ? 1 : 0) >= t.liv || (KORT[k.id].form === 'orm' && ut > 0));
+      const dor = !k.skold && (in_ - (KORT[k.id].form === 'krabba' ? 1 : 0) >= k.liv || (KORT[t.id].form === 'orm' && in_ > 0));
+      return { m, v: (dodar ? varde(t, 'jag') * fara * (0.6 + D.styrka) : ut * 0.3) - (dor ? varde(k, 'mot') * 0.8 : in_ * 0.2) };
+    }).map((x) => ({ ...x, v: x.v + (D.slump() - 0.5) * (1 - D.styrka) * 6 }));
+    val.sort((a, b) => b.v - a.v);
+    return anfallMed(D, 'mot', k.uid, val[0].m);
   }
-  return rundan;
+  // 3. klar: spelarens tur
+  const ev = borja(D, 'jag');
+  return [{ typ: 'tur' }, ...ev];
 }
