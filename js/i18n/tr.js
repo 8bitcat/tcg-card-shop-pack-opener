@@ -435,4 +435,9 @@ export default {
   "+2 if the opponent has no card in the lane.": "Rakibin şeritte kartı yoksa +2.",
   "All {2} cards of the {0}! The collectors' club pays you {1} coins.": "{0} serisinin {2} kartının hepsi! Koleksiyoncular kulübü sana {1} jeton ödüyor.",
   "50 cards in the album! The binder shows where the rest are.": "Albümde 50 kart! Klasör gerisinin nerede olduğunu gösteriyor.",
+  "Copied! Paste it to a friend.": "Kopyalandı! Bir arkadaşına yapıştır.",
+  "Share": "Paylaş",
+  "I pulled": "Çektim",
+  "Friend code {0}": "Arkadaş kodu {0}",
+  "I just pulled {0} in TCG Card Shop! Add my friend code {1} and show me your best card.": "TCG Card Shop'ta az önce {0} çektim! Arkadaş kodum {1} ile beni ekle ve en iyi kartını göster.",
 };

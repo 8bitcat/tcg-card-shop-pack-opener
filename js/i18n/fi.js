@@ -435,4 +435,9 @@ export default {
   "+2 if the opponent has no card in the lane.": "+2, jos vastustajalla ei ole korttia kaistalla.",
   "All {2} cards of the {0}! The collectors' club pays you {1} coins.": "Kaikki {2} korttia: {0}! Keräilijäkerho maksaa sinulle {1} kolikkoa.",
   "50 cards in the album! The binder shows where the rest are.": "50 korttia albumissa! Kansio näyttää, missä loput ovat.",
+  "Copied! Paste it to a friend.": "Kopioitu! Liitä se kaverille.",
+  "Share": "Jaa",
+  "I pulled": "Sain",
+  "Friend code {0}": "Kaverikoodi {0}",
+  "I just pulled {0} in TCG Card Shop! Add my friend code {1} and show me your best card.": "Sain juuri kortin {0} TCG Card Shopissa! Lisää kaverikoodini {1} ja näytä paras korttisi.",
 };

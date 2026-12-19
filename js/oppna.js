@@ -179,6 +179,11 @@ export function ritaOppning(t, dt) {
     bild(GR.kortBild(id), cx - 24, cy - 40);
     if (GLANSER(s)) GR.svep(g, cx - 24, cy - 40, t);
     kortText(id, cx, cy + 30);
+    // dela ditt drag (rapporten s9): efter ett glans- eller legendariskt kort
+    if (GLANSER(s) && H.delaDrag) {
+      const dt0 = T(['Share', 'Dela']), dw = textW(dt0) + 22;
+      knapp('dela_drag', Math.round(cx - dw / 2), cy + 54, dw, 18, dt0, () => H.delaDrag(id), { farg: 'bla', ikon: GR.ikon('dela') });
+    }
     const kvar = O.tema != null ? (S.handelse.paket | 0) : S.lager[O.e];
     const by = bot - 34;
     if (H.baraTillbaka?.()) knapp('oppna_klar', 30, by, W - 60, 26, T(['Back to the shop', 'Till butiken']), () => H.tillbaka?.(), { farg: 'gul' });

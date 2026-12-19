@@ -435,4 +435,9 @@ export default {
   "+2 if the opponent has no card in the lane.": "+2 jika lawan tiada kad di lorong.",
   "All {2} cards of the {0}! The collectors' club pays you {1} coins.": "Semua {2} kad {0}! Kelab pengumpul membayar kamu {1} syiling.",
   "50 cards in the album! The binder shows where the rest are.": "50 kad dalam album! Fail menunjukkan di mana bakinya.",
+  "Copied! Paste it to a friend.": "Disalin! Tampal kepada kawan.",
+  "Share": "Kongsi",
+  "I pulled": "Saya dapat",
+  "Friend code {0}": "Kod kawan {0}",
+  "I just pulled {0} in TCG Card Shop! Add my friend code {1} and show me your best card.": "Saya baru dapat {0} dalam TCG Card Shop! Tambah kod kawan saya {1} dan tunjukkan kad terbaik kamu.",
 };

@@ -435,4 +435,9 @@ export default {
   "+2 if the opponent has no card in the lane.": "+2 hvis motstanderen ikke har noe kort i banen.",
   "All {2} cards of the {0}! The collectors' club pays you {1} coins.": "Alle {2} kortene i {0}! Samlerklubben betaler deg {1} mynter.",
   "50 cards in the album! The binder shows where the rest are.": "50 kort i albumet! Permen viser hvor resten er.",
+  "Copied! Paste it to a friend.": "Kopiert! Lim det inn til en venn.",
+  "Share": "Del",
+  "I pulled": "Jeg trakk",
+  "Friend code {0}": "Vennekode {0}",
+  "I just pulled {0} in TCG Card Shop! Add my friend code {1} and show me your best card.": "Jeg trakk nettopp {0} i TCG Card Shop! Legg til vennekoden min {1} og vis meg ditt beste kort.",
 };

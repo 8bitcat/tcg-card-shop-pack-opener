@@ -20,7 +20,7 @@ import { ritaGuide, guideTryck, guideHandelse, guideHandlingar, guideAktiv, guid
 import { startShop, buy, restore, priceText } from './shop.js';
 import { startNotify, canAsk, askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { happyMoment } from './rate.js';
-import { shareInvite } from './share.js';
+import { shareInvite, shareDrag } from './share.js';
 import { vanner } from './vanner.js';
 import { startaAppuppdatering, appinfo, vidAppinfo } from './appupdate.js';
 
@@ -106,6 +106,7 @@ function oppnaNagot() {
 }
 oppnaHandelser({
   st8, ljud: (n) => ljud.spela(n),
+  delaDrag: async (id) => { st8('dela_drag'); const r = await shareDrag(id, vanner.kod()); if (r === 'kopierad') toast(T(['Copied! Paste it to a friend.', 'Kopierat! Klistra in det till en kompis.']), PAL.gul0); else if (r === 'delad') st8('dela_drag_klar'); },
   klar: (o) => {
     guideHandelse('oppnat');
     const glans = o.kort.some((id) => GLANSER(KORT[id].sallsynt));

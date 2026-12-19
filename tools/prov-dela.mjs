@@ -1,0 +1,35 @@
+// Prov (rapporten s9): dela ditt drag – knappen efter ett glanskort, bilden och delningen.
+import { chromium } from 'playwright';
+import { startServer } from './serve.mjs';
+const PORT = 9400 + Math.floor(Math.random() * 300), srv = await startServer(PORT);
+const lang = process.argv[2] || 'sv';
+const br = await chromium.launch(); const pg = await br.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const fel = []; pg.on('pageerror', (e) => fel.push(e.message));
+await pg.route('**/*.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
+await pg.addInitScript(() => { window.__delat = null; Object.defineProperty(navigator, 'canShare', { value: (d) => !!d.files, configurable: true }); Object.defineProperty(navigator, 'share', { value: async (d) => { window.__delat = { text: d.text, n: d.files.length, typ: d.files[0].type, storlek: d.files[0].size }; }, configurable: true }); localStorage.setItem('tcgcardshop.kod', '123456'); });
+await pg.addInitScript(() => { if (sessionStorage.getItem('x')) return; sessionStorage.setItem('x', 1);
+  localStorage.setItem('tcgcardshop.spar', JSON.stringify({ v: 1, mynt: 20000, xp: 3000, lager: [12, 9, 0, 0, 0], hyllor: [0, 1, -1, -1], bygg: { hylla2: 1 }, kort: { 0: 1, 8: 2 }, album: [0, 8], lek: [0, 3, 6, 9, 12, 1, 4, 5], guide: { steg: 6, klar: true }, sessioner: 5, erbj: { ladaSedd: true, pase: true, hylla: true, parm: true, agare: true }, sett: { notisFragad: true } })); });
+await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}`);
+await pg.waitForFunction(() => window.__S);
+await pg.waitForTimeout(800);
+await pg.evaluate(() => { while (window.__R.namn) window.__stang(); });
+const sk = 844 / await pg.evaluate(() => window.__V.H);
+const tryck = async (id, v = 350) => { const z = await pg.evaluate((id) => { const z = window.__zon(id); return z && { x: z.x + z.w / 2, y: z.y + z.h / 2 }; }, id); if (!z) { console.log('saknas', id); return false; } await pg.mouse.click(z.x * sk, z.y * sk); await pg.waitForTimeout(v); return true; };
+const bild = async (n) => { await pg.waitForTimeout(450); await pg.screenshot({ path: `shots/dela-${n}-${lang}.png` }); };
+await pg.evaluate(() => { while (window.__R.namn) window.__stang(); window.__oppna(0, [0, 3, 6, 7, 8]); });
+await pg.waitForTimeout(300);
+await pg.evaluate(() => { const O = window.__O; O.i = O.kort.length; O.fas = 'klar'; });
+await bild('1-klar');
+const knappen = await pg.evaluate(() => !!window.__zon('dela_drag'));
+await tryck('dela_drag', 800);
+const delat = await pg.evaluate(() => window.__delat);
+const url = await pg.evaluate(async () => { const S = await import('./js/share.js'); return S.dragBild(8, '123456').toDataURL(); });
+(await import('node:fs')).writeFileSync(`shots/dela-2-bild-${lang}.png`, Buffer.from(url.split(',')[1], 'base64'));
+// ett vanligt kort ska inte ha knappen
+await pg.evaluate(() => { window.__O.kort = [0, 3, 6, 7, 1]; });
+await pg.waitForTimeout(200);
+const vanlig = await pg.evaluate(() => !!window.__zon('dela_drag'));
+console.log('knapp', knappen, 'delat', JSON.stringify(delat), 'knapp vid vanligt', vanlig);
+const ok = knappen && delat && delat.n === 1 && delat.typ === 'image/png' && /123456/.test(delat.text) && !vanlig && !fel.length;
+console.log(ok ? 'GODKÄNT' : 'UNDERKÄNT', fel);
+await br.close(); srv.close(); process.exit(ok ? 0 : 1);

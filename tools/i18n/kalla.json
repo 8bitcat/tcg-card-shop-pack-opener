@@ -440,6 +440,10 @@
   "sv": "{0} tackade ja till bytet! Du fick {1}."
  },
  {
+  "en": "Copied! Paste it to a friend.",
+  "sv": "Kopierat! Klistra in det till en kompis."
+ },
+ {
   "en": "Album page complete!",
   "sv": "Albumsidan är komplett!"
  },
@@ -810,6 +814,10 @@
  {
   "en": "Tap to flip",
   "sv": "Tryck för att vända"
+ },
+ {
+  "en": "Share",
+  "sv": "Dela"
  },
  {
   "en": "Back to the shop",
@@ -1606,6 +1614,18 @@
  {
   "en": "I just pulled {0} in TCG Card Shop! What's in your next pack?",
   "sv": "Jag drog precis {0} i TCG Card Shop! Vad finns i ditt nästa paket?"
+ },
+ {
+  "en": "I pulled",
+  "sv": "Jag drog"
+ },
+ {
+  "en": "Friend code {0}",
+  "sv": "Kompiskod {0}"
+ },
+ {
+  "en": "I just pulled {0} in TCG Card Shop! Add my friend code {1} and show me your best card.",
+  "sv": "Jag drog precis {0} i TCG Card Shop! Lägg till min kompiskod {1} och visa mig ditt bästa kort."
  },
  {
   "en": "en",

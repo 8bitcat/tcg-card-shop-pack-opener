@@ -434,4 +434,9 @@ export default {
   "+2 if the opponent has no card in the lane.": "+2 se o oponente não tiver cartas na pista.",
   "All {2} cards of the {0}! The collectors' club pays you {1} coins.": "Todas as {2} cartas da {0}! O clube de colecionadores paga {1} moedas.",
   "50 cards in the album! The binder shows where the rest are.": "50 cartas no álbum! A pasta mostra onde está o resto.",
+  "Copied! Paste it to a friend.": "Copiado! Cole para um amigo.",
+  "Share": "Partilhar",
+  "I pulled": "Eu tirei",
+  "Friend code {0}": "Código de amigo {0}",
+  "I just pulled {0} in TCG Card Shop! Add my friend code {1} and show me your best card.": "Acabei de tirar {0} no TCG Card Shop! Adicione meu código de amigo {1} e me mostre sua melhor carta.",
 };
