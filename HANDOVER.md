@@ -1,0 +1,33 @@
+# Överlämning – TCG Card Shop: Pack Opener (2026-12-19)
+
+## Läget
+- **1.0 bygge 2** skickades in med 7 köp (reviewSubmission 0d667488-ff27-440d-8170-00665a8fcbc3). Den står i **WAITING_FOR_REVIEW**
+  med release AFTER_APPROVAL i 174 länder. Kolla med `node app/tools/asc-app.mjs koll` (från `app/`).
+- **Rapportvalen: 34 av 35 är byggda** (u1–u5, m1–m6, a1–a8, s1–s9, p1–p3, p5–p7), med ett commit och en rad i BESLUT.md per del.
+  Det som återstår är **p4**, som väntar på att 1.0 ska bli godkänd.
+- Allt är pushat till 8bitcat/tcg-card-shop-pack-opener (master).
+
+## När 1.0 är READY_FOR_SALE, i den här ordningen
+1. **Självuppdatering:** `node tools/slapp.mjs 1.0.1 "Fredagsturneringen, expansionen Stjärnfallet, gradering, inredning, marknad, säsongspasset …"`.
+   Det skickar ut allt JS-arbete från rapporten. Ingen ny binär behövs.
+2. **De nya köpen** (`rygg`, `vintertema`, `pass`) finns i App Store Connect med pris, 15 språk, länder (utom Kina),
+   granskningsbild och anteckning, men de är **inte inskickade**. De följer med nästa appversion (1.0.1 eller 1.1) i samma
+   reviewSubmission, eftersom de första köpen gick med 1.0. Granskningsbilderna ligger i `app/store/iap/<köp>.jpg`
+   (`node tools/iapbilder-p6p7.mjs`).
+3. **p4 PPO:** `node app/tools/asc-ppo.mjs skapa`, sedan `skicka` (eget inskick, inte ihop med en appversion) och `starta`
+   när Apple har godkänt testet. Sedan `framsteg.mjs --rapport tcg-card-shop-pack-opener --klar p4`.
+4. **s2 In-App Event** via asc-event.mjs, högst 14 dagar före start.
+5. Skicka en klart-notis med `klart.mjs --typ slappt`.
+
+## Nästa bygge (1.1)
+- Lägg till `@capacitor/share` och `@capacitor/filesystem` i `app/package.json` och i hemmabyggets plugin-listor
+  (`mobilfabriken/ios-linux/forbered.sh`, `mall/Package.swift`, `XtoolPluginer.swift`). Utan dem faller «Dela ditt drag» (s9)
+  tillbaka på navigator.share eller kopierad länk, vilket fungerar men inte delar bilden.
+- En alternativ ikon för PPO (p4) behöver ligga i paketet.
+
+## Prov (alla GODKÄNT 2026-12-19)
+`node tools/prov.mjs sv` (huvudprovet) och prov-gradera, -turnering, -inred, -marknad, -exp, -handelse, -duell, -dela,
+-ficka, -skak, -matning, -erbj, -utseende och -pass. `node tools/i18n.mjs koll` visar 13 ✓.
+
+## Öppet
+- `audio/` (otrackad) innehåller AI-ljud som inte är godkänt. Det går inte ut förrän Carl har sagt ja.
