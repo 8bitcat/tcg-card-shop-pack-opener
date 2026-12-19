@@ -41,7 +41,7 @@ export function plan(now = Date.now()) {
   out.push({ id: IDS.dag, prio: 1, t: at(1, h, 5), body: T(DAGTEXT[(dayNo + 1) % DAGTEXT.length]) });
   // duellkvällen: fredag 16:00, en timme innan den öppnar
   const fre = new Date(now); fre.setHours(16, 0, 0, 0); fre.setDate(fre.getDate() + ((5 - fre.getDay() + 7) % 7));
-  if (fre.getTime() > now && niva() >= 1) out.push({ id: IDS.kvall, prio: 0, t: fre.getTime(), body: T(['Duel Night starts in an hour. The regulars have their decks ready!', 'Duellkvällen börjar om en timme. Stamkunderna har lekarna redo!']) });
+  if (fre.getTime() > now && niva() >= 1) out.push({ id: IDS.kvall, prio: 0, t: fre.getTime(), body: T(['The Friday Tournament starts in an hour. Who takes the trophy?', 'Fredagsturneringen börjar om en timme. Vem tar pokalen?']) });
   out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: T(['Your regulars keep asking when the shop opens. A welcome-back gift is waiting!', 'Stamkunderna undrar när butiken öppnar. En välkommen-tillbaka-gåva väntar!']) });
   out.push({ id: IDS.back7, prio: 2, t: at(7, h, 5), body: T(['A new box of Glimmerbeasts just arrived at the wholesaler. Time to open the shop?', 'En ny låda Glimmerbeasts har kommit till grossisten. Dags att öppna butiken?']) });
   for (const n of out) { n.t = allowed(n.t); n.title = 'TCG Card Shop'; }

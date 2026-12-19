@@ -21,7 +21,7 @@ function ny() {
     betyg: {}, gradering: null,          // graderade kort: id → betyg 1–10, och kortet hos graderaren { id, klar } (s4)
     byten: {},                          // mina skickade bytesbud: bid → { ge, vill, kod } (s3)
     handelse: { paket: 0, gava: '', uppdrag: { dag: '', start: 0, tagen: false } },   // månadens glansserie (s2)
-    duell: { vinster: 0, forluster: 0, dag: '', idag: 0, utmanare: '', kvall: '', kvallSteg: 0, forstaVinst: 0 },
+    duell: { vinster: 0, forluster: 0, dag: '', idag: 0, utmanare: '', kvall: '', turn: null, pokaler: 0, forstaVinst: 0 },
     gava: { i: 0, sista: '' }, svit: { n: 0, sista: '', bast: 0, forlat: '' },
     sald: 0, intakt: 0, kunderGick: 0, oppnade: 0, borta: Date.now(),
     kop: { own: {}, tx: [] }, erbj: { lada: 0, ladaSedd: false, pase: false, hylla: false, parm: false, agare: false },

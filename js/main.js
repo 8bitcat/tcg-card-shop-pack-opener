@@ -195,6 +195,21 @@ function nastaKvall(nu = new Date()) {
   return d.getTime() - nu.getTime();
 }
 const kvallKlar = () => S.duell.kvall === idag();
+// rapporten s5: fredagsturneringen. Fyra platser (du och tre stamkunder): semifinal och final enligt ett schema.
+// Den andra semifinalen avgörs av slumpen. Vinnaren får en pokal på väggen; förlorar man får man börja om med en ny turnering.
+function turNu() { const tu = S.duell.turn; return tu && tu.dag === idag() ? tu : null; }
+function nyTurnering() {
+  const gammal = turNu(), omg = gammal ? gammal.omg + 1 : 0, r = slumpFran(dagNr() * 31 + omg * 7 + 3);
+  const fria = STAMKUNDER.map((_, i) => i), mot = [];
+  while (mot.length < 3) mot.push(fria.splice(Math.floor(r() * fria.length), 1)[0]);
+  S.duell.turn = { dag: idag(), omg, mot, andra: mot[r() < 0.5 ? 1 : 2], steg: 0, ut: null };
+  return S.duell.turn;
+}
+const turSpelbar = (tu) => !tu || (tu.ut && tu.ut !== 'guld');
+function turInfo() {
+  const tu = turNu() || (kvallNu() ? nyTurnering() : null), namn = (i) => ({ namn: STAMKUNDER[i].namn, e: STAMKUNDER[i].e, figur: figur(stamLook(i), 0, 0) });
+  return { tu, mot: tu ? tu.mot.map(namn) : null, andra: tu ? namn(tu.andra) : null, oppen: kvallNu(), klar: kvallKlar(), mynt: 1500 * (byggt('hall') ? 2 : 1), pokaler: S.duell.pokaler || 0 };
+}
 function duellVal() {
   const i = stamIndex(), st = STAMKUNDER[i];
   const ut = utmanaren();
@@ -202,7 +217,7 @@ function duellVal() {
   return {
     stamkund: { figur: figur(stamLook(i), 0, 0), namn: st.namn, e: st.e, beloning: fullBelonning() ? T(['Win: a pack + {0}', 'Vinst: ett paket + {0}'], tal(40 + niva() * 15)) : T(['Win: {0} coins', 'Vinst: {0} mynt'], 20) },
     utmanare: niva() < 2 ? { las: true } : { figur: figur(ut.look, 0, 0), namn: ut.namn, tema: T(['Plays {0}, tougher than the regulars', 'Spelar {0}, tuffare än stamkunderna'], T(ELEMENT[ut.e].namn)), mynt: 300 + niva() * 40 },
-    kvall: { oppen: kvallNu(), om: dagar ? T(['{0} d {1} h', '{0} d {1} h'], dagar, Math.floor(om / 36e5) % 24) : timmar(om), mynt: 1500 * (byggt('hall') ? 2 : 1), steg: S.duell.kvallSteg, klar: kvallKlar() },
+    kvall: { oppen: kvallNu(), om: dagar ? T(['{0} d {1} h', '{0} d {1} h'], dagar, Math.floor(om / 36e5) % 24) : timmar(om), mynt: 1500 * (byggt('hall') ? 2 : 1), steg: turNu()?.steg || 0, ut: turNu()?.ut || null, klar: kvallKlar() },
   };
 }
 function duell(typ) {
@@ -212,7 +227,11 @@ function duell(typ) {
   const n = niva();
   let mot, styrka, fro = Math.floor(Math.random() * 1e9);
   if (typ === 'utmanare') { const u = utmanaren(); mot = { namn: u.namn, e: u.e, look: u.look }; styrka = Math.min(0.95, 0.3 + n * 0.06); fro = u.fro + S.duell.forluster; }
-  else if (typ === 'kvall') { const i = (dagNr() + S.duell.kvallSteg * 3) % STAMKUNDER.length; mot = { namn: STAMKUNDER[i].namn, e: STAMKUNDER[i].e, look: stamLook(i) }; styrka = Math.min(0.95, 0.35 + S.duell.kvallSteg * 0.15 + n * 0.03); }
+  else if (typ === 'kvall') {
+    if (kvallKlar()) { visa('turnering'); return; }
+    const tu = turSpelbar(turNu()) ? nyTurnering() : turNu(), i = tu.steg === 0 ? tu.mot[0] : tu.andra;
+    mot = { namn: STAMKUNDER[i].namn, e: STAMKUNDER[i].e, look: stamLook(i) }; styrka = Math.min(0.95, (tu.steg === 0 ? 0.4 : 0.6) + n * 0.03);
+  }
   else { const i = stamIndex(); mot = { namn: STAMKUNDER[i].namn, e: STAMKUNDER[i].e, look: stamLook(i) }; styrka = Math.min(0.85, 0.08 + (n - 1) * 0.07); }
   // rapporten m3: första duellen visas steg för steg, och stamkunden spelar snällt tills spelaren har vunnit en gång
   const lar = typ === 'stamkund' && !S.duell.vinster, coach = lar && !(S.duell.forluster > 0) && !S.sett.coach;
@@ -243,15 +262,21 @@ function duellSlut() {
     if (typ === 'stamkund') { if (fullBelonning()) { paket = 1; mynt = 40 + niva() * 15; S.duell.idag++; } else mynt = 20; text = T(['{0} shakes your hand. "Good game! Again tomorrow?"', '{0} skakar din hand. «Bra spelat! Igen i morgon?»'], mot.namn); igenText = T(['Next regular', 'Nästa stamkund']); }
     if (typ === 'utmanare') { paket = 1; mynt = 300 + niva() * 40; xp = XP.utmanare; S.duell.utmanare = idag(); text = T(['You beat today\'s challenger!', 'Du slog dagens utmanare!']); }
     if (typ === 'kvall') {
-      S.duell.kvallSteg++;
-      if (S.duell.kvallSteg >= 3) { paket = LADA; mynt = 1500 * (byggt('hall') ? 2 : 1); xp = XP.kvall; S.duell.kvall = idag(); S.duell.kvallSteg = 0; text = T(['Duel Night champion! The whole shop cheers.', 'Duellkvällens mästare! Hela butiken jublar.']); ljud.spela('cheer'); }
-      else { igen = true; igenText = T(['Next duel', 'Nästa duell']); text = T(['{0} of 3 won. Keep going!', '{0} av 3 vunna. Fortsätt!'], S.duell.kvallSteg); }
+      const tu = turNu();
+      if (tu && tu.steg === 0) { tu.steg = 1; igen = true; igenText = T(['To the final', 'Till finalen']); text = T(['{0} is out! In the final you meet {1}.', '{0} är ute! I finalen möter du {1}.'], mot.namn, STAMKUNDER[tu.andra].namn); }
+      else { if (tu) { tu.steg = 2; tu.ut = 'guld'; } paket = LADA; mynt = 1500 * (byggt('hall') ? 2 : 1); xp = XP.kvall; S.duell.kvall = idag(); S.duell.pokaler = (S.duell.pokaler || 0) + 1; text = T(['Tournament champion! The trophy goes up on the wall.', 'Turneringens mästare! Pokalen hamnar på väggen.']); ljud.spela('cheer'); }
     }
     ljud.spela('win'); st8('duell_vinst_' + typ);
     if (S.duell.vinster >= 2) happyMoment('duell', speldagar());
   } else {
     S.duell.forluster++; mynt = 10;
-    if (typ === 'kvall') { S.duell.kvallSteg = 0; text = T(['The streak is over. Try Duel Night again!', 'Sviten bröts. Försök igen på duellkvällen!']); igen = true; igenText = T(['Start over', 'Börja om']); }
+    if (typ === 'kvall') {
+      const tu = turNu(), final = tu && tu.steg === 1;
+      if (tu) tu.ut = final ? 'silver' : 'ute';
+      if (final) { mynt = 300; text = T(['Silver! {0} won the final. Try a new tournament!', 'Silver! {0} vann finalen. Prova en ny turnering!'], mot.namn); }
+      else text = T(['Out in the semifinal. Start a new tournament!', 'Ute i semifinalen. Starta en ny turnering!']);
+      igen = true; igenText = T(['New tournament', 'Ny turnering']);
+    }
     else text = oavgjort ? T(['A draw! Nobody wins this time.', 'Oavgjort! Ingen vinner den här gången.']) : T(['Build a stronger deck from your best cards and try again.', 'Bygg en starkare lek av dina bästa kort och försök igen.']);
     if (typ === 'stamkund') igenText = T(['Rematch', 'Revansch']);
     if (typ === 'utmanare') { igen = true; igenText = T(['Rematch', 'Revansch']); }
@@ -328,7 +353,7 @@ handlingar({
   byggt: (k) => { ljud.spela('build'); st8('bygg_' + k); toast(T(['Built!', 'Byggt!']), PAL.gul0); },
   saltDub: (r) => { ljud.spela('coins'); toast(T(['Sold {0} cards: +{1}', 'Sålde {0} kort: +{1}'], r.antal, tal(r.summa)), PAL.gul0); st8('dubbletter_salda'); },
   toast: (s) => toast(s, PAL.gul0),
-  budSvar, duellVal, duell: (typ) => duell(typ),
+  budSvar, duellVal, turInfo, duell: (typ) => duell(typ),
   duellIgen: (d) => duell(d.typ), tillButiken,
   gava: () => {
     const res = taGava(); if (!res) return;
@@ -554,7 +579,7 @@ if (nySpelare) st8('ny_spelare');
   }
   if (!guideAktiv()) setTimeout(erbjudanden, 400);
 }
-window.__visa = visa; window.__stang = stang; window.__V = V; window.__zon = zonAv; window.__duell = (typ) => duell(typ); window.__oppna = (e, k) => oppnaPaket(e, k);
+window.__visa = visa; window.__stang = stang; window.__V = V; window.__zon = zonAv; window.__duell = (typ) => duell(typ); window.__duellSlut = () => duellSlut(); window.__oppna = (e, k) => oppnaPaket(e, k);
 
 // ---------- bildrutan ----------
 let forra = performance.now();

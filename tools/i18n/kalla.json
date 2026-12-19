@@ -428,24 +428,28 @@
   "sv": "Du slog dagens utmanare!"
  },
  {
-  "en": "Duel Night champion! The whole shop cheers.",
-  "sv": "Duellkvällens mästare! Hela butiken jublar."
+  "en": "To the final",
+  "sv": "Till finalen"
  },
  {
-  "en": "Next duel",
-  "sv": "Nästa duell"
+  "en": "{0} is out! In the final you meet {1}.",
+  "sv": "{0} är ute! I finalen möter du {1}."
  },
  {
-  "en": "{0} of 3 won. Keep going!",
-  "sv": "{0} av 3 vunna. Fortsätt!"
+  "en": "Tournament champion! The trophy goes up on the wall.",
+  "sv": "Turneringens mästare! Pokalen hamnar på väggen."
  },
  {
-  "en": "The streak is over. Try Duel Night again!",
-  "sv": "Sviten bröts. Försök igen på duellkvällen!"
+  "en": "Silver! {0} won the final. Try a new tournament!",
+  "sv": "Silver! {0} vann finalen. Prova en ny turnering!"
  },
  {
-  "en": "Start over",
-  "sv": "Börja om"
+  "en": "Out in the semifinal. Start a new tournament!",
+  "sv": "Ute i semifinalen. Starta en ny turnering!"
+ },
+ {
+  "en": "New tournament",
+  "sv": "Ny turnering"
  },
  {
   "en": "A draw! Nobody wins this time.",
@@ -696,8 +700,8 @@
   "sv": "Hyllorna är nästan tomma. Beställ en ny låda innan kunderna går!"
  },
  {
-  "en": "Duel Night starts in an hour. The regulars have their decks ready!",
-  "sv": "Duellkvällen börjar om en timme. Stamkunderna har lekarna redo!"
+  "en": "The Friday Tournament starts in an hour. Who takes the trophy?",
+  "sv": "Fredagsturneringen börjar om en timme. Vem tar pokalen?"
  },
  {
   "en": "Your regulars keep asking when the shop opens. A welcome-back gift is waiting!",
@@ -932,6 +936,70 @@
   "sv": "Toppen!"
  },
  {
+  "en": "Friday Tournament",
+  "sv": "Fredagsturneringen"
+ },
+ {
+  "en": "Four players, a semifinal and a final. The winner gets a trophy on the wall.",
+  "sv": "Fyra spelare, en semifinal och en final. Vinnaren får en pokal på väggen."
+ },
+ {
+  "en": "Opens on Friday at 17:00.",
+  "sv": "Öppnar på fredag kl. 17."
+ },
+ {
+  "en": "You",
+  "sv": "Du"
+ },
+ {
+  "en": "Semifinals",
+  "sv": "Semifinaler"
+ },
+ {
+  "en": "Final",
+  "sv": "Final"
+ },
+ {
+  "en": "You are tonight's champion!",
+  "sv": "Du är kvällens mästare!"
+ },
+ {
+  "en": "Silver this time. Try again!",
+  "sv": "Silver den här gången. Försök igen!"
+ },
+ {
+  "en": "Out in the semifinal. Try again!",
+  "sv": "Ute i semifinalen. Försök igen!"
+ },
+ {
+  "en": "You are in the final against {0}!",
+  "sv": "Du är i finalen mot {0}!"
+ },
+ {
+  "en": "Semifinal against {0}.",
+  "sv": "Semifinal mot {0}."
+ },
+ {
+  "en": "Prize: a box + {0} + trophy",
+  "sv": "Pris: en låda + {0} + pokal"
+ },
+ {
+  "en": "Trophies on the wall: {0}",
+  "sv": "Pokaler på väggen: {0}"
+ },
+ {
+  "en": "Champion ✓",
+  "sv": "Mästare ✓"
+ },
+ {
+  "en": "Play the final",
+  "sv": "Spela finalen"
+ },
+ {
+  "en": "Play the semifinal",
+  "sv": "Spela semifinalen"
+ },
+ {
   "en": "Display case",
   "sv": "Vitrinen"
  },
@@ -1020,12 +1088,8 @@
   "sv": "Pris: paket + {0}"
  },
  {
-  "en": "Friday Duel Night",
-  "sv": "Fredagens duellkväll"
- },
- {
-  "en": "Open! Win 3 duels in a row.",
-  "sv": "Öppen! Vinn 3 dueller i rad."
+  "en": "Open! Semifinal and final.",
+  "sv": "Öppen! Semifinal och final."
  },
  {
   "en": "Opens in {0}",
@@ -1036,8 +1100,8 @@
   "sv": "Pris: en låda + {0}"
  },
  {
-  "en": "Duel {0}/3",
-  "sv": "Duell {0}/3"
+  "en": "Schedule",
+  "sv": "Schema"
  },
  {
   "en": "Deck ({0})",

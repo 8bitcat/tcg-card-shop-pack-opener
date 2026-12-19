@@ -318,6 +318,55 @@ const RUTA = {
     knapp('graderat_ok', r.ix + 20, r.y + r.h - 32, r.iw - 40, 24, T(['Great!', 'Toppen!']), () => stang(), { farg: 'gul' });
   },
 
+  // ===== fredagsturneringen (rapporten s5): schemat med semifinaler och final =====
+  turnering() {
+    const ti = H.turInfo?.() || {}, tu = ti.tu;
+    const r = ram(236, 224, T(['Friday Tournament', 'Fredagsturneringen']), { bandFarg: PAL.ora3 });
+    let y = r.iy;
+    y += stycke(T(['Four players, a semifinal and a final. The winner gets a trophy on the wall.', 'Fyra spelare, en semifinal och en final. Vinnaren får en pokal på väggen.']), r.ix, y, r.iw, { color: ink }) + 6;
+    if (!tu) {
+      stycke(T(['Opens on Friday at 17:00.', 'Öppnar på fredag kl. 17.']), r.ix, y + 30, r.iw, { color: ink2, align: 'c' });
+      return;
+    }
+    const du = T(['You', 'Du']), m = ti.mot, ute = tu.ut === 'ute', s1 = tu.steg >= 1 || ute, s2 = s1;
+    const fin = tu.ut === 'guld' ? 0 : tu.ut === 'silver' ? 1 : -1;
+    const bw = 92, bh = 13, lx = r.ix, rx = r.ix + r.iw - bw;
+    // en plats i schemat: namnet, gult för vinnaren och grått för den som är ute
+    const plats = (x, yy, namn, lage, jag) => {
+      rect(x, yy, bw, bh, PAL.kontur);
+      rect(x + 1, yy + 1, bw - 2, bh - 2, lage === 'vann' ? PAL.gul2 : lage === 'ute' ? '#d6c8b8' : '#fff8ec');
+      skriv(namn, x + 4, yy + 3, { color: lage === 'ute' ? ink2 : jag ? PAL.filt3 : ink });
+      if (lage === 'vann') skriv('✓', x + bw - 9, yy + 3, { color: PAL.gul4 });
+    };
+    const lag = (avgjord, vann) => (avgjord ? (vann ? 'vann' : 'ute') : '');
+    skriv(T(['Semifinals', 'Semifinaler']), lx, y, { color: ink2 }); skriv(T(['Final', 'Final']), rx, y, { color: ink2 });
+    y += 10;
+    const y1 = y, y2 = y + 46, yf = y + 23;
+    plats(lx, y1, du, lag(s1, !ute), true); plats(lx, y1 + bh + 1, m[0].namn, lag(s1, ute));
+    plats(lx, y2, m[1].namn, lag(s2, tu.andra === tu.mot[1])); plats(lx, y2 + bh + 1, m[2].namn, lag(s2, tu.andra === tu.mot[2]));
+    // linjerna fram till finalen
+    const mx = lx + bw + 6;
+    rect(lx + bw, y1 + bh, 6, 1, PAL.kontur); rect(lx + bw, y2 + bh, 6, 1, PAL.kontur);
+    rect(mx, y1 + bh, 1, y2 - y1 + 1, PAL.kontur); rect(mx, yf + bh, rx - mx, 1, PAL.kontur);
+    plats(rx, yf, s1 && !ute ? du : '?', fin < 0 ? '' : fin === 0 ? 'vann' : 'ute', true);
+    plats(rx, yf + bh + 1, s2 ? ti.andra.namn : '?', fin < 0 ? '' : fin === 1 ? 'vann' : 'ute');
+    // pokalen
+    const px0 = rx + bw / 2 - 5, py0 = yf - 16;
+    if (fin === 0 || ti.pokaler) { rect(px0, py0, 10, 7, PAL.gul3); rect(px0 + 1, py0 + 1, 8, 1, PAL.gul1); rect(px0 + 3, py0 + 7, 4, 3, PAL.gul4); rect(px0 + 1, py0 + 10, 8, 2, PAL.gul4); }
+    y = y2 + 2 * bh + 10;
+    const text = ti.klar ? T(['You are tonight\'s champion!', 'Du är kvällens mästare!'])
+      : tu.ut === 'silver' ? T(['Silver this time. Try again!', 'Silver den här gången. Försök igen!'])
+      : ute ? T(['Out in the semifinal. Try again!', 'Ute i semifinalen. Försök igen!'])
+      : tu.steg === 1 ? T(['You are in the final against {0}!', 'Du är i finalen mot {0}!'], ti.andra.namn)
+      : T(['Semifinal against {0}.', 'Semifinal mot {0}.'], m[0].namn);
+    y += stycke(text, r.ix, y, r.iw, { color: ink, align: 'c' }) + 2;
+    skriv(T(['Prize: a box + {0} + trophy', 'Pris: en låda + {0} + pokal'], tal(ti.mynt)), V.W / 2, y, { align: 'c', color: PAL.gul4 });
+    y += 10;
+    if (ti.pokaler) skriv(T(['Trophies on the wall: {0}', 'Pokaler på väggen: {0}'], ti.pokaler), V.W / 2, y, { align: 'c', color: ink2 });
+    const etikett = ti.klar ? T(['Champion ✓', 'Mästare ✓']) : tu.ut ? T(['New tournament', 'Ny turnering']) : tu.steg === 1 ? T(['Play the final', 'Spela finalen']) : T(['Play the semifinal', 'Spela semifinalen']);
+    knapp('tur_spela', r.ix + 20, r.y + r.h - 32, r.iw - 40, 24, etikett, () => { R.ko = R.ko.filter((k) => k[0] !== 'duell'); stang(); H.duell?.('kvall'); }, { farg: ti.klar ? 'gra' : 'ora', av: ti.klar, ljud: 'shuffle' });
+  },
+
   // ===== vitrinen =====
   vitrin() {
     const n = vitrinPlatser();
@@ -401,10 +450,10 @@ const RUTA = {
     const kv = val.kvall || {};
     rad(r.ix - 2, y, r.iw + 4, 52, kv.oppen);
     bild(GR.ikon('topp'), r.ix + 4, y + 8);
-    skriv(T(['Friday Duel Night', 'Fredagens duellkväll']), r.ix + 22, y + 4, { color: ink });
-    skriv(kv.oppen ? T(['Open! Win 3 duels in a row.', 'Öppen! Vinn 3 dueller i rad.']) : T(['Opens in {0}', 'Öppnar om {0}'], kv.om || ''), r.ix + 22, y + 15, { color: kv.oppen ? PAL.filt3 : ink2 });
+    skriv(T(['Friday Tournament', 'Fredagsturneringen']), r.ix + 22, y + 4, { color: ink });
+    skriv(kv.oppen ? T(['Open! Semifinal and final.', 'Öppen! Semifinal och final.']) : T(['Opens in {0}', 'Öppnar om {0}'], kv.om || ''), r.ix + 22, y + 15, { color: kv.oppen ? PAL.filt3 : ink2 });
     skriv(T(['Prize: a box + {0}', 'Pris: en låda + {0}'], tal(kv.mynt || 0)), r.ix + 22, y + 26, { color: PAL.gul4 });
-    if (kv.oppen) knapp('duell_kvall', r.ix + r.iw - 70, y + 29, 70, 20, kv.klar ? T(['Done ✓', 'Klar ✓']) : T(['Duel {0}/3', 'Duell {0}/3'], (kv.steg || 0) + 1), () => { stang(); H.duell?.('kvall'); }, { farg: kv.klar ? 'gra' : 'ora', av: kv.klar, ljud: 'shuffle' });
+    if (kv.oppen) knapp('duell_kvall', r.ix + r.iw - 70, y + 29, 70, 20, kv.klar ? T(['Done ✓', 'Klar ✓']) : T(['Schedule', 'Schema']), () => ovanpa('turnering'), { farg: kv.klar ? 'gra' : 'ora' });
     y += 58;
     const hw = Math.floor(r.iw / 2) - 2;
     knapp('duell_lek', r.ix, y, hw, 22, T(['Deck ({0})', 'Lek ({0})'], S.lek.length), () => ovanpa('lek'), { farg: 'papp', ikon: GR.ikon('lek') });

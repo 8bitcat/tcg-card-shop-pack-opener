@@ -116,6 +116,19 @@ function ritaBakgrund() {
     const vy = L.bord[0].y - 10;
     for (let x = 4; x < w - 4; x += 8) { P.px(x, vy, 0x56321e); P.rect(x + 1, vy, 7, 1, 0x56321e); const f = [0xd9643a, 0xf2b33d, 0x3e92c8, 0x62ac5e][(x / 8) % 4 | 0]; P.rect(x + 2, vy + 1, 4, 2, f); P.rect(x + 3, vy + 3, 2, 2, f); }
   }
+  // pokalhyllan till vänster om skylten (rapporten s5): en pokal per vunnen fredagsturnering, högst fyra syns
+  const pok = Math.min(4, S.duell?.pokaler || 0);
+  if (pok) {
+    const hx = Math.max(2, sx - 8 - pok * 11), hy = 22;
+    P.rect(hx - 2, hy, pok * 11 + 3, 3, 0xa46a3a); P.rect(hx - 2, hy, pok * 11 + 3, 1, 0xc98e52); P.rect(hx - 2, hy + 3, pok * 11 + 3, 1, 0x56321e);
+    P.rect(hx, hy + 4, 1, 2, 0x56321e); P.rect(hx + pok * 11 - 2, hy + 4, 1, 2, 0x56321e);
+    for (let i = 0; i < pok; i++) {
+      const x = hx + i * 11, y = hy - 12;
+      P.rect(x, y, 9, 6, 0xc8862a); P.rect(x + 1, y, 7, 5, 0xf6d050); P.rect(x + 1, y, 2, 4, 0xfff0a0);
+      P.px(x - 1, y + 1, 0xc8862a); P.px(x - 1, y + 2, 0xc8862a); P.px(x + 9, y + 1, 0xc8862a); P.px(x + 9, y + 2, 0xc8862a);
+      P.rect(x + 3, y + 6, 3, 3, 0xc8862a); P.rect(x + 4, y + 6, 1, 3, 0xf6d050); P.rect(x + 1, y + 9, 7, 3, 0x8a5a20); P.rect(x + 2, y + 9, 5, 1, 0xc8862a);
+    }
+  }
   bakgrund = P.canvas();
   // skylten: butikens namn i guld (typsnittet ritar på canvasen)
   const gg = bakgrund.getContext('2d');
@@ -204,7 +217,7 @@ function ritaDorr(sy) {
   }
 }
 export function ritaScen(t, kunder, H = {}) {
-  const nyckel = [L.w, L.h, byggt('dekor'), byggt('lampor'), byggt('hall')].join();
+  const nyckel = [L.w, L.h, byggt('dekor'), byggt('lampor'), byggt('hall'), Math.min(4, S.duell?.pokaler || 0)].join();
   if (nyckel !== bakNyckel) { bakNyckel = nyckel; mobler.clear(); ritaBakgrund(); }
   const sy = L.sy, fy = L.fy;
   bild(bakgrund, 0, sy);
