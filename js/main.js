@@ -37,7 +37,7 @@ const borta = (() => { const sista = S.dagar[S.dagar.length - 1]; if (!sista || 
 markeraDag();
 if (!S.sett.ab) { S.sett.ab = true; st8('ab_' + S.ab); spara(); }
 
-const G = { var: 'butik', toast: null, vanLista: [], topp: null, fler: [], info: '', duell: null, krok: null, tomT: 0, nivaKo: [] };
+const G = { var: 'butik', flygMynt: [], iLuften: 0, visMynt: null, myntStuds: 0, toast: null, vanLista: [], topp: null, fler: [], info: '', duell: null, krok: null, tomT: 0, nivaKo: [] };
 window.__G = G; window.__S = S; window.__R = R; window.__O = O; window.__DV = DV; window.__B = B;
 const openUrl = (u) => { try { const Br = window.Capacitor?.Plugins?.Browser; if (Br?.open) Br.open({ url: u }); else window.open(u, '_blank'); } catch { window.open(u, '_blank'); } };
 function toast(s, f = PAL.vit, o = {}) { G.toast = { s, f, t: performance.now(), d: 2.6, ...o }; }
@@ -342,7 +342,10 @@ function ritaButik(t) {
     bordKund: (i) => (i === 0 ? stamLook(stamIndex()) : niva() >= 2 && !utmanareKlar() ? utmanaren().look : null),
   });
   // flytande siffror (försäljning)
-  for (const f of B.flyt) { const y = Math.round(L.sy + f.y - f.t * 16); skriv(f.s, Math.round(f.x), y, { align: 'c', color: f.farg, shadow: PAL.kontur }); }
+  for (const f of B.flyt) {
+    const y = Math.round(L.sy + f.y - f.t * 16); skriv(f.s, Math.round(f.x), y, { align: 'c', color: f.farg, shadow: PAL.kontur });
+    if (!f.mynt && f.s[0] === '+') { f.mynt = true; skickaMynt(f.x, L.sy + f.y, Number(String(f.s).replace(/[^0-9]/g, '')) || 0, t); }
+  }
   ritaGolvrad(t, sy, h);
   // verktygsraden under HUD: bygg ut, kompisar, topplista (med text, rapporten u1)
   const ty = V.top + HUD_H;
@@ -355,6 +358,34 @@ function ritaButik(t) {
   });
   ritaHud(t);
   ritaNav(t, navY);
+  ritaFlygMynt(t);
+}
+// mynt som flyger till räknaren vid försäljning och bud (rapporten a2). Räknaren väntar in mynten, räknar upp och studsar.
+function skickaMynt(x, y, summa, t) {
+  if (!summa) return;
+  const n = Math.min(6, 2 + Math.floor(Math.log10(summa + 1)));
+  for (let i = 0; i < n; i++) G.flygMynt.push({ x, y, t0: t + i * 0.07, v: i === n - 1 ? summa - Math.floor(summa / n) * (n - 1) : Math.floor(summa / n), dx: (Math.random() - 0.5) * 30 });
+  G.iLuften += summa;
+}
+function ritaFlygMynt(t) {
+  const tx = 12, ty = V.top + 13, ik = GR.ikon('mynt');
+  G.flygMynt = G.flygMynt.filter((m) => {
+    const a = (t - m.t0) / 0.6;
+    if (a >= 1) { G.iLuften = Math.max(0, G.iLuften - m.v); G.myntStuds = t; return false; }
+    if (a < 0) return true;
+    const e = a * a * (3 - 2 * a), cx = m.x + m.dx, cy = m.y - 50;
+    const x = (1 - e) ** 2 * m.x + 2 * (1 - e) * e * cx + e * e * tx, y = (1 - e) ** 2 * m.y + 2 * (1 - e) * e * cy + e * e * ty;
+    bild(ik, Math.round(x - 6), Math.round(y - 6));
+    return true;
+  });
+}
+// siffran i räknaren: räknar upp mot saldot minus det som fortfarande flyger
+function visatSaldo(t) {
+  if (G.var !== 'butik' && G.flygMynt.length) { G.flygMynt = []; G.iLuften = 0; }
+  const mal = S.mynt - G.iLuften;
+  if (G.visMynt == null || mal < G.visMynt) G.visMynt = mal;
+  else if (mal > G.visMynt) G.visMynt = Math.min(mal, G.visMynt + Math.max(1, Math.ceil((mal - G.visMynt) * 0.18)));
+  return G.visMynt;
 }
 // dagens saker på golvet: gratispaketet, duellkvällen och närmaste albumsida (rapporten u1)
 function nastaFredag() {
@@ -383,8 +414,9 @@ function ritaHud(t) {
   const y = V.top;
   rect(0, 0, V.W, y + HUD_H, PAL.plo4); rect(0, y + HUD_H - 1, V.W, 1, PAL.plo2);
   // mynt
-  bild(GR.ikon('mynt'), 6, y + 7);
-  skriv(tal(S.mynt), 21, y + 9, { color: PAL.gul1, shadow: PAL.kontur });
+  const studs = t - G.myntStuds < 0.15 ? 2 : 0;
+  bild(GR.ikon('mynt'), 6, y + 7 - studs);
+  skriv(tal(visatSaldo(t)), 21, y + 9 - studs, { color: studs ? PAL.vit : PAL.gul1, shadow: PAL.kontur });
   zon('hud_mynt', 2, y + 2, 70, 22, () => visa('butik'));
   // rykte
   const rk = rykte(), rx = Math.round(V.W / 2 - 34);
