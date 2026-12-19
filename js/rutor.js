@@ -546,6 +546,7 @@ const RUTA = {
       const b = BYGG[k], klar = byggt(k), oppnad = niva() >= b.rykte;
       rad(r.ix - 2, y, r.iw + 4, radH - 4, klar);
       skriv(T(b.namn), r.ix + 2, y + 4, { color: oppnad ? ink : PAL.ink3 });
+      if (k === 'hall' && !klar && !oppnad && y + radH > RR.y && y < RR.y + RR.h) d.hallSedd = true;   // p5: hallen syns men är låst
       stycke(T(b.text), r.ix + 2, y + 15, r.iw - 78, { color: ink2 });
       if (klar) skriv('✓', r.ix + r.iw - 10, y + 14, { color: PAL.filt3 });
       else if (!oppnad) { bild(GR.ikon('las'), r.ix + r.iw - 70, y + 13); skriv(T(['Rep. {0}', 'Rykte {0}'], b.rykte), r.ix + r.iw - 54, y + 15, { color: PAL.ora3 }); }

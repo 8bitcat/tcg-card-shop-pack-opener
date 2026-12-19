@@ -441,4 +441,7 @@ export default {
   "Friend code {0}": "Kaverikoodi {0}",
   "I just pulled {0} in TCG Card Shop! Add my friend code {1} and show me your best card.": "Sain juuri kortin {0} TCG Card Shopissa! Lisää kaverikoodini {1} ja näytä paras korttisi.",
   "Short on coins? The Coin Pocket gets the shop going again.": "Kolikot vähissä? Kolikkotasku saa kaupan taas vauhtiin.",
+  "Customers left the empty shelf. A golden shelf draws a bigger crowd.": "Asiakkaat lähtivät tyhjän hyllyn luota. Kultainen hylly houkuttelee enemmän.",
+  "The {0} is here! A box costs {1} coins.": "{0} on saapunut! Laatikko maksaa {1} kolikkoa.",
+  "The tournament hall is still locked. The Shop Owner opens it now.": "Turnaushalli on yhä lukossa. Kaupan omistaja avaa sen heti.",
 };

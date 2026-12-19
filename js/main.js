@@ -5,7 +5,7 @@ import { g, V, PAL, anpassa, rect, px, bild, panel, skriv, textW, wrap, LINE, kn
 import * as GR from './grafik.js';
 import { S, nySpelare, spara, markeraDag, speldagar, idag, ager, niva, rykte, geXp, geMynt, nyasteSerie, serieOppen, totaltLager,
   gavaKlar, taGava, laggTillKort, taBortKort, vitrinSalj, lekGiltig, bastaLeken, sidaKomplett, albumAntal, duellDag, fullBelonning,
-  utmanareKlar, ladaErbjudande, svitNu, inkomstFaktor, byggt, kanNagotInredas, hetSerie, harKort, oppnaSerier, dubbletter, skickaGradering, graderingKlar, GRAD_PRIS, handelseNu, temaKomplett, temaGavaKlar, taTemaGava, kopTemaPaket, uppdragNu, taUppdrag } from './lager.js';
+  utmanareKlar, ladaErbjudande, svitNu, inkomstFaktor, byggt, kanNagotInredas, hetSerie, ladaPris, harKort, oppnaSerier, dubbletter, skickaGradering, graderingKlar, GRAD_PRIS, handelseNu, temaKomplett, temaGavaKlar, taTemaGava, kopTemaPaket, uppdragNu, taUppdrag } from './lager.js';
 import { KOP, XP, LADA, UPPLAS, STAMKUNDER } from './data.js';
 import { KORT, ELEMENT, GLANSER, FORSTA_PAKETET, TEMAN, oppnaTemaPaket, SERIE_ID, EXP } from './kort.js';
 import { L, layout, ritaScen, dorrOppnas } from './scen.js';
@@ -55,6 +55,7 @@ function nivaUpp(n) {
   if (!n) return;
   ljud.spela('levelup'); st8('rykte_' + n);
   const u = UPPLAS.find((x) => x.niva === n);
+  if (u?.typ === 'serie') { S.erbj.paseVantar = u.e; spara(); }   // p5: Myntpåsen om kassan inte räcker till en låda
   const text = u ? (u.typ === 'serie' ? T(['The wholesaler now sells the {0}! New cards, new customers.', 'Grossisten säljer nu {0}! Nya kort och nya kunder.'], T(ELEMENT[u.e].serie)) : T(['New: {0}!', 'Nytt: {0}!'], T(u.namn)))
     : T(['Word is spreading in Wickport. More customers find your shop.', 'Ryktet sprids i Wickport. Fler kunder hittar din butik.']);
   visa('beloning', { titel: T(['Reputation {0}!', 'Rykte {0}!'], n), ikon: 'rykte', text });
@@ -170,6 +171,7 @@ butikHandelser({
   dorr: () => { if (G.var === 'butik') { ljud.spela('door'); dorrOppnas(); } },
   tomHylla: (e) => {
     const nu = performance.now();
+    if (S.kunderGick >= 2 && !S.erbj.hylla && !ager('glanshylla')) { G.tomOchGick = true; setTimeout(erbjudanden, 2500); }   // p5
     if (G.var === 'butik' && !oppen() && nu - G.tomT > 20000) { G.tomT = nu; toast(totaltLager() === 0 ? T(['The shelves are empty. Tap Order to buy a box!', 'Hyllorna är tomma. Tryck på Beställ och köp en låda!']) : T(['A customer wanted the {0}, but the shelf is empty!', 'En kund ville ha {0}, men hyllan är tom!'], T(ELEMENT[e].serie)), PAL.ora0); }
   },
   salt: (r, upp) => { if (G.var === 'butik') ljud.spela('kassa'); if (S.sald === 1) st8('forsta_forsaljning'); if (upp) { if (G.var === 'butik') nivaUpp(upp); else G.nivaKo.push(upp); } },
@@ -297,9 +299,13 @@ function erbjudanden() {
   const kvar = ladaErbjudande();
   const visaE = (k, d = {}) => { st8('erbjudande_visat'); st8('erbj_' + k); visa('erbjudande', { k, ...d }); };
   if (kvar && !S.erbj.ladaSedd) { S.erbj.ladaSedd = true; spara(); return visaE('startlada', { kvar: ladaErbjudande, skal: T(['A welcome gift for new shop owners, only for 72 hours.', 'En välkomstgåva till nya butiksägare, bara i 72 timmar.']) }); }
-  if (niva() >= 4 && !S.erbj.hylla && !ager('glanshylla')) { S.erbj.hylla = true; spara(); return visaE('glanshylla', { skal: T(['Your shop is getting popular!', 'Din butik börjar bli populär!']) }); }
+  // rapporten p5, som i konceptet: Glanshyllan när hyllan stått tom och kunder gått
+  if (G.tomOchGick && niva() >= 3 && !S.erbj.hylla && !ager('glanshylla')) { G.tomOchGick = false; S.erbj.hylla = true; spara(); return visaE('glanshylla', { skal: T(['Customers left the empty shelf. A golden shelf draws a bigger crowd.', 'Kunder gick från den tomma hyllan. En guldhylla lockar fler.']) }); }
+  // Myntpåsen när en ny serie öppnar men kassan inte räcker till en låda
+  { const e = S.erbj.paseVantar; if (e != null) { S.erbj.paseVantar = null; spara(); if (S.mynt < ladaPris(e)) return visaE('myntpase', { skal: T(['The {0} is here! A box costs {1} coins.', '{0} har kommit! En låda kostar {1} mynt.'], T(ELEMENT[e].serie), tal(ladaPris(e))) }); } }
   if (albumAntal() >= 50 && !S.erbj.parm && !ager('samlarparm')) { S.erbj.parm = true; spara(); return visaE('samlarparm', { skal: T(['50 cards in the album! The binder shows where the rest are.', '50 kort i albumet! Pärmen visar var resten finns.']) }); }
-  if (niva() >= 6 && !S.erbj.agare && !ager('butiksagare')) { S.erbj.agare = true; spara(); return visaE('butiksagare'); }
+  // Butiksägaren när turneringshallen syns i Bygg ut men är låst
+  if (G.hallSedd && niva() >= 5 && !S.erbj.agare && !ager('butiksagare')) { G.hallSedd = false; S.erbj.agare = true; spara(); return visaE('butiksagare', { skal: T(['The tournament hall is still locked. The Shop Owner opens it now.', 'Turneringshallen är fortfarande låst. Butiksägaren öppnar den direkt.']) }); }
 }
 
 // ---------- köpen ----------
@@ -341,7 +347,8 @@ handlingar({
     if (namn === 'topp') { G.topp = null; vanner.topp(idag()).then((t) => { G.topp = t || { topp: [], cachad: true }; }).catch(() => { G.topp = { topp: [], cachad: true }; }); }
     if (namn === 'fler') hamtaFler();
   },
-  stangd: (namn) => { if (['butik', 'duellslut', 'bygg', 'lager', 'album'].includes(namn) && G.var === 'butik') setTimeout(erbjudanden, 50); },
+  stangd: (namn, d) => {
+    if (namn === 'bygg' && d?.hallSedd) G.hallSedd = true; if (['butik', 'duellslut', 'bygg', 'lager', 'album', 'beloning'].includes(namn) && G.var === 'butik') setTimeout(erbjudanden, 50); },
   oppnaPaket: (e) => oppnaPaket(e),
   kopteLada: (e) => { ljud.spela('box'); if (guideSteg() === 'lager' && R.namn === 'lager') stang(); st8('lada_' + e); if (S.sett.forstaLada !== true) { S.sett.forstaLada = true; st8('forsta_lada'); } toast(T(['{0} packs of the {1} in stock!', '{0} paket av {1} i lager!'], LADA, T(ELEMENT[e].serie)), PAL.gul0); },
   saknas: (s) => {
@@ -590,7 +597,7 @@ if (nySpelare) st8('ny_spelare');
   }
   if (!guideAktiv()) setTimeout(erbjudanden, 400);
 }
-window.__visa = visa; window.__stang = stang; window.__V = V; window.__zon = zonAv; window.__duell = (typ) => duell(typ); window.__duellSlut = () => duellSlut(); window.__oppna = (e, k) => oppnaPaket(e, k);
+window.__visa = visa; window.__stang = stang; window.__V = V; window.__zon = zonAv; window.__duell = (typ) => duell(typ); window.__duellSlut = () => duellSlut(); window.__nivaUpp = (n) => nivaUpp(n); window.__oppna = (e, k) => oppnaPaket(e, k);
 
 // ---------- bildrutan ----------
 let forra = performance.now();

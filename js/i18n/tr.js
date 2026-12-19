@@ -441,4 +441,7 @@ export default {
   "Friend code {0}": "Arkadaş kodu {0}",
   "I just pulled {0} in TCG Card Shop! Add my friend code {1} and show me your best card.": "TCG Card Shop'ta az önce {0} çektim! Arkadaş kodum {1} ile beni ekle ve en iyi kartını göster.",
   "Short on coins? The Coin Pocket gets the shop going again.": "Altın mı az? Altın Cebi dükkânı yeniden canlandırır.",
+  "Customers left the empty shelf. A golden shelf draws a bigger crowd.": "Müşteriler boş raftan ayrıldı. Altın bir raf daha çok müşteri çeker.",
+  "The {0} is here! A box costs {1} coins.": "{0} geldi! Bir kutu {1} jeton.",
+  "The tournament hall is still locked. The Shop Owner opens it now.": "Turnuva salonu hâlâ kilitli. Dükkan Sahibi onu hemen açar.",
 };

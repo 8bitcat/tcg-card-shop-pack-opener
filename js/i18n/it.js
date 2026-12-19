@@ -440,4 +440,7 @@ export default {
   "Friend code {0}": "Codice amico {0}",
   "I just pulled {0} in TCG Card Shop! Add my friend code {1} and show me your best card.": "Ho appena trovato {0} in TCG Card Shop! Aggiungi il mio codice amico {1} e mostrami la tua carta migliore.",
   "Short on coins? The Coin Pocket gets the shop going again.": "A corto di monete? Il Taschino di Monete rimette in moto il negozio.",
+  "Customers left the empty shelf. A golden shelf draws a bigger crowd.": "I clienti hanno lasciato lo scaffale vuoto. Uno scaffale d'oro ne attira di più.",
+  "The {0} is here! A box costs {1} coins.": "È arrivata la {0}! Un box costa {1} monete.",
+  "The tournament hall is still locked. The Shop Owner opens it now.": "La sala tornei è ancora chiusa. Proprietario del Negozio la apre subito.",
 };

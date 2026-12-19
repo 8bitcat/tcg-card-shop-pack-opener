@@ -441,4 +441,7 @@ export default {
   "Friend code {0}": "Vennekode {0}",
   "I just pulled {0} in TCG Card Shop! Add my friend code {1} and show me your best card.": "Jeg trakk nettopp {0} i TCG Card Shop! Legg til vennekoden min {1} og vis meg ditt beste kort.",
   "Short on coins? The Coin Pocket gets the shop going again.": "Lite mynter? Myntlommen setter fart på butikken igjen.",
+  "Customers left the empty shelf. A golden shelf draws a bigger crowd.": "Kunder gikk fra den tomme hyllen. En gullhylle lokker flere.",
+  "The {0} is here! A box costs {1} coins.": "{0} er kommet! En eske koster {1} mynter.",
+  "The tournament hall is still locked. The Shop Owner opens it now.": "Turneringshallen er fortsatt låst. Butikkeieren åpner den med en gang.",
 };

@@ -556,12 +556,20 @@
   "sv": "En välkomstgåva till nya butiksägare, bara i 72 timmar."
  },
  {
-  "en": "Your shop is getting popular!",
-  "sv": "Din butik börjar bli populär!"
+  "en": "Customers left the empty shelf. A golden shelf draws a bigger crowd.",
+  "sv": "Kunder gick från den tomma hyllan. En guldhylla lockar fler."
+ },
+ {
+  "en": "The {0} is here! A box costs {1} coins.",
+  "sv": "{0} har kommit! En låda kostar {1} mynt."
  },
  {
   "en": "50 cards in the album! The binder shows where the rest are.",
   "sv": "50 kort i albumet! Pärmen visar var resten finns."
+ },
+ {
+  "en": "The tournament hall is still locked. The Shop Owner opens it now.",
+  "sv": "Turneringshallen är fortfarande låst. Butiksägaren öppnar den direkt."
  },
  {
   "en": "In the app",

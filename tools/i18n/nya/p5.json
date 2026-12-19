@@ -1,0 +1,47 @@
+{
+ "Customers left the empty shelf. A golden shelf draws a bigger crowd.": {
+  "de": "Kunden sind vom leeren Regal gegangen. Ein goldenes Regal lockt mehr an.",
+  "fr": "Des clients sont partis du rayon vide. Un rayon doré en attire davantage.",
+  "es": "Los clientes se fueron del estante vacío. Un estante dorado atrae a más.",
+  "it": "I clienti hanno lasciato lo scaffale vuoto. Uno scaffale d'oro ne attira di più.",
+  "pt": "Clientes saíram da prateleira vazia. Uma prateleira dourada atrai mais.",
+  "nl": "Klanten liepen weg bij het lege schap. Een gouden schap trekt meer mensen.",
+  "da": "Kunder gik fra den tomme hylde. En guldhylde lokker flere.",
+  "nb": "Kunder gikk fra den tomme hyllen. En gullhylle lokker flere.",
+  "fi": "Asiakkaat lähtivät tyhjän hyllyn luota. Kultainen hylly houkuttelee enemmän.",
+  "pl": "Klienci odeszli od pustej półki. Złota półka przyciąga więcej osób.",
+  "tr": "Müşteriler boş raftan ayrıldı. Altın bir raf daha çok müşteri çeker.",
+  "id": "Pelanggan pergi dari rak yang kosong. Rak emas menarik lebih banyak.",
+  "ms": "Pelanggan pergi dari rak yang kosong. Rak emas menarik lebih ramai."
+ },
+ "The {0} is here! A box costs {1} coins.": {
+  "de": "Die {0} ist da! Eine Box kostet {1} Münzen.",
+  "fr": "La {0} est arrivée ! Une boîte coûte {1} pièces.",
+  "es": "¡Ha llegado la {0}! Una caja cuesta {1} monedas.",
+  "it": "È arrivata la {0}! Un box costa {1} monete.",
+  "pt": "A {0} chegou! Uma caixa custa {1} moedas.",
+  "nl": "De {0} is er! Een doos kost {1} munten.",
+  "da": "{0} er kommet! En æske koster {1} mønter.",
+  "nb": "{0} er kommet! En eske koster {1} mynter.",
+  "fi": "{0} on saapunut! Laatikko maksaa {1} kolikkoa.",
+  "pl": "{0} już jest! Pudełko kosztuje {1} monet.",
+  "tr": "{0} geldi! Bir kutu {1} jeton.",
+  "id": "{0} sudah datang! Satu kotak harganya {1} koin.",
+  "ms": "{0} sudah tiba! Sekotak berharga {1} syiling."
+ },
+ "The tournament hall is still locked. The Shop Owner opens it now.": {
+  "de": "Die Turnierhalle ist noch gesperrt. Der Ladenbesitzer öffnet sie sofort.",
+  "fr": "La salle de tournoi est encore fermée. Patron de boutique l'ouvre tout de suite.",
+  "es": "La sala de torneos sigue cerrada. Dueño de la tienda la abre ya.",
+  "it": "La sala tornei è ancora chiusa. Proprietario del Negozio la apre subito.",
+  "pt": "O salão de torneios ainda está fechado. Dono da Loja abre agora.",
+  "nl": "De toernooizaal is nog op slot. Winkeleigenaar opent hem meteen.",
+  "da": "Turneringshallen er stadig låst. Butiksejeren åbner den med det samme.",
+  "nb": "Turneringshallen er fortsatt låst. Butikkeieren åpner den med en gang.",
+  "fi": "Turnaushalli on yhä lukossa. Kaupan omistaja avaa sen heti.",
+  "pl": "Sala turniejowa jest wciąż zamknięta. Właściciel sklepu otwiera ją od razu.",
+  "tr": "Turnuva salonu hâlâ kilitli. Dükkan Sahibi onu hemen açar.",
+  "id": "Aula turnamen masih terkunci. Pemilik Toko membukanya sekarang.",
+  "ms": "Dewan kejohanan masih berkunci. Pemilik Kedai membukanya sekarang."
+ }
+}

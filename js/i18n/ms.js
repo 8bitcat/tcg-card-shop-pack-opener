@@ -441,4 +441,7 @@ export default {
   "Friend code {0}": "Kod kawan {0}",
   "I just pulled {0} in TCG Card Shop! Add my friend code {1} and show me your best card.": "Saya baru dapat {0} dalam TCG Card Shop! Tambah kod kawan saya {1} dan tunjukkan kad terbaik kamu.",
   "Short on coins? The Coin Pocket gets the shop going again.": "Kurang syiling? Poket Syiling menggerakkan kedai semula.",
+  "Customers left the empty shelf. A golden shelf draws a bigger crowd.": "Pelanggan pergi dari rak yang kosong. Rak emas menarik lebih ramai.",
+  "The {0} is here! A box costs {1} coins.": "{0} sudah tiba! Sekotak berharga {1} syiling.",
+  "The tournament hall is still locked. The Shop Owner opens it now.": "Dewan kejohanan masih berkunci. Pemilik Kedai membukanya sekarang.",
 };
