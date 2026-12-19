@@ -329,4 +329,5 @@ export default {
   "Last round: 3 energy. Win two of the three lanes!": "Ronde terakhir: 3 energi. Menangkan dua dari tiga jalur!",
   "Tap Finish. Win two lanes to win the duel!": "Ketuk Akhiri. Menangkan dua jalur untuk memenangkan duel!",
   "Tap Done. You both reveal your cards at the same time.": "Ketuk Selesai. Kalian berdua membuka kartu bersamaan.",
+  "Tap or swipe the pack to tear it open": "Ketuk atau usap paket untuk merobeknya",
 };

@@ -329,4 +329,5 @@ export default {
   "Last round: 3 energy. Win two of the three lanes!": "Sidste runde: 3 energi. Vind to af de tre baner!",
   "Tap Finish. Win two lanes to win the duel!": "Tryk på Afslut. Vind to baner, så vinder du duellen!",
   "Tap Done. You both reveal your cards at the same time.": "Tryk på Færdig. I viser jeres kort på samme tid.",
+  "Tap or swipe the pack to tear it open": "Tryk eller stryg over pakken for at rive den op",
 };

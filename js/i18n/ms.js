@@ -329,4 +329,5 @@ export default {
   "Last round: 3 energy. Win two of the three lanes!": "Pusingan terakhir: 3 tenaga. Menangi dua daripada tiga lorong!",
   "Tap Finish. Win two lanes to win the duel!": "Ketik Tamat. Menangi dua lorong untuk memenangi duel!",
   "Tap Done. You both reveal your cards at the same time.": "Ketik Siap. Kamu berdua membuka kad pada masa yang sama.",
+  "Tap or swipe the pack to tear it open": "Ketik atau leret pek untuk mengoyakkannya",
 };

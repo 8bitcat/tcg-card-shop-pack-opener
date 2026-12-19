@@ -328,4 +328,5 @@ export default {
   "Last round: 3 energy. Win two of the three lanes!": "Laatste ronde: 3 energie. Win twee van de drie banen!",
   "Tap Finish. Win two lanes to win the duel!": "Tik op Afronden. Win twee banen om het duel te winnen!",
   "Tap Done. You both reveal your cards at the same time.": "Tik op Klaar. Jullie leggen je kaarten tegelijk open.",
+  "Tap or swipe the pack to tear it open": "Tik of veeg over het pakje om het open te scheuren",
 };

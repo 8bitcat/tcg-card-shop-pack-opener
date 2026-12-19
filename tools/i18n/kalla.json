@@ -644,8 +644,8 @@
   "sv": "En ny låda Glimmerbeasts har kommit till grossisten. Dags att öppna butiken?"
  },
  {
-  "en": "Tap the pack to tear it open",
-  "sv": "Tryck på paketet för att riva upp det"
+  "en": "Tap or swipe the pack to tear it open",
+  "sv": "Tryck eller dra över paketet för att riva upp det"
  },
  {
   "en": "Last card: Rare {0}% · Shiny {1}% · Legendary {2}%",

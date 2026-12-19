@@ -328,4 +328,5 @@ export default {
   "Last round: 3 energy. Win two of the three lanes!": "Ultimo turno: 3 energia. Vinci due corsie su tre!",
   "Tap Finish. Win two lanes to win the duel!": "Tocca Fine. Vinci due corsie per vincere il duello!",
   "Tap Done. You both reveal your cards at the same time.": "Tocca Fatto. Entrambi scoprite le carte nello stesso momento.",
+  "Tap or swipe the pack to tear it open": "Tocca o scorri sulla bustina per strapparla",
 };

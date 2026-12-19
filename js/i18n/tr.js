@@ -329,4 +329,5 @@ export default {
   "Last round: 3 energy. Win two of the three lanes!": "Son tur: 3 enerji. Üç hattın ikisini kazan!",
   "Tap Finish. Win two lanes to win the duel!": "Bitir'e dokun. Düelloyu kazanmak için iki hat kazan!",
   "Tap Done. You both reveal your cards at the same time.": "Tamam'a dokun. İkiniz de kartlarınızı aynı anda açarsınız.",
+  "Tap or swipe the pack to tear it open": "Paketi yırtmak için dokun ya da kaydır",
 };

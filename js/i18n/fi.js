@@ -329,4 +329,5 @@ export default {
   "Last round: 3 energy. Win two of the three lanes!": "Viimeinen kierros: 3 energiaa. Voita kaksi kolmesta kaistasta!",
   "Tap Finish. Win two lanes to win the duel!": "Napauta Lopeta. Voita kaksi kaistaa, niin voitat kaksintaistelun!",
   "Tap Done. You both reveal your cards at the same time.": "Napauta Valmis. Paljastatte korttinne samaan aikaan.",
+  "Tap or swipe the pack to tear it open": "Napauta tai pyyhkäise pakettia repiäksesi sen auki",
 };

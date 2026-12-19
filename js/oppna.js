@@ -1,7 +1,7 @@
 // TCG Card Shop – att öppna ett paket: tryck på paketet så rivs det upp, tryck på högen så vänds korten ett i taget.
 // Det femte kortet (den sällsynta platsen) bygger upp spänning och glänser om det är Glans eller Legendariskt.
 // Det stora paketet (64×88) ritas här i samma pixelstorlek som allt annat; varelsen i fönstret är seriens legend.
-import { g, V, PAL, rect, px, bild, skriv, stycke, knapp, zon, textW } from './skarm.js';
+import { g, V, PAL, rect, px, bild, skriv, stycke, knapp, zon, textW, pek } from './skarm.js';
 import * as GR from './grafik.js';
 import { KORT, ELEMENT, SALLSYNT, GLANSER, ODDS, oppnaPaket } from './kort.js';
 import { S, laggTillKort, geXp, spara } from './lager.js';
@@ -15,8 +15,8 @@ export const oppnaHandelser = (h) => { H = h; };
 const hexi = (c) => parseInt(c.slice(1), 16);
 const storCache = new Map();
 // det stora paketet; rivet 0 = helt, 1 = toppen avriven
-function storPaket(e, rivet) {
-  const steg = Math.round(rivet * 4), k = e + ':' + steg;
+function storPaket(e, rivet, kanter = true) {
+  const steg = Math.round(rivet * 4), k = e + ':' + steg + (kanter ? '' : 'u');
   if (storCache.has(k)) return storCache.get(k);
   const P = window.ARK.Pix(64, 92), r = ELEMENT[e].ramp.map(hexi);
   const topp = 6 + steg * 3;   // var toppen slutar (rivs av uppifrån)
@@ -36,13 +36,47 @@ function storPaket(e, rivet) {
   P.rect(10, 62, 44, 9, 0x2c1d2e); P.rect(11, 63, 42, 7, 0xf2b33d); P.rect(11, 63, 42, 1, 0xfff0a0);
   for (let i = 0; i < 5; i++) { const sx = 16 + i * 8; P.px(sx, 66, 0xfff8ec); P.px(sx - 1, 66, 0xfff0a0); P.px(sx + 1, 66, 0xfff0a0); P.px(sx, 65, 0xfff0a0); P.px(sx, 67, 0xfff0a0); }
   P.rect(14, 75, 36, 2, r[0]); P.rect(18, 79, 28, 1, r[0]);
-  if (steg > 0) for (let i = 0; i < 4; i++) P.rect(8 + i * 13, topp - 2, 10, 3, 0xfff8ec);   // kortkanter sticker upp
+  if (steg > 0 && kanter) for (let i = 0; i < 4; i++) P.rect(8 + i * 13, topp - 2, 10, 3, 0xfff8ec);   // kortkanter sticker upp
   P.kontur();
   const c = P.canvas();
   const v = GR.varelse(e * 15 + e * 3 + 2);
   if (v) c.getContext('2d').drawImage(v, Math.round(32 - v.width / 2), Math.round(40 - v.height / 2));
   storCache.set(k, c);
   return c;
+}
+
+// toppen som rivs av: översta 18 raderna av det hela paketet
+const toppCache = new Map();
+function paketTopp(e) {
+  if (toppCache.has(e)) return toppCache.get(e);
+  const c = document.createElement('canvas'); c.width = 64; c.height = 19;
+  c.getContext('2d').drawImage(storPaket(e, 0), 0, 0);
+  toppCache.set(e, c); return c;
+}
+const lugn = (a) => 1 - (1 - Math.max(0, Math.min(1, a))) ** 3;
+// rivningen (rapporten a1): toppen rivs av och flyger iväg, korten glider upp ur paketet och folien faller.
+// d = sekunder sedan rivningen började. Svarar true när animationen är klar.
+function rivAnimation(d, cx, cy) {
+  const px0 = cx - 32, py0 = cy - 46, holo = !!(S.kop.own.samlarparm || S.kop.own.butiksagare);
+  const n = Math.min(5, O.kort.length);
+  // korten: upp ur paketet (0,15–0,55 s), sedan ner till högen (0,65–0,95 s)
+  const upp = lugn((d - 0.15) / 0.4), ner = lugn((d - 0.65) / 0.3);
+  const hogY = cy - 40, hoj = py0 + 22 - upp * 62;
+  const ky = Math.round(hoj + (hogY - hoj) * ner);
+  // folien: faller ner och bleknar efter 0,55 s
+  const fall = Math.max(0, d - 0.55), fy = Math.round(py0 + fall * fall * 900), fa = Math.max(0, 1 - fall * 2.2);
+  if (d < 0.12) {
+    // rivan: paketet skakar ett ögonblick
+    const sk = Math.round(Math.sin(d * 120));
+    bild(storPaket(O.e, 0), px0 + sk, py0);
+    return false;
+  }
+  for (let i = n - 1; i >= 0; i--) bild(GR.baksida(holo), cx - 24 + i * 2, ky - i * 2);
+  if (fa > 0) { g.globalAlpha = fa; bild(storPaket(O.e, 1, false), px0 + Math.round(fall * 18), fy); g.globalAlpha = 1; }
+  // toppen flyger upp åt höger och ut ur bild
+  const f = d - 0.12;
+  if (f < 0.9) bild(paketTopp(O.e), Math.round(px0 + f * 150), Math.round(py0 - f * 210 + f * f * 260));
+  return d >= 1.0;
 }
 
 // starta: e = serie, kort = fasta kort (guidens första paket) eller null
@@ -82,20 +116,26 @@ export function ritaOppning(t, dt) {
   skriv(T(ELEMENT[O.e].serie), W / 2, top + 10, { align: 'c', color: PAL.gul1, shadow: PAL.kontur });
   const cx = Math.round(W / 2), cy = Math.round(V.H * 0.42);
 
-  if (O.fas === 'paket' || O.fas === 'riv') {
-    const rivet = O.fas === 'riv' ? Math.min(1, (t - O.rivT) / 0.5) : 0;
-    const studs = O.fas === 'paket' ? Math.round(Math.sin(t * 4) * 1.5) : 0;
-    const p = storPaket(O.e, rivet);
-    bild(p, cx - 32, cy - 46 + studs);
-    if (O.fas === 'paket') {
-      skriv(T(['Tap the pack to tear it open', 'Tryck på paketet för att riva upp det']), cx, cy + 56, { align: 'c', color: PAL.vit1 });
+  if (O.fas === 'paket') {
+    const studs = Math.round(Math.sin(t * 4) * 1.5);
+    // dra fingret över paketet för att riva (rapporten a1): rivan växer med draget
+    const drar = pek.ner && pek.drag && Math.abs(pek.y0 - (cy - 46)) < 60 && Math.abs(pek.x0 - cx) < 44;
+    const dragRiv = drar ? Math.max(0, Math.min(1, Math.abs(pek.x - pek.x0) / 60)) : 0;
+    bild(storPaket(O.e, 0), cx - 32, cy - 46 + studs);
+    if (dragRiv > 0) {
+      const x0 = pek.x >= pek.x0 ? cx - 30 : cx + 30 - Math.round(60 * dragRiv);
+      for (let x = 0; x < Math.round(60 * dragRiv); x++) px(x0 + x, cy - 46 + studs + 7 + (x % 3 === 0 ? 1 : 0), PAL.vit);
+      if (dragRiv >= 1) { O.fas = 'riv'; O.rivT = t; H.ljud?.('rip'); return; }
+    }
+    {
+      stycke(T(['Tap or swipe the pack to tear it open', 'Tryck eller dra över paketet för att riva upp det']), 10, cy + 54, W - 20, { align: 'c', color: PAL.vit1 });
       // oddsen syns på paketet (3.1.1)
       stycke(T(['Last card: Rare {0}% · Shiny {1}% · Legendary {2}%', 'Sista kortet: Sällsynt {0} % · Glans {1} % · Legendarisk {2} %'], Math.round(ODDS.sallsynt * 100), Math.round(ODDS.glans * 100), Math.round(ODDS.legend * 100)), 10, bot - 36, W - 20, { align: 'c', color: PAL.plo0 });
       zon('paket', cx - 40, cy - 54, 80, 108, () => tryck(t), { ljud: null });
     }
-    if (rivet >= 1) { O.fas = 'vand'; O.vandT = t; }
     return;
   }
+  if (O.fas === 'riv') { if (rivAnimation(t - O.rivT, cx, cy)) { O.fas = 'vand'; O.vandT = t; } else return; }
 
   // de vända korten i en solfjäder nedtill, det senaste stort i mitten
   const n = O.kort.length, rad = bot - 104, steg = Math.min(40, Math.floor((W - 56) / Math.max(1, n - 1)));
