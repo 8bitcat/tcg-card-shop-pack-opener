@@ -9,7 +9,7 @@ import { SERIE, LADA, PRISNIVA, BYGG, BYGGORDNING, KOP, KOPORDNING, GAVOR, UPPLA
 import { KORT, ELEMENT, SALLSYNT, FORMER, ODDS, ANTAL, serieKort, GLANSER } from './kort.js';
 import { T, tal, SPRAKLISTA, SPRAK, sprakNamn, bytSprak } from './sprak.js';
 
-export const R = { namn: null, data: null, ko: [], t0: 0 };
+export const R = { namn: null, data: null, ko: [], t0: 0, box: null, stanger: null, yttre: 0 };
 let H = {};
 export const handlingar = (h) => { H = h; };
 export function visa(namn, data = {}) {
@@ -19,7 +19,10 @@ export function visa(namn, data = {}) {
 }
 export function ovanpa(namn, data = {}) { if (R.namn) R.ko.unshift([R.namn, R.data]); R.namn = null; visa(namn, data); }
 export function stang() {
-  const var_ = R.namn, d = R.data; R.namn = null; R.data = null;
+  const var_ = R.namn, d = R.data;
+  // stängningen (rapporten a5): spara rutans bild och krymp den på 0,15 s
+  try { if (R.box && g.canvas) { const c = document.createElement('canvas'); c.width = g.canvas.width; c.height = g.canvas.height; c.getContext('2d').drawImage(g.canvas, 0, 0); R.stanger = { c, box: R.box, t0: performance.now() }; } } catch { R.stanger = null; }
+  R.namn = null; R.data = null; R.box = null;
   H.stangd?.(var_, d);
   const n = R.ko.shift();
   if (n) visa(n[0], n[1]);
@@ -29,12 +32,13 @@ export const oppen = () => !!R.namn;
 export const timmar = (ms) => { const m = Math.max(0, Math.floor(ms / 60000)); return `${Math.floor(m / 60)} h ${m % 60} min`; };
 
 // ---------- byggstenar ----------
-function dimma(a = 0.55) { g.globalAlpha = a; rect(0, 0, V.W, V.H, PAL.plo4); g.globalAlpha = 1; zon('dimma', 0, 0, V.W, V.H, null, { ljud: null }); }
+function dimma(a = 0.55) { if (R.yttre) a = Math.max(0, 1 - (1 - a) / (1 - R.yttre)); g.globalAlpha = a; rect(0, 0, V.W, V.H, PAL.plo4); g.globalAlpha = 1; zon('dimma', 0, 0, V.W, V.H, null, { ljud: null }); }
 function ram(w, h, titel, o = {}) {
   dimma(o.dimma ?? 0.55);
   w = Math.min(w, V.W - 10); h = Math.min(h, V.H - V.top - V.bot - 20);
   const x = Math.round((V.W - w) / 2), y = Math.max(V.top + 12, Math.round((V.H - h) / 2) + (o.ner || 0));
   zon('ram', x, y, w, h, null, { ljud: null, nyp: 0 });
+  R.box = { x: x - 3, y: y - 14, w: w + 6, h: h + 18 };
   panel(x, y, w, h, o.typ || 'papp');
   if (titel) band(V.W / 2, y - 7, titel, o.bandFarg);
   if (o.stang !== false) { knapp('stang', x + w - 19, y - 6, 17, 16, '', () => stang(), { farg: 'ora', ljud: 'close', nyp: 8 }); kryss(x + w - 11, y + 1); }
@@ -78,10 +82,39 @@ function kortNat(r, y0, h, lista, o = {}) {
 }
 function guldRam(x, y, w, h, f = PAL.gul2) { rect(x - 1, y - 1, w + 2, 2, f); rect(x - 1, y + h - 1, w + 2, 2, f); rect(x - 1, y, 2, h, f); rect(x + w - 1, y, 2, h, f); }
 
+// rutorna poppar in och ut på 0,15 s (rapporten a5): en ram som växer från mitten i jämna steg om 2 bildpunkter,
+// så att pixlarna aldrig skalas. Dimman tonar in utanför.
+const POP = 150;
+const lugnUt = (a) => 1 - (1 - a) ** 2;
+function popKlipp(e) {
+  const hw = Math.ceil(V.W / 2 * e / 2) * 2, hh = Math.ceil((V.H / 2) * e / 2) * 2;
+  g.beginPath(); g.rect(Math.round(V.W / 2) - hw, Math.round(V.H / 2) - hh, hw * 2, hh * 2); g.clip();
+}
 export function ritaRuta(t) {
-  if (!R.namn) return;
+  const nu = performance.now();
+  if (!R.namn) {
+    const st = R.stanger;
+    if (!st) return;
+    const a = (nu - st.t0) / POP;
+    if (a >= 1) { R.stanger = null; return; }
+    const e = 1 - lugnUt(a);
+    const sk = g.canvas.width / V.W, b = st.box;
+    g.save(); popKlipp(Math.max(0.05, e));
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.drawImage(st.c, Math.round(b.x * sk), Math.round(b.y * sk), Math.round(b.w * sk), Math.round(b.h * sk), Math.round(b.x * sk), Math.round(b.y * sk), Math.round(b.w * sk), Math.round(b.h * sk));
+    g.restore();
+    return;
+  }
+  R.stanger = null;
   const f = RUTA[R.namn];
-  if (f) f(R.data || {}, t);
+  if (!f) return;
+  const a = (nu - R.t0) / POP;
+  if (a >= 1) { f(R.data || {}, t); return; }
+  const e = 0.35 + 0.65 * lugnUt(Math.max(0, a));
+  R.yttre = 0.55 * lugnUt(Math.max(0, a));
+  g.globalAlpha = R.yttre; rect(0, 0, V.W, V.H, PAL.plo4); g.globalAlpha = 1;
+  g.save(); popKlipp(e);
+  try { f(R.data || {}, t); } finally { g.restore(); R.yttre = 0; }
 }
 
 const RUTA = {

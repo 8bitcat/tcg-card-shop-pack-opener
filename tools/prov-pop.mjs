@@ -1,0 +1,26 @@
+// Prov (rapporten a5): rutan poppar in och ut. Bildremsa med falsk klocka.
+import { chromium } from 'playwright';
+import { startServer } from './serve.mjs';
+import { execFileSync } from 'node:child_process';
+const PORT = 9400 + Math.floor(Math.random() * 300), srv = await startServer(PORT);
+const br = await chromium.launch({ args: ['--use-angle=d3d11'] }); const pg = await br.newPage({ viewport: { width: 390, height: 844 } });
+const fel = []; pg.on('pageerror', (e) => fel.push(e.message));
+await pg.route('**/*.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
+await pg.addInitScript(() => { if (sessionStorage.getItem('x')) return; sessionStorage.setItem('x', 1);
+  localStorage.setItem('tcgcardshop.spar', JSON.stringify({ v: 1, mynt: 500, xp: 300, lager: [0, 0, 0, 0, 0], hyllor: [0, -1, -1, -1], bygg: {}, kort: { 0: 1 }, album: [0], lek: [0, 3, 6, 9, 12, 1, 4, 5], guide: { steg: 6, klar: true }, sessioner: 5, erbj: { ladaSedd: true, pase: true, hylla: true, parm: true, agare: true }, sett: { notisFragad: true } })); });
+await pg.clock.install();
+await pg.goto(`http://127.0.0.1:${PORT}/?lang=sv`);
+await pg.clock.runFor(1500);
+await pg.waitForFunction(() => window.__S);
+await pg.evaluate(() => { while (window.__R.namn) window.__stang(); });
+await pg.clock.runFor(400);
+const ram = [];
+const film = async (n) => { for (let i = 0; i < n; i++) { await pg.clock.runFor(16.667 * 2); const f = `shots/pop-${ram.length}.png`; await pg.screenshot({ path: f, clip: { x: 0, y: 0, width: 390, height: 844 } }); ram.push(f); } };
+await pg.evaluate(() => window.__visa('butik'));
+await film(6);
+await pg.evaluate(() => window.__stang());
+await film(6);
+const slut = await pg.evaluate(() => window.__R.namn);
+execFileSync('python', ['-c', `import sys\nfrom PIL import Image\nfs=sys.argv[1:]\nim=[Image.open(f).resize((130,281)) for f in fs]\nout=Image.new('RGB',(130*len(im),281))\nfor i,m in enumerate(im): out.paste(m,(130*i,0))\nout.save('shots/pop-remsa.png')`, ...ram]);
+console.log('ruta efter', slut, !fel.length ? 'GODKÄNT' : 'UNDERKÄNT', fel);
+await br.close(); srv.close();
