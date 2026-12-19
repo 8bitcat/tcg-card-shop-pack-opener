@@ -20,3 +20,9 @@ Rekommenderade val som togs utan att fråga (uppdraget 2026-12-19: «fråga inte
 - 2026-12-19 Kompisservern tcgcardshop.8bitcat.io på det befintliga Cloudflare-kontot (gratisnivån, ingen ny kostnad).
 - 2026-12-19 Ikonen: det glänsande Inferno Roc-kortet ovanför ett uppslitet paket mot plommonfärgade strålar, 128×128 bildpunkter × 8.
 - 2026-12-19 Butiksbilder: 1 butiken full av kunder, 2 ett legendariskt kort i paketet, 3 duellen, 4 albumet, 5 grossisten, 6 ett kort i närbild. Ur riktigt spel, utan rubriker.
+- 2026-12-19 Grundregel 11–14 (månadshändelse + In-App Event, Game Center, PPO, säsongspass) görs efter 1.0, som för Burrowbright. 1.0 har regel 0–10 och 15.
+- 2026-12-19 Likhetskoll: 23 % mot Burrowbright (mallen, mest hjälpfilerna), 0–1 % mot burger/cafe/supermarket/school/museum tycoon. Gränsen 30 % hålls.
+- 2026-12-19 Första bygget görs med syntljuden som reserv så att TestFlight kommer igång. AI-ljudet (job-000290) står i GPU-kön bakom Pixel Heroes ljud och tas med i bygget som skickas in.
+- 2026-12-19 Inskicket görs med bygge 1 (syntljud) och väntar inte på AI-ljudet (App Store-läget: bara ljud som Carl godkänt på ljudbibliotekssidan får gå ut). AI-ljudet går ut med självuppdateringen när Carl har godkänt det.
+- 2026-12-19 Namnet: «TCG Card Shop Simulator» finns redan (3D, PC/mobil). Vårt namn kommer från konceptet och är beskrivande. Undertiteln, pixelgrafiken, skärmbilderna och texterna är egna, och deras spel nämns ingenstans. Namnet står inte i NAMNVAL.md och behålls.
+- 2026-12-19 Apprapport (UX, Spelmoment, Animationer, Utbyggnad, Försäljning) på webbversionen av 1.0, utan kodändring och utan grafikkortet: https://kingensdator.taildec823.ts.net/rapport/tcg-card-shop-pack-opener/ . Största fyndet: hyllorna står tomma efter varje återkomst (31 kunder gick på 3 min med 18 paket i lagret). Inga förslag ändrar priserna på de sju köpen.

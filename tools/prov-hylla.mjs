@@ -1,0 +1,23 @@
+// Prov: en hylla vars serie är slut byter själv till en serie som finns i lagret (efter återkomst och när kunder kommer).
+import { chromium } from 'playwright';
+import { startServer } from './serve.mjs';
+const PORT = 9400 + Math.floor(Math.random() * 300), srv = await startServer(PORT);
+const br = await chromium.launch(); const pg = await br.newPage({ viewport: { width: 390, height: 844 } });
+const fel = []; pg.on('pageerror', (e) => fel.push(e.message));
+await pg.route('**/*.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
+const nu = Date.now();
+await pg.addInitScript((nu) => { if (sessionStorage.getItem('x')) return; sessionStorage.setItem('x', 1);
+  localStorage.setItem('tcgcardshop.spar', JSON.stringify({ v: 1, mynt: 500, xp: 300, lager: [0, 18, 0, 0, 0], hyllor: [0, -1, -1, -1], bygg: {}, kort: { 0: 1 }, album: [0], lek: [0, 3, 6, 9, 12, 1, 4, 5], guide: { steg: 6, klar: true }, sessioner: 5, borta: nu - 3 * 3600e3, erbj: { ladaSedd: true, pase: true, hylla: true, parm: true, agare: true }, sett: { notisFragad: true } })); }, nu);
+await pg.goto(`http://127.0.0.1:${PORT}/?lang=sv`);
+await pg.waitForFunction(() => window.__S);
+await pg.waitForTimeout(1000);
+const a = await pg.evaluate(() => ({ hyllor: window.__S.hyllor, lager: window.__S.lager, ruta: window.__R.namn }));
+await pg.evaluate(() => { while (window.__R.namn) window.__stang(); window.__S.lager[1] = 0; window.__S.lager[0] = 0; window.__S.lager[2] = 0; });
+await pg.evaluate(() => { window.__S.lager[0] = 12; });
+const fore = await pg.evaluate(() => window.__S.kunderGick);
+await pg.waitForTimeout(25000);
+const b = await pg.evaluate(() => ({ hyllor: window.__S.hyllor, lager: window.__S.lager, gick: window.__S.kunderGick }));
+console.log('efter återkomst:', JSON.stringify(a)); console.log('25 s senare:', JSON.stringify(b), 'gick innan', fore);
+const ok = a.hyllor[0] === 1 && b.lager[0] < 12 && !fel.length;
+console.log(ok ? 'GODKÄNT' : 'UNDERKÄNT', fel);
+await br.close(); srv.close(); process.exit(ok ? 0 : 1);

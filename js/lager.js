@@ -140,6 +140,19 @@ export function kopLada(e) {
   spara(true);
   return true;
 }
+// en tom hylla (serien slut i lagret) får själv en serie som finns i lagret och inte redan står på en annan hylla
+export function fyllHyllor() {
+  let andrat = false;
+  for (let i = 0; i < 4; i++) {
+    if (!harHylla(i)) continue;
+    const e = S.hyllor[i];
+    if (e >= 0 && S.lager[e] > 0) continue;
+    const ny = [0, 1, 2, 3, 4].filter((x) => S.lager[x] > 0 && !S.hyllor.some((h, j) => j !== i && harHylla(j) && h === x)).sort((a, b) => S.lager[b] - S.lager[a])[0];
+    if (ny != null) { S.hyllor[i] = ny; andrat = true; }
+  }
+  if (andrat) spara();
+  return andrat;
+}
 export const hyllPris = (e) => prisFor(e, S.pris[e]);
 export const kopChans = (e) => PRISNIVA[S.pris[e]].kop;
 // en kund köper från hylla i: svarar med { antal, summa } eller null om hyllan är tom
@@ -256,7 +269,7 @@ export const utmanareKlar = () => S.duell.utmanare === idag();
 // Startlådan (startpaketet, G2): efter första vunna duellen, från session 3 (variant b: session 2), i 72 timmar
 export function ladaErbjudande() {
   if (ager('startlada')) return null;
-  if (!S.erbj.lada && S.duell.forstaVinst && S.sessioner >= (S.ab === 'b' ? 2 : 3)) { S.erbj.lada = Date.now(); spara(); }
+  if (!S.erbj.lada && (S.duell.vinster + S.duell.forluster) >= 1 && S.sessioner >= (S.ab === 'b' ? 2 : 3)) { S.erbj.lada = Date.now(); spara(); }
   if (!S.erbj.lada) return null;
   const kvar = S.erbj.lada + 72 * 3600e3 - Date.now();
   return kvar > 0 ? kvar : null;

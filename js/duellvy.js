@@ -56,6 +56,7 @@ export function ritaDuell(t, dt) {
       const y = mitt - 24 - KH - i * LAP;
       const nyss = DV.vand && DV.vand.mot.some((l) => l.id === id) && t - DV.vandT < 0.5;
       if (nyss) bild(GR.baksida(false), bx, y); else kortMed(id, bx, y, k.mot[i], t);
+      if (!nyss && DV.vald == null) zon(`info_m${b}_${i}`, bx, y, KB, KH, () => { DV.info = id; }, { ljud: 'tap' });
     });
     // dina kort (under linjen)
     const mina = [...D.jag.banor[b], ...extra.jag];
@@ -63,6 +64,7 @@ export function ritaDuell(t, dt) {
       const y = mitt + 24 + i * LAP;
       const ny = extra.jag.includes(id);
       kortMed(id, bx, y, k.jag[i], t, ny);
+      if (!ny && DV.vald == null) zon(`info_j${b}_${i}`, bx, y, KB, KH, () => { DV.info = id; }, { ljud: 'tap' });
       if (ny && D.laget === 'spel') zon('angra_' + id, bx, y, KB, KH, () => { const sistLagd = D.lagda[D.lagda.length - 1]; if (sistLagd?.id === id) { angra(D); H.ljud?.('tap'); } });
     });
     // tryckyta för att lägga det valda kortet i banan
@@ -97,8 +99,10 @@ export function ritaDuell(t, dt) {
     zon('hand' + i, x, y, Math.min(steg, KB), KH, () => { if (D.laget !== 'spel') return; DV.vald = vald ? null : id; DV.info = id; H.guide?.('valt'); }, { ljud: 'tap' });
   });
   // info om det valda kortet
-  if (DV.vald != null) {
-    const c = KORT[DV.vald], f = FORMER[c.form];
+  // alltid ett kort med läsbar text: det valda, det senast tryckta, annars första kortet på handen
+  const infoId = DV.vald ?? (DV.info != null ? DV.info : D.laget === 'spel' ? hand[0] : null);
+  if (infoId != null) {
+    const c = KORT[infoId], f = FORMER[c.form];
     const iy = hy - 28;
     rect(4, iy, W - 8, 22, PAL.plo4); rect(4, iy, W - 8, 1, PAL.plo1);
     skriv(c.namn + ' · ' + T(['Cost {0}, power {1}', 'Kostnad {0}, kraft {1}'], c.kost, c.kraft), 8, iy + 3, { color: PAL.gul0 });

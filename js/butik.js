@@ -1,6 +1,6 @@
 // TCG Card Shop – livet i butiken: kunder som kommer in, väljer paket på hyllan och betalar i kassan, samlare som
 // tittar i vitrinen och lägger bud, och försäljningen medan spelaren är borta. Ritas av scen.js.
-import { S, spara, salj, kopChans, harHylla, vitrinKort, kundFaktor, oppnaSerier, geXp, inkomstFaktor } from './lager.js';
+import { S, spara, salj, kopChans, harHylla, vitrinKort, kundFaktor, oppnaSerier, geXp, inkomstFaktor, fyllHyllor } from './lager.js';
 import { KUND_TAKT, SAMLARE_TAKT, BORTA_MAX_H, XP } from './data.js';
 import { KORT } from './kort.js';
 import { L } from './scen.js';
@@ -91,6 +91,7 @@ function borja(k, s) {
     case 'titta': k.dir = 1; k.bubbla = k.typ === 'kund' ? { typ: 'paket', e: k.e } : null; break;
     case 'valj': {
       k.bubbla = null;
+      if (!(S.lager[S.hyllor[k.hylla]] > 0)) { fyllHyllor(); if (S.lager[k.e] <= 0) k.e = S.hyllor[k.hylla]; }
       const e = S.hyllor[k.hylla];
       if (e !== k.e || e < 0 || S.lager[e] <= 0) {
         k.bubbla = { typ: 'arg' }; S.kunderGick++; H.tomHylla?.(k.e);
@@ -152,13 +153,14 @@ export function krokSamlare(id, summa) {
 // ---------- medan spelaren var borta ----------
 export function bortaForsaljning() {
   const sek = Math.min(BORTA_MAX_H * 3600, Math.max(0, (Date.now() - (S.borta || Date.now())) / 1000));
+  fyllHyllor();
   if (sek < 120) return null;
   const hyllor = [0, 1, 2, 3].filter((i) => harHylla(i) && S.hyllor[i] >= 0);
   if (!hyllor.length) return { sek, antal: 0, summa: 0 };
   let kunder = Math.floor(sek / (KUND_TAKT / kundFaktor()) * 0.5), antal = 0, summa = 0, j = 0;
   while (kunder-- > 0) {
     const i = hyllor[j++ % hyllor.length], e = S.hyllor[i];
-    if (S.lager[e] <= 0) { if (hyllor.every((h) => S.lager[S.hyllor[h]] <= 0)) break; continue; }
+    if (S.lager[e] <= 0) { fyllHyllor(); if (hyllor.every((h) => S.lager[S.hyllor[h]] <= 0)) break; continue; }
     if (Math.random() > kopChans(e)) continue;
     const r = salj(i, 1 + (Math.random() < 0.3 ? 1 : 0));
     if (r) { antal += r.antal; summa += r.summa; }
