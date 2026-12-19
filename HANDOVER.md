@@ -41,7 +41,8 @@
 Duellen: `node tools/prov-duellregler.mjs` (förmågorna + 4 000 simulerade dueller), `prov-duell.mjs sv [coach]`, `prov-serier.mjs`.
 
 ## Väntar på
-- **Apple:** granskningen av 1.0. Inget annat väntar. Inget jobb ligger i byggkön eller på grafikkortet, och inga
+- **Apple:** granskningen av 1.0 (fortfarande WAITING_FOR_REVIEW vid koll 19 dec ~18:10; tornets väckning för p4 kl. 18:07
+  kunde därför inte göra PPO-testet). Inget annat väntar. Inget jobb ligger i byggkön eller på grafikkortet, och inga
   bakgrundsskal eller vakter körs från den här sessionen.
 
 ## Öppna frågor
