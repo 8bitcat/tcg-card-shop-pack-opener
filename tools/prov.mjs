@@ -42,7 +42,8 @@ await tryck('hog', 300);
 await shot('sista-laddar');
 await pg.waitForTimeout(1600);
 await shot('glans');
-await pg.waitForTimeout(2500);
+await pg.waitForTimeout(800);
+await tryck('oppna_klar', 400);
 await shot('tillbaka');
 // samlaren går in och bjuder
 await pg.waitForFunction(() => window.__R.namn === 'bud', null, { timeout: 30000 });

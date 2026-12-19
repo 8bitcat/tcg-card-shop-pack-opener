@@ -142,9 +142,11 @@ function borja(k, s) {
 // samlaren fick svar (såld eller nej): gå ut
 export function budKlart(k) { k.bubbla = null; k.steg = []; planUt(k); }
 // guidens samlare: kommer in direkt och bjuder på ett kort spelaren har (kroken)
-export function krokSamlare(id, summa) {
+export function krokSamlare(id, summa, direkt = false) {
   const k = nyKund('samlare');
   k.bud = { plats: -1, id, summa };
+  // direkt (guidens första paket, rapporten m1): samlaren står redan vid disken och bjuder på en gång
+  if (direkt) { k.x = L.disk.x - 10; k.y = L.fy + 90; gor(k, 'krok', 300); return k; }
   ga(k, k.x, L.gang); ga(k, L.disk.x - 10, L.fy + 90);
   gor(k, 'krok', 600);
   return k;

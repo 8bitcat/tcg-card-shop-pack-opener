@@ -100,7 +100,7 @@ export function ritaOppning(t, dt) {
   // de vända korten i en solfjäder nedtill, det senaste stort i mitten
   const n = O.kort.length, rad = bot - 104, steg = Math.min(40, Math.floor((W - 56) / Math.max(1, n - 1)));
   const x0 = Math.round(cx - ((n - 1) * steg + 48) / 2);
-  for (let i = 0; i < O.i - (O.fas === 'vand' ? 1 : 0); i++) {
+  for (let i = 0; i < O.i - (O.fas === 'vand' && !O.laddar ? 1 : 0); i++) {
     const id = O.kort[i];
     bild(GR.kortBild(id), x0 + i * steg, rad);
     if (GLANSER(KORT[id].sallsynt)) GR.svep(g, x0 + i * steg, rad, t + i * 0.3);
@@ -111,11 +111,11 @@ export function ritaOppning(t, dt) {
     const kvar = n - O.i;
     for (let i = kvar - 1; i >= 0; i--) bild(GR.baksida(S.kop.own.samlarparm || S.kop.own.butiksagare ? true : false), cx - 24 + i * 2, cy - 40 - i * 2);
     // senast vända kortet ovanpå, i mitten
-    if (O.i > 0) {
-      const id = O.kort[O.i - 1], s = KORT[id].sallsynt, a = Math.min(1, (t - O.vandT) / 0.18);
-      const bredd = Math.max(2, Math.round(48 * a));
-      if (GLANSER(s)) glod(cx, cy - 8, t, s);
-      g.drawImage(GR.kortBild(id), 0, 0, 48, 64, cx - Math.round(bredd / 2), cy - 40, bredd, 64);
+    // senast vända kortet ovanpå. Medan sista kortet laddas syns bara högen (rapporten u5/a7: förra namnet döljs)
+    if (O.i > 0 && !O.laddar) {
+      const id = O.kort[O.i - 1], s = KORT[id].sallsynt, a = Math.min(1, (t - O.vandT) / 0.2);
+      if (GLANSER(s) && a >= 0.5) glod(cx, cy - 8, t, s);
+      vandBild(id, cx, cy - 40, a);
       if (a >= 1 && GLANSER(s)) GR.svep(g, cx - 24, cy - 40, t);
       if (a >= 1) kortText(id, cx, cy + 30);
     }
@@ -137,7 +137,8 @@ export function ritaOppning(t, dt) {
     kortText(id, cx, cy + 30);
     const kvar = S.lager[O.e];
     const by = bot - 34;
-    if (!H.lasta?.()) {
+    if (H.baraTillbaka?.()) knapp('oppna_klar', 30, by, W - 60, 26, T(['Back to the shop', 'Till butiken']), () => H.tillbaka?.(), { farg: 'gul' });
+    else if (!H.lasta?.()) {
       if (kvar > 0) knapp('oppna_igen', 10, by, Math.floor(W / 2) - 14, 26, T(['Open another ({0})', 'Öppna ett till ({0})'], kvar), () => H.igen?.(), { farg: 'gul', ljud: null });
       knapp('oppna_klar', kvar > 0 ? Math.floor(W / 2) + 4 : 10, by, kvar > 0 ? Math.floor(W / 2) - 14 : W - 20, 26, T(['Back to the shop', 'Till butiken']), () => H.tillbaka?.(), { farg: kvar > 0 ? 'papp' : 'gul' });
     }
@@ -145,6 +146,14 @@ export function ritaOppning(t, dt) {
   // gnistor
   for (const p of O.gnistor) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 160 * dt; if (p.t < 1.4) rect(cx + p.x, cy - 10 + p.y, 1, 1, p.f); }
   O.gnistor = O.gnistor.filter((p) => p.t < 1.4);
+}
+// vändningen i hela bildpunkter (rapporten a7): först krymper baksidan, sedan växer framsidan, bredden i jämna steg
+function vandBild(id, cx, y, a) {
+  const fram = a >= 0.5, del = fram ? (a - 0.5) * 2 : 1 - a * 2;
+  const bredd = Math.max(2, Math.round(24 * del) * 2);
+  const k = fram ? GR.kortBild(id) : GR.baksida(S.kop.own.samlarparm || S.kop.own.butiksagare ? true : false);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(k, 0, 0, 48, 64, cx - bredd / 2, y, bredd, 64);
 }
 function glod(cx, cy, t, s) {
   const f = s === 'legend' ? PAL.gul1 : PAL.plo0;

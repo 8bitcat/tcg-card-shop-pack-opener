@@ -87,11 +87,13 @@ oppnaHandelser({
     }
     if (o.upp) G.nivaKo.push(o.upp);
     // guidens första paket: tillbaka till butiken av sig själv, och samlaren kommer
-    if (G.forsta) { G.forsta = false; setTimeout(() => { tillButiken(); G.krok = krokSamlare(8, 300); }, 2200); }
+    // guidens första paket: spelaren trycker själv på Till butiken (rapporten u5), och samlaren står redan där (m1)
+    if (G.forsta) { G.forsta = false; G.forstaKlar = true; }
   },
   igen: () => oppnaPaket(O.e),
-  tillbaka: () => tillButiken(),
-  lasta: () => guideAktiv(),
+  tillbaka: () => { tillButiken(); if (G.forstaKlar) { G.forstaKlar = false; G.krok = krokSamlare(8, 300, true); } },
+  lasta: () => guideAktiv() && !G.forstaKlar,
+  baraTillbaka: () => !!G.forstaKlar,
 });
 
 function tillButiken() {
