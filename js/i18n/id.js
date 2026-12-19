@@ -440,4 +440,5 @@ export default {
   "I pulled": "Aku dapat",
   "Friend code {0}": "Kode teman {0}",
   "I just pulled {0} in TCG Card Shop! Add my friend code {1} and show me your best card.": "Aku baru dapat {0} di TCG Card Shop! Tambahkan kode temanku {1} dan tunjukkan kartu terbaikmu.",
+  "Short on coins? The Coin Pocket gets the shop going again.": "Kurang koin? Saku Koin bikin toko jalan lagi.",
 };

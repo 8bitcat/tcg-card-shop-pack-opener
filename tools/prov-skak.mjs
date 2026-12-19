@@ -16,6 +16,7 @@ await pg.evaluate(() => { while (window.__R.namn) window.__stang(); });
 await pg.clock.runFor(400);
 const ram = [];
 const film = async (n) => { for (let i = 0; i < n; i++) { await pg.clock.runFor(16.667 * 2); const f = `shots/skak-${ram.length}.png`; await pg.screenshot({ path: f, clip: { x: 0, y: 0, width: 390, height: 844 } }); ram.push(f); } };
+await pg.evaluate(() => { const d = new Date(); window.__S.erbj.fickaDag = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });   // p1: dagens erbjudande redan visat
 await pg.evaluate(() => window.__visa('lager'));
 await pg.clock.runFor(300);
 const sk = 844 / await pg.evaluate(() => window.__V.H);

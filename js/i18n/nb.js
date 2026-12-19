@@ -440,4 +440,5 @@ export default {
   "I pulled": "Jeg trakk",
   "Friend code {0}": "Vennekode {0}",
   "I just pulled {0} in TCG Card Shop! Add my friend code {1} and show me your best card.": "Jeg trakk nettopp {0} i TCG Card Shop! Legg til vennekoden min {1} og vis meg ditt beste kort.",
+  "Short on coins? The Coin Pocket gets the shop going again.": "Lite mynter? Myntlommen setter fart på butikken igjen.",
 };

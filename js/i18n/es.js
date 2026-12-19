@@ -440,4 +440,5 @@ export default {
   "I pulled": "He sacado",
   "Friend code {0}": "Código de amigo {0}",
   "I just pulled {0} in TCG Card Shop! Add my friend code {1} and show me your best card.": "¡Acabo de sacar {0} en TCG Card Shop! Añade mi código de amigo {1} y enséñame tu mejor carta.",
+  "Short on coins? The Coin Pocket gets the shop going again.": "¿Te faltan monedas? El Bolsillo de monedas vuelve a poner en marcha la tienda.",
 };

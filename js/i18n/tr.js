@@ -440,4 +440,5 @@ export default {
   "I pulled": "Çektim",
   "Friend code {0}": "Arkadaş kodu {0}",
   "I just pulled {0} in TCG Card Shop! Add my friend code {1} and show me your best card.": "TCG Card Shop'ta az önce {0} çektim! Arkadaş kodum {1} ile beni ekle ve en iyi kartını göster.",
+  "Short on coins? The Coin Pocket gets the shop going again.": "Altın mı az? Altın Cebi dükkânı yeniden canlandırır.",
 };

@@ -440,4 +440,5 @@ export default {
   "I pulled": "Sain",
   "Friend code {0}": "Kaverikoodi {0}",
   "I just pulled {0} in TCG Card Shop! Add my friend code {1} and show me your best card.": "Sain juuri kortin {0} TCG Card Shopissa! Lisää kaverikoodini {1} ja näytä paras korttisi.",
+  "Short on coins? The Coin Pocket gets the shop going again.": "Kolikot vähissä? Kolikkotasku saa kaupan taas vauhtiin.",
 };

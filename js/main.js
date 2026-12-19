@@ -14,7 +14,7 @@ import { O, oppnaHandelser, startaOppning, ritaOppning } from './oppna.js';
 import { nyDuell, motLek, slumpFran } from './duell.js';
 import { DV, duellHandelser, visaDuell, ritaDuell } from './duellvy.js';
 import { utseende, figur } from './figurer.js';
-import { R, visa, stang, oppen, ritaRuta, handlingar, timmar } from './rutor.js';
+import { R, visa, ovanpa, stang, oppen, ritaRuta, handlingar, timmar } from './rutor.js';
 import * as ljud from './ljud.js';
 import { ritaGuide, guideTryck, guideHandelse, guideHandlingar, guideAktiv, guideSteg, startaOm } from './guide.js';
 import { startShop, buy, restore, priceText } from './shop.js';
@@ -348,8 +348,14 @@ handlingar({
     if (s) { toast(s, PAL.ora0); return; }
     // mynten räcker inte (rapporten a8): knappen skakar, myntet blinkar rött och lappen visar Myntfickan
     skaka(senastTryckt());
-    toast(T(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), PAL.ora0, { d: 4, kop: 'myntficka' });
     st8('mynt_saknas');
+    // rapporten p1: hos grossisten och i Bygg ut visas Myntfickan som erbjudande en gång om dagen, annars lappen
+    if (['lager', 'bygg'].includes(R.namn) && S.guide.klar && S.erbj.fickaDag !== idag()) {
+      S.erbj.fickaDag = idag(); spara(); st8('erbjudande_visat'); st8('erbj_myntficka_saknas');
+      setTimeout(() => ovanpa('erbjudande', { k: 'myntficka', skal: T(['Short on coins? The Coin Pocket gets the shop going again.', 'Ont om mynt? Myntfickan sätter fart på butiken igen.']) }), 420);
+      return;
+    }
+    toast(T(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), PAL.ora0, { d: 4, kop: 'myntficka' });
   },
   inredd: (k) => { ljud.spela('build'); st8('inred_' + k); toast(T(['It is in the shop. More customers will come!', 'Den står i butiken. Fler kunder kommer!']), PAL.gul0); },
   byggt: (k) => { ljud.spela('build'); st8('bygg_' + k); toast(T(['Built!', 'Byggt!']), PAL.gul0); },
