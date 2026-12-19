@@ -14,7 +14,10 @@
   "glanshylla": ["Scaffale d'Oro", "Scaffale d'oro: 50% di clienti in più"],
   "samlarparm": ["Raccoglitore del Collezionista", "Indizi album, retri holo, 40.000 monete"],
   "butiksagare": ["Proprietario del Negozio", "Incassi doppi, sala, scaffale, 60.000"],
-  "myntkista": ["Forziere di Monete", "100.000 monete"]
+  "myntkista": ["Forziere di Monete", "100.000 monete"],
+  "rygg": ["Dorsi stellati", "Un cielo notturno su ogni dorso"],
+  "vintertema": ["Negozio d'inverno", "Neve, ghirlanda e carta invernale"],
+  "pass": ["Pass stagionale", "Le ricompense a pagamento del mese"]
  },
  "server": {
   "van": "${n} ha vinto ${t} duelli questa settimana. Riesci a fare di meglio?",

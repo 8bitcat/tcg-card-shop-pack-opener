@@ -14,7 +14,10 @@
   "glanshylla": ["Gullhyllen", "En gullhylle: 50 % flere kunder"],
   "samlarparm": ["Samlerpermen", "Albumhint, holobaksider, 40 000 mynter"],
   "butiksagare": ["Butikkeieren", "Dobbel inntekt, hall, hylle, 60 000"],
-  "myntkista": ["Myntkisten", "100 000 mynter"]
+  "myntkista": ["Myntkisten", "100 000 mynter"],
+  "rygg": ["Stjernebaksider", "En nattehimmel på hver bakside"],
+  "vintertema": ["Vinterbutikken", "Snø, girlander og vintertapet"],
+  "pass": ["Sesongpass", "Månedens betalte belønninger"]
  },
  "server": {
   "van": "${n} har vunnet ${t} dueller denne uken. Klarer du å slå det?",

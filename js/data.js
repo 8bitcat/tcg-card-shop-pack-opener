@@ -90,6 +90,11 @@ export const KOP = {
   glanshylla: { namn: ['Golden Shelf', 'Glanshyllan'], text: ['A golden shelf that brings 50% more customers, and a gold stand in the display case.', 'En guldhylla som ger 50 % fler kunder, och ett guldställ i vitrinen.'], usd: '$4.99' },
   samlarparm: { namn: ['Collector Binder', 'Samlarpärmen'], text: ['The album shows how rare each missing card is, holo card backs and 40,000 coins.', 'Albumet visar hur sällsynt varje saknat kort är, holografiska kortryggar och 40 000 mynt.'], usd: '$7.99', mynt: 40000 },
   butiksagare: { namn: ['Shop Owner', 'Butiksägaren'], text: ['The Golden Shelf, double income forever, the tournament hall now and 60,000 coins.', 'Glanshyllan, dubbla intäkter för alltid, turneringshallen direkt och 60 000 mynt.'], usd: '$11.99', mynt: 60000, basta: true },
+  // rapporten p6: utseenden som egna köp, utan att ändra kortens styrka
+  rygg: { namn: ['Starry Card Backs', 'Stjärnryggar'], text: ['A night sky with a golden moon on the back of every card you open.', 'En natthimmel med en gyllene måne på baksidan av alla kort du öppnar.'], usd: '$0.99' },
+  vintertema: { namn: ['Winter Shop', 'Vinterbutiken'], text: ['Blue wallpaper with snowflakes, snow outside the window and a garland over the sign.', 'Blå tapet med snöflingor, snö utanför fönstret och en girlang över skylten.'], usd: '$1.99' },
+  // rapporten p7 (grundregel 14): det betalda spåret i månadens säsongspass, gäller den kalendermånad det köps
+  pass: { namn: ['Season Pass', 'Säsongspasset'], text: ['The paid track of this month\'s pass: glimmer packs, coins and a legendary card at step 10.', 'Det betalda spåret i månadens pass: glanspaket, mynt och ett legendariskt kort på steg 10.'], usd: '$2.99', forbruk: true, pass: true },
   myntkista: { namn: ['Coin Chest', 'Myntkistan'], text: ['100,000 coins. Build the whole shop at once.', '100 000 mynt. Bygg ut hela butiken på en gång.'], usd: '$19.99', forbruk: true, mynt: 100000 },
 };
-export const KOPORDNING = ['startlada', 'myntficka', 'myntpase', 'glanshylla', 'samlarparm', 'butiksagare', 'myntkista'];
+export const KOPORDNING = ['startlada', 'myntficka', 'myntpase', 'glanshylla', 'samlarparm', 'butiksagare', 'myntkista', 'rygg', 'vintertema', 'pass'];

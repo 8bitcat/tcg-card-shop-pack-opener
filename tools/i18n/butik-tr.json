@@ -35,6 +35,18 @@
   "myntkista": [
    "Altın Sandığı",
    "100 000 altın"
+  ],
+  "rygg": [
+   "Yıldızlı Arkalar",
+   "Her kart arkasında gece göğü"
+  ],
+  "vintertema": [
+   "Kış Dükkânı",
+   "Kar, süs zinciri ve kış duvarı"
+  ],
+  "pass": [
+   "Sezon Kartı",
+   "Bu ayın ücretli ödül yolu"
   ]
  },
  "server": {

@@ -160,6 +160,30 @@
   "sv": "Glanshyllan, dubbla intäkter för alltid, turneringshallen direkt och 60 000 mynt."
  },
  {
+  "en": "Starry Card Backs",
+  "sv": "Stjärnryggar"
+ },
+ {
+  "en": "A night sky with a golden moon on the back of every card you open.",
+  "sv": "En natthimmel med en gyllene måne på baksidan av alla kort du öppnar."
+ },
+ {
+  "en": "Winter Shop",
+  "sv": "Vinterbutiken"
+ },
+ {
+  "en": "Blue wallpaper with snowflakes, snow outside the window and a garland over the sign.",
+  "sv": "Blå tapet med snöflingor, snö utanför fönstret och en girlang över skylten."
+ },
+ {
+  "en": "Season Pass",
+  "sv": "Säsongspasset"
+ },
+ {
+  "en": "The paid track of this month's pass: glimmer packs, coins and a legendary card at step 10.",
+  "sv": "Det betalda spåret i månadens pass: glanspaket, mynt och ett legendariskt kort på steg 10."
+ },
+ {
   "en": "Coin Chest",
   "sv": "Myntkistan"
  },
@@ -588,6 +612,10 @@
   "sv": "Köpet gick inte igenom."
  },
  {
+  "en": "The pass track is open. Take your rewards!",
+  "sv": "Passpåret är öppet. Ta dina belöningar!"
+ },
+ {
   "en": "Thank you!",
   "sv": "Tack!"
  },
@@ -614,6 +642,26 @@
  {
   "en": "Short on coins? The Coin Pocket gets the shop going again.",
   "sv": "Ont om mynt? Myntfickan sätter fart på butiken igen."
+ },
+ {
+  "en": "Legendary!",
+  "sv": "Legendariskt!"
+ },
+ {
+  "en": "{0} is in your album.",
+  "sv": "{0} ligger i ditt album."
+ },
+ {
+  "en": "+{0} coins",
+  "sv": "+{0} mynt"
+ },
+ {
+  "en": "+{0} pack(s) in stock",
+  "sv": "+{0} paket i lagret"
+ },
+ {
+  "en": "+{0} Glimmer pack(s)",
+  "sv": "+{0} glanspaket"
  },
  {
   "en": "It is in the shop. More customers will come!",
@@ -952,6 +1000,10 @@
   "sv": "Hämta"
  },
  {
+  "en": "Season pass: step {0}/{1}",
+  "sv": "Säsongspasset: steg {0}/{1}"
+ },
+ {
   "en": "Buy a Glimmer pack",
   "sv": "Köp ett glanspaket"
  },
@@ -962,6 +1014,42 @@
  {
   "en": "No Glimmer packs yet",
   "sv": "Inga glanspaket än"
+ },
+ {
+  "en": "Season pass",
+  "sv": "Säsongspasset"
+ },
+ {
+  "en": "Open packs and win duels to climb. Points: pack 1, Glimmer pack 2, duel win 3. Starts over every month.",
+  "sv": "Öppna paket och vinn dueller för att klättra. Poäng: paket 1, glanspaket 2, vunnen duell 3. Börjar om varje månad."
+ },
+ {
+  "en": "{0} points",
+  "sv": "{0} poäng"
+ },
+ {
+  "en": "Free",
+  "sv": "Gratis"
+ },
+ {
+  "en": "Pass",
+  "sv": "Pass"
+ },
+ {
+  "en": "{0} pack(s)",
+  "sv": "{0} paket"
+ },
+ {
+  "en": "{0} Glimmer",
+  "sv": "{0} glans"
+ },
+ {
+  "en": "Legendary card",
+  "sv": "Legendariskt kort"
+ },
+ {
+  "en": "Unlock the pass track: {0}",
+  "sv": "Lås upp passpåret: {0}"
  },
  {
   "en": "HOT today! Cards worth {0}%",
@@ -1562,6 +1650,14 @@
  {
   "en": "Support",
   "sv": "Hjälp"
+ },
+ {
+  "en": "Starry backs",
+  "sv": "Stjärnryggar"
+ },
+ {
+  "en": "Winter shop",
+  "sv": "Vinterbutik"
  },
  {
   "en": "TCG Card Shop collects anonymous statistics (no name, no tracking) to make the game better.",

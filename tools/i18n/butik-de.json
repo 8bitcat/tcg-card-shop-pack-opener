@@ -14,7 +14,10 @@
   "glanshylla": ["Goldregal", "Ein goldenes Regal: 50 % mehr Kunden"],
   "samlarparm": ["Sammlerordner", "Albumtipps, Holo-Rücken, 40 000 Münzen"],
   "butiksagare": ["Ladenbesitzer", "Doppelte Einnahmen, Halle, Regal, 60 000"],
-  "myntkista": ["Münztruhe", "100 000 Münzen"]
+  "myntkista": ["Münztruhe", "100 000 Münzen"],
+  "rygg": ["Sternen-Kartenrücken", "Ein Nachthimmel auf jeder Rückseite"],
+  "vintertema": ["Winterladen", "Schnee, Girlande und Wintertapete"],
+  "pass": ["Saisonpass", "Bezahlte Belohnungsreihe des Monats"]
  },
  "server": {
   "van": "${n} hat diese Woche ${t} Duelle gewonnen. Schaffst du mehr?",

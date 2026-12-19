@@ -4,7 +4,7 @@
 import { g, V, PAL, rect, px, bild, skriv, stycke, knapp, zon, textW, pek } from './skarm.js';
 import * as GR from './grafik.js';
 import { KORT, ELEMENT, SALLSYNT, GLANSER, ODDS, oppnaPaket, TEMAN, TEMA_START, TEMA_ODDS, EXP, EXP_MASKOT } from './kort.js';
-import { S, laggTillKort, geXp, spara } from './lager.js';
+import { S, laggTillKort, geXp, spara, ryggNu } from './lager.js';
 import { XP } from './data.js';
 import { T, tal } from './sprak.js';
 
@@ -60,7 +60,7 @@ const lugn = (a) => 1 - (1 - Math.max(0, Math.min(1, a))) ** 3;
 // rivningen (rapporten a1): toppen rivs av och flyger iväg, korten glider upp ur paketet och folien faller.
 // d = sekunder sedan rivningen började. Svarar true när animationen är klar.
 function rivAnimation(d, cx, cy) {
-  const px0 = cx - 32, py0 = cy - 46, holo = !!(S.kop.own.samlarparm || S.kop.own.butiksagare);
+  const px0 = cx - 32, py0 = cy - 46, holo = ryggNu();
   const n = Math.min(5, O.kort.length);
   // korten: upp ur paketet (0,15–0,55 s), sedan ner till högen (0,65–0,95 s)
   const upp = lugn((d - 0.15) / 0.4), ner = lugn((d - 0.65) / 0.3);
@@ -153,7 +153,7 @@ export function ritaOppning(t, dt) {
   if (O.fas === 'vand') {
     // högen med kortryggar
     const kvar = n - O.i;
-    for (let i = kvar - 1; i >= 0; i--) bild(GR.baksida(S.kop.own.samlarparm || S.kop.own.butiksagare ? true : false), cx - 24 + i * 2, cy - 40 - i * 2);
+    for (let i = kvar - 1; i >= 0; i--) bild(GR.baksida(ryggNu()), cx - 24 + i * 2, cy - 40 - i * 2);
     // senast vända kortet ovanpå, i mitten
     // senast vända kortet ovanpå. Medan sista kortet laddas syns bara högen (rapporten u5/a7: förra namnet döljs)
     if (O.i > 0 && !O.laddar) {
@@ -168,7 +168,7 @@ export function ritaOppning(t, dt) {
       const d = t - O.laddar, s = KORT[sist()].sallsynt;
       const skak = Math.round(Math.sin(t * 40) * Math.min(2, d * 3));
       g.globalAlpha = Math.min(0.7, d * 0.8); rect(cx - 27 + skak, cy - 43, 54, 70, GLANSER(s) ? PAL.gul1 : PAL.bla1); g.globalAlpha = 1;
-      bild(GR.baksida(false), cx - 24 + skak, cy - 40);
+      bild(GR.baksida(ryggNu()), cx - 24 + skak, cy - 40);
       if (d > (GLANSER(s) ? 1.1 : 0.5)) vand(t);
     } else skriv(O.i === n - 1 ? T(['The last card… tap!', 'Sista kortet … tryck!']) : T(['Tap to flip', 'Tryck för att vända']), cx, cy + 56 + (O.i > 0 ? 18 : 0), { align: 'c', color: PAL.vit1 });
     zon('hog', cx - 40, cy - 50, 80, 90, () => tryck(t), { ljud: null });
@@ -200,7 +200,7 @@ export function ritaOppning(t, dt) {
 function vandBild(id, cx, y, a) {
   const fram = a >= 0.5, del = fram ? (a - 0.5) * 2 : 1 - a * 2;
   const bredd = Math.max(2, Math.round(24 * del) * 2);
-  const k = fram ? GR.kortBild(id) : GR.baksida(S.kop.own.samlarparm || S.kop.own.butiksagare ? true : false);
+  const k = fram ? GR.kortBild(id) : GR.baksida(ryggNu());
   g.imageSmoothingEnabled = false;
   g.drawImage(k, 0, 0, 48, 64, cx - bredd / 2, y, bredd, 64);
 }

@@ -104,6 +104,7 @@ export function geMynt(n) { S.mynt += Math.round(n); spara(); }
 export function geProdukt(k) {
   const p = KOP[k];
   if (!p) return false;
+  if (p.pass) { passNu().betalt = true; S.kop.antal = (S.kop.antal || 0) + 1; spara(true); return true; }
   if (p.forbruk) { S.mynt += p.mynt; S.kop.antal = (S.kop.antal || 0) + 1; spara(true); return true; }
   const forst = !S.kop.own[k];
   S.kop.own[k] = Date.now();
@@ -117,7 +118,40 @@ export function geProdukt(k) {
 // ---------- utbyggnaderna ----------
 export const byggt = (k) => !!S.bygg[k] || (k === 'hall' && ager('butiksagare'));
 export function kanBygga(k) { const b = BYGG[k]; return !byggt(k) && niva() >= b.rykte; }
+// kortens baksida (p6): Stjärnryggarna om de är köpta och påslagna, annars holo med pärmen/butiksägaren
+export const ryggNu = () => (ager('rygg') && S.sett?.rygg !== 'vanlig' ? 'stjarna' : !!(ager('samlarparm') || ager('butiksagare')));
+// butikens tema (p6): Vinterbutiken om den är köpt och påslagen
+export const temaButik = () => (ager('vintertema') && S.sett?.tema !== 'vanlig' ? 'vinter' : '');
 export const harInred = (k) => !!S.inred?.[k];
+
+// ---------- säsongspasset (rapporten p7, grundregel 14) ----------
+// Tio steg per kalendermånad, 10 poäng per steg. Poäng: öppnat paket 1, glanspaket 2, vunnen duell 3.
+// Gratisspåret har mynt och paket; det betalda (köpet «pass», gäller månaden det köps) har glanspaket, mer mynt och
+// ett legendariskt kort ur månadens glansserie på steg 10.
+export const PASS_STEG = 10, PASS_POANG = 10;
+export const PASS_GRATIS = [{ mynt: 300 }, { paket: 1 }, { mynt: 500 }, { tema: 1 }, { mynt: 800 }, { paket: 2 }, { mynt: 1000 }, { tema: 1 }, { mynt: 1500 }, { tema: 2 }];
+export const PASS_BETALT = [{ tema: 1 }, { mynt: 1500 }, { tema: 1 }, { mynt: 2500 }, { tema: 2 }, { mynt: 3000 }, { tema: 1 }, { mynt: 4000 }, { tema: 2 }, { legend: 1 }];
+const manadNu = (t = Date.now()) => idag(t).slice(0, 7);
+export function passNu() {
+  if (!S.pass || S.pass.man !== manadNu()) S.pass = { man: manadNu(), p: 0, betalt: false, g: [], b: [] };
+  return S.pass;
+}
+export const passSteg = () => Math.min(PASS_STEG, Math.floor(passNu().p / PASS_POANG));
+export function passPoang(n) { const p = passNu(); p.p = Math.min(PASS_STEG * PASS_POANG, p.p + n); }
+export const passKanTa = (spar, i) => { const p = passNu(); return i < passSteg() && !p[spar].includes(i) && (spar === 'g' || p.betalt); };
+export const passNagotAttTa = () => { for (let i = 0; i < PASS_STEG; i++) if (passKanTa('g', i) || passKanTa('b', i)) return true; return false; };
+// tar belöningen på steg i i spåret 'g' (gratis) eller 'b' (betalt); svarar med belöningen eller null
+export function passTa(spar, i) {
+  if (!passKanTa(spar, i)) return null;
+  const b = (spar === 'g' ? PASS_GRATIS : PASS_BETALT)[i], p = passNu(), ut = { ...b };
+  p[spar].push(i);
+  if (b.mynt) S.mynt += b.mynt;
+  if (b.paket) S.lager[nyasteSerie()] += b.paket;
+  if (b.tema) S.handelse.paket = (S.handelse.paket | 0) + b.tema;
+  if (b.legend) { const m = temaNu(), id = temaKort(m).find((c) => c.sallsynt === 'legend').id; laggTillKort([id]); ut.id = id; }
+  spara(true);
+  return ut;
+}
 export const kanInreda = (k) => !harInred(k) && niva() >= INRED[k].rykte;
 export const kanNagotInredas = () => Object.keys(INRED).some((k) => kanInreda(k) && S.mynt >= INRED[k].kost);
 export function inreda(k) {

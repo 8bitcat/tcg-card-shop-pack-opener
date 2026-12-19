@@ -14,7 +14,10 @@
   "glanshylla": ["Rayon doré", "Un rayon doré : 50 % de clients en plus"],
   "samlarparm": ["Classeur de collection", "Indices d'album, dos holo, 40 000 pièces"],
   "butiksagare": ["Patron de boutique", "Revenus doublés, salle, rayon, 60 000"],
-  "myntkista": ["Coffre de pièces", "100 000 pièces"]
+  "myntkista": ["Coffre de pièces", "100 000 pièces"],
+  "rygg": ["Dos étoilés", "Un ciel nocturne au dos des cartes"],
+  "vintertema": ["Boutique d'hiver", "Neige, guirlande et papier peint"],
+  "pass": ["Passe de saison", "Les récompenses payantes du mois"]
  },
  "server": {
   "van": "${n} a gagné ${t} duels cette semaine. Tu fais mieux ?",

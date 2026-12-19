@@ -14,7 +14,10 @@
   "glanshylla": ["Gouden Schap", "Gouden schap: 50% meer klanten"],
   "samlarparm": ["Verzamelmap", "Albumtips, holo-ruggen, 40.000 munten"],
   "butiksagare": ["Winkeleigenaar", "Dubbel inkomen, zaal, schap, 60.000"],
-  "myntkista": ["Muntenkist", "100.000 munten"]
+  "myntkista": ["Muntenkist", "100.000 munten"],
+  "rygg": ["Sterrenruggen", "Een nachthemel op elke kaartrug"],
+  "vintertema": ["Winterwinkel", "Sneeuw, slinger en winterbehang"],
+  "pass": ["Seizoenspas", "De betaalde beloningen van de maand"]
  },
  "server": {
   "van": "${n} heeft deze week ${t} duels gewonnen. Kun jij dat verslaan?",

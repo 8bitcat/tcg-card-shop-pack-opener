@@ -5,7 +5,7 @@
 import { g, PAL, rect, px, skugga, bild, skriv, zon, prick, textW } from './skarm.js';
 import { figur, AGARE } from './figurer.js';
 import * as GR from './grafik.js';
-import { S, harHylla, byggt, vitrinPlatser, ager, harInred, hetSerie } from './lager.js';
+import { S, harHylla, byggt, vitrinPlatser, ager, harInred, hetSerie, temaButik } from './lager.js';
 import { T } from './sprak.js';
 import { text } from './font.js';
 import { KORT, ELEMENT, SALLSYNT, GLANSER } from './kort.js';
@@ -71,13 +71,18 @@ export function layout(sy, w, h) {
 let bakgrund = null, bakNyckel = '';
 function ritaBakgrund() {
   const { w, h, fy } = L, P = A().Pix(w, h), PALA = A().PAL;
+  // Vinterbutiken (rapporten p6, eget köp): blå tapet med snöflingor, snö utanför fönstret och en girlang över skylten
+  const vinter = temaButik() === 'vinter';
   // tapet: malva ränder med en panel av trä nedtill
   for (let y = 0; y < fy; y++) for (let x = 0; x < w; x++) {
     const rand = (x % 12) < 6;
-    P.px(x, y, rand ? 0x8a5a78 : 0x7a4f6a);
+    P.px(x, y, vinter ? (rand ? 0x5a7aa8 : 0x4e6c98) : (rand ? 0x8a5a78 : 0x7a4f6a));
   }
-  for (let x = 0; x < w; x += 12) for (let y = 4; y < fy - 30; y += 10) { P.px(x + 9, y, 0xa77a98); P.px(x + 3, y + 5, 0x6a4460); }
-  P.rect(0, 0, w, 3, 0x5c3a52); P.rect(0, 3, w, 1, 0x43293e);
+  for (let x = 0; x < w; x += 12) for (let y = 4; y < fy - 30; y += 10) {
+    if (vinter) { P.px(x + 9, y, 0xd8e8f8); P.px(x + 8, y, 0x8aa8d0); P.px(x + 10, y, 0x8aa8d0); P.px(x + 9, y - 1, 0x8aa8d0); P.px(x + 9, y + 1, 0x8aa8d0); P.px(x + 3, y + 5, 0x3e5a84); }
+    else { P.px(x + 9, y, 0xa77a98); P.px(x + 3, y + 5, 0x6a4460); }
+  }
+  P.rect(0, 0, w, 3, vinter ? 0x3e5a84 : 0x5c3a52); P.rect(0, 3, w, 1, vinter ? 0x2e4468 : 0x43293e);
   // panelen
   P.rect(0, fy - 28, w, 28, 0xa46a3a);
   for (let x = 0; x < w; x += 9) { P.rect(x, fy - 28, 1, 28, 0x7c4a2a); P.rect(x + 1, fy - 28, 1, 28, 0xc98e52); }
@@ -111,6 +116,11 @@ function ritaBakgrund() {
       P.rect(fx - 2, fyy - 2, fw + 4, 26, 0x56321e); P.rect(fx, fyy, fw, 22, 0x6cc4e4); P.rect(fx, fyy + 14, fw, 8, 0x3e92c8);
       for (let x = 0; x < fw; x += 5) P.px(fx + x + 1, fyy + 16, 0xb8ecf4);
       P.rect(fx + 4, fyy + 8, 6, 6, 0xfff8ec); P.rect(fx + 6, fyy + 4, 1, 4, 0x56321e); P.rect(fx + 5, fyy + 5, 4, 3, 0xf6e6cf);
+      if (vinter) {   // snö på taken och i luften
+        P.rect(fx, fyy, fw, 14, 0xb8cce0); P.rect(fx, fyy + 14, fw, 8, 0xf4f8fc);
+        P.rect(fx + 4, fyy + 8, 6, 6, 0xfff8ec); P.rect(fx + 3, fyy + 7, 8, 2, 0xffffff);
+        for (const [a, b] of [[2, 2], [9, 4], [14, 1], [18, 6], [24, 3], [27, 9], [12, 10], [21, 12]]) if (a < fw) P.px(fx + a, fyy + b, 0xffffff);
+      }
       P.rect(fx + Math.floor(fw / 2), fyy, 1, 22, 0x56321e); P.rect(fx, fyy + 11, fw, 1, 0x56321e);
     }
   }
@@ -138,6 +148,12 @@ function ritaBakgrund() {
       P.px(x - 1, y + 1, 0xc8862a); P.px(x - 1, y + 2, 0xc8862a); P.px(x + 9, y + 1, 0xc8862a); P.px(x + 9, y + 2, 0xc8862a);
       P.rect(x + 3, y + 6, 3, 3, 0xc8862a); P.rect(x + 4, y + 6, 1, 3, 0xf6d050); P.rect(x + 1, y + 9, 7, 3, 0x8a5a20); P.rect(x + 2, y + 9, 5, 1, 0xc8862a);
     }
+  }
+  if (vinter) {   // girlang över skylten med kulor
+    for (let x = sx - 6; x < sx + 94; x++) { const y = 26 + Math.round(Math.abs(Math.sin((x - sx) / 16 * Math.PI)) * 3); P.px(x, y, 0x2f6a3c); P.px(x, y + 1, 0x448a4a); if ((x - sx) % 4 === 0) P.px(x, y - 1, 0x62ac5e); }
+    for (let i = 0; i < 6; i++) { const x = sx - 2 + i * 18, y = 26 + Math.round(Math.abs(Math.sin((x - sx) / 16 * Math.PI)) * 3) + 2; P.rect(x, y, 2, 2, i % 2 ? 0xf2b33d : 0xd9643a); P.px(x, y, 0xfff8ec); }
+    // snö på dörrens överkant
+    P.rect(L.dorr.x - 2, L.dorr.y - 3, L.dorr.w + 4, 2, 0xf4f8fc); P.px(L.dorr.x + 3, L.dorr.y - 1, 0xf4f8fc); P.px(L.dorr.x + 15, L.dorr.y - 1, 0xf4f8fc);
   }
   bakgrund = P.canvas();
   // skylten: butikens namn i guld (typsnittet ritar på canvasen)
@@ -227,7 +243,7 @@ function ritaDorr(sy) {
   }
 }
 export function ritaScen(t, kunder, H = {}) {
-  const nyckel = [L.w, L.h, byggt('dekor'), byggt('lampor'), byggt('hall'), Math.min(4, S.duell?.pokaler || 0)].join();
+  const nyckel = [L.w, L.h, byggt('dekor'), byggt('lampor'), byggt('hall'), Math.min(4, S.duell?.pokaler || 0), temaButik()].join();
   if (nyckel !== bakNyckel) { bakNyckel = nyckel; mobler.clear(); ritaBakgrund(); }
   const sy = L.sy, fy = L.fy;
   bild(bakgrund, 0, sy);

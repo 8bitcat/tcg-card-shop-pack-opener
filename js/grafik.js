@@ -840,6 +840,7 @@ export function svep(g, x, y, t) {
 }
 
 export function baksida(holo = false) {
+  if (holo === 'stjarna') return stjarnRygg();
   return minns('b' + (holo ? 1 : 0), () => {
     const P = A().Pix(48, 64), hash = A().hash;
     ram(P, ['#b886a6', '#7a4f6a', '#5c3a52', '#44283e', PLOMMON]);
@@ -1009,6 +1010,29 @@ export function elementIkon(e) {
 }
 
 export const _test = { KROPPAR, VF, GLANSER, KROPP };
+
+// Stjärnryggarna (rapporten p6, eget köp): natthimmel med stjärnor och en månskära i en guldring
+function stjarnRygg() {
+  return minns('b_stjarna', () => {
+    const P = A().Pix(48, 64), hash = A().hash;
+    ram(P, ['#8ca8f8', '#4a5cd0', '#2e3490', '#1e2470', '#14143e']);
+    P.rect(3, 3, 42, 58, H('#c8a040'));
+    P.rect(4, 4, 40, 56, H('#161a4a'));
+    for (let y = 4; y < 60; y++) P.rect(4, y, 40, 1, H(y < 22 ? '#161a4a' : y < 42 ? '#1c2258' : '#222a66'));
+    for (let i = 0; i < 46; i++) {
+      const x = 5 + Math.floor(hash(i, 31) * 38), y = 5 + Math.floor(hash(i, 32) * 54), s = hash(i, 33);
+      P.px(x, y, H(s < 0.15 ? '#fff4b0' : s < 0.5 ? '#c8d4ff' : '#6a78c8'));
+      if (s < 0.08) { P.px(x - 1, y, H('#8a98e0')); P.px(x + 1, y, H('#8a98e0')); P.px(x, y - 1, H('#8a98e0')); P.px(x, y + 1, H('#8a98e0')); }
+    }
+    const cx = 24, cy = 32;
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; P.px(Math.round(cx + Math.cos(a) * 14), Math.round(cy + Math.sin(a) * 14), H(i % 2 ? '#c8a040' : GULD)); }
+    P.ellips(cx, cy, 11, 11, H('#c8a040')); P.ellips(cx, cy, 10, 10, H('#1e2470'));
+    P.ellips(cx - 1, cy, 7, 7, H('#fff4b0')); P.ellips(cx - 2, cy - 1, 5, 5, H('#fffbe0')); P.ellips(cx + 3, cy - 2, 6, 6, H('#1e2470'));
+    for (const [a, b] of [[6, -6], [7, 4], [-6, 7]]) { P.px(cx + a, cy + b, H(VIT)); }
+    for (const [sx, sy] of [[9, 9], [38, 9], [9, 54], [38, 54]]) { P.px(sx, sy, H('#fff4b0')); P.px(sx - 1, sy, H('#c8a040')); P.px(sx + 1, sy, H('#c8a040')); P.px(sx, sy - 1, H('#c8a040')); P.px(sx, sy + 1, H('#c8a040')); }
+    return P.canvas();
+  });
+}
 
 // ---------- inredningen (rapporten s6): sex saker som ställs på butiksgolvet ----------
 // Ljuset från vänster ovanifrån, platta toner, sel-out-kontur. Mattan ligger på golvet och har ingen kontur.

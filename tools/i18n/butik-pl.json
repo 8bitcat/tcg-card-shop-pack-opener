@@ -35,6 +35,18 @@
   "myntkista": [
    "Skrzynia monet",
    "100 000 monet"
+  ],
+  "rygg": [
+   "Gwiezdne rewersy",
+   "Nocne niebo na każdym rewersie"
+  ],
+  "vintertema": [
+   "Zimowy sklep",
+   "Śnieg, girlanda i zimowa tapeta"
+  ],
+  "pass": [
+   "Przepustka sezonu",
+   "Płatne nagrody tego miesiąca"
   ]
  },
  "server": {

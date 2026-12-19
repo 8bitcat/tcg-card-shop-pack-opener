@@ -58,6 +58,10 @@ const PRODUKTER = [
   { sku: PFX + 'samlarparm', typ: 'NON_CONSUMABLE', usd: 7.99, loc: { 'en-US': ['Collector Binder', 'Album hints, holo backs, 40,000 coins'], sv: ['Samlarpärmen', 'Albumtips, holokortryggar, 40 000 mynt'] } },
   { sku: PFX + 'butiksagare', typ: 'NON_CONSUMABLE', usd: 11.99, loc: { 'en-US': ['Shop Owner', 'Double income, hall, shelf, 60,000'], sv: ['Butiksägaren', 'Dubbla intäkter, hall, hylla, 60 000'] } },
   { sku: PFX + 'myntkista', typ: 'CONSUMABLE', usd: 19.99, loc: { 'en-US': ['Coin Chest', '100,000 coins'], sv: ['Myntkistan', '100 000 mynt'] } },
+  // rapporten p6/p7 (2026-12-19): utseenden och säsongspasset. Skickas in med nästa version efter 1.0.
+  { sku: PFX + 'rygg', typ: 'NON_CONSUMABLE', usd: 0.99, loc: { 'en-US': ['Starry Card Backs', 'A night sky on every card back'], sv: ['Stjärnryggar', 'En natthimmel på varje kortrygg'] } },
+  { sku: PFX + 'vintertema', typ: 'NON_CONSUMABLE', usd: 1.99, loc: { 'en-US': ['Winter Shop', 'Snow, a garland and winter wallpaper'], sv: ['Vinterbutiken', 'Snö, girlang och vintertapet'] } },
+  { sku: PFX + 'pass', typ: 'CONSUMABLE', usd: 2.99, loc: { 'en-US': ['Season Pass', 'This month\'s paid track of rewards'], sv: ['Säsongspasset', 'Månadens betalda belöningsspår'] } },
 ];
 // 1.2: köpens namn och text på de övriga 13 språken ur tools/i18n/butik-<id>.json
 {

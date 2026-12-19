@@ -14,7 +14,10 @@
   "glanshylla": ["Estante dorado", "Un estante dorado: 50 % más de clientes"],
   "samlarparm": ["Carpeta de coleccionista", "Pistas del álbum, reversos holo, 40 000"],
   "butiksagare": ["Dueño de la tienda", "Ingresos dobles, sala, estante, 60 000"],
-  "myntkista": ["Cofre de monedas", "100 000 monedas"]
+  "myntkista": ["Cofre de monedas", "100 000 monedas"],
+  "rygg": ["Reversos estrellados", "Un cielo nocturno en cada reverso"],
+  "vintertema": ["Tienda de invierno", "Nieve, guirnalda y papel invernal"],
+  "pass": ["Pase de temporada", "Recompensas de pago del mes"]
  },
  "server": {
   "van": "${n} ha ganado ${t} duelos esta semana. ¿Puedes superarlo?",

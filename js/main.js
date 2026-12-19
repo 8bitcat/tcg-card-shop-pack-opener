@@ -5,7 +5,7 @@ import { g, V, PAL, anpassa, rect, px, bild, panel, skriv, textW, wrap, LINE, kn
 import * as GR from './grafik.js';
 import { S, nySpelare, spara, markeraDag, speldagar, idag, ager, niva, rykte, geXp, geMynt, nyasteSerie, serieOppen, totaltLager,
   gavaKlar, taGava, laggTillKort, taBortKort, vitrinSalj, lekGiltig, bastaLeken, sidaKomplett, albumAntal, duellDag, fullBelonning,
-  utmanareKlar, ladaErbjudande, svitNu, inkomstFaktor, byggt, kanNagotInredas, hetSerie, ladaPris, harKort, oppnaSerier, dubbletter, skickaGradering, graderingKlar, GRAD_PRIS, handelseNu, temaKomplett, temaGavaKlar, taTemaGava, kopTemaPaket, uppdragNu, taUppdrag } from './lager.js';
+  utmanareKlar, ladaErbjudande, svitNu, inkomstFaktor, byggt, kanNagotInredas, hetSerie, ladaPris, harKort, oppnaSerier, dubbletter, skickaGradering, graderingKlar, GRAD_PRIS, handelseNu, temaKomplett, temaGavaKlar, taTemaGava, kopTemaPaket, uppdragNu, taUppdrag, passPoang } from './lager.js';
 import { KOP, XP, LADA, UPPLAS, STAMKUNDER } from './data.js';
 import { KORT, ELEMENT, GLANSER, FORSTA_PAKETET, TEMAN, oppnaTemaPaket, SERIE_ID, EXP } from './kort.js';
 import { L, layout, ritaScen, dorrOppnas } from './scen.js';
@@ -67,6 +67,7 @@ function oppnaPaket(e, kort = null) {
   S.lager[e]--; spara();
   startaOppning(e, kort);
   if (S.oppnade === 1) st8('forsta_paket');
+  passPoang(1);
   G.var = 'oppna'; musikNu();
 }
 // glanspaketet ur månadens glansserie (rapporten s2)
@@ -76,6 +77,7 @@ function oppnaTema() {
   S.handelse.paket--; spara();
   startaOppning(TEMAN[m].e, oppnaTemaPaket(m), { tema: m });
   st8('handelse_paket_oppnat');
+  passPoang(2);
   G.var = 'oppna'; musikNu();
 }
 // byten: hämta inkomna bud och svaren på mina egna. Ja ger mig kortet jag ville ha, nej eller för gammalt ger tillbaka mitt.
@@ -259,7 +261,7 @@ function duellSlut() {
   const rader = [], e = nyasteSerie();
   let mynt = 0, paket = 0, xp = vann ? XP.vinst : XP.forlust, text = '', igen = typ === 'stamkund', igenText = null;
   if (vann) {
-    S.duell.vinster++; if (!S.duell.forstaVinst) { S.duell.forstaVinst = Date.now(); st8('forsta_vinst'); }
+    S.duell.vinster++; passPoang(3); if (!S.duell.forstaVinst) { S.duell.forstaVinst = Date.now(); st8('forsta_vinst'); }
     const v = S.duell.vecka?.v === veckaNr() ? S.duell.vecka : { v: veckaNr(), n: 0 }; v.n++; S.duell.vecka = v;
     vanner.rapportera({ dag: idag(), stjarnor: Math.min(99, v.n), tips: albumAntal(), streak: svitNu(), rang: niva() })?.catch?.(() => {});
     if (typ === 'stamkund') { if (fullBelonning()) { paket = 1; mynt = 40 + niva() * 15; S.duell.idag++; } else mynt = 20; text = T(['{0} shakes your hand. "Good game! Again tomorrow?"', '{0} skakar din hand. «Bra spelat! Igen i morgon?»'], mot.namn); igenText = T(['Next regular', 'Nästa stamkund']); }
@@ -320,6 +322,7 @@ async function kop(k) {
 }
 function kopt(k) {
   ljud.spela('kassa');
+  if (R.namn === 'pass') { toast(T(['The pass track is open. Take your rewards!', 'Passpåret är öppet. Ta dina belöningar!']), PAL.gul0); return; }
   if (R.namn === 'erbjudande' || R.namn === 'butik') stang();
   visa('beloning', { titel: T(['Thank you!', 'Tack!']), ikon: 'gava', text: T(['{0} is yours. Enjoy the shop!', '{0} är din. Lycka till med butiken!'], T(KOP[k].namn)) });
 }
@@ -364,6 +367,11 @@ handlingar({
       return;
     }
     toast(T(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), PAL.ora0, { d: 4, kop: 'myntficka' });
+  },
+  passTagen: (b) => {
+    ljud.spela(b.legend ? 'holo' : 'coins'); st8('pass_tagen');
+    if (b.legend) visa('beloning', { titel: T(['Legendary!', 'Legendariskt!']), ikon: 'kalender', text: T(['{0} is in your album.', '{0} ligger i ditt album.'], T(KORT[b.id].namn)) });
+    else toast(b.mynt ? T(['+{0} coins', '+{0} mynt'], tal(b.mynt)) : b.paket ? T(['+{0} pack(s) in stock', '+{0} paket i lagret'], b.paket) : T(['+{0} Glimmer pack(s)', '+{0} glanspaket'], b.tema), PAL.gul0);
   },
   inredd: (k) => { ljud.spela('build'); st8('inred_' + k); toast(T(['It is in the shop. More customers will come!', 'Den står i butiken. Fler kunder kommer!']), PAL.gul0); },
   byggt: (k) => { ljud.spela('build'); st8('bygg_' + k); toast(T(['Built!', 'Byggt!']), PAL.gul0); },

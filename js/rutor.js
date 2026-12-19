@@ -4,7 +4,7 @@
 import { g, V, PAL, rect, px, panel, band, knapp, zon, skriv, stycke, textW, wrap, LINE, stapel, pek, zonAntal, klippZoner, bild, prick } from './skarm.js';
 import * as GR from './grafik.js';
 import { S, spara, ager, niva, rykte, serieOppen, ladaPris, kopLada, hyllPris, kanBygga, byggt, bygg, vitrinPlatser, vitrinLagg, vitrinTa,
-  albumAntal, temaAntal, TEMA_PRIS, kortVarde, kanGraderas, GRAD_PRIS, harKort, antalAv, dubbletter, saljDubbletter, sidaAntal, sidaKomplett, bastaLeken, LEK_STORLEK, gavaKlar, svitNu, utmanareKlar, nyasteSerie, totaltLager, ladaErbjudande, marknad, hetSerie, dubVarde, dagIndex, harInred, inreda, kanNagotInredas } from './lager.js';
+  albumAntal, temaAntal, TEMA_PRIS, kortVarde, kanGraderas, GRAD_PRIS, harKort, antalAv, dubbletter, saljDubbletter, sidaAntal, sidaKomplett, bastaLeken, LEK_STORLEK, gavaKlar, svitNu, utmanareKlar, nyasteSerie, totaltLager, ladaErbjudande, passNu, passSteg, passKanTa, passTa, passNagotAttTa, PASS_STEG, PASS_POANG, PASS_GRATIS, PASS_BETALT, marknad, hetSerie, dubVarde, dagIndex, harInred, inreda, kanNagotInredas } from './lager.js';
 import { SERIE, LADA, PRISNIVA, BYGG, BYGGORDNING, INRED, INREDORDNING, KOP, KOPORDNING, GAVOR, UPPLAS, prisFor } from './data.js';
 import { KORT, ELEMENT, SALLSYNT, FORMER, ODDS, ANTAL, serieKort, GLANSER, TEMAN, temaKort, TEMA_ODDS, TEMA_START, SERIE_ID, EXP } from './kort.js';
 import { T, tal, SPRAKLISTA, SPRAK, sprakNamn, bytSprak } from './sprak.js';
@@ -197,7 +197,7 @@ const RUTA = {
   // ===== månadens glansserie (rapporten s2) =====
   handelse(d, t) {
     const Hh = H.handelse, h = Hh.nu(), tm = TEMAN[h.m], u = Hh.uppdragNu();
-    const r = ram(240, 318, T(tm.namn), { bandFarg: tm.ramp[3] });
+    const r = ram(240, 348, T(tm.namn), { bandFarg: tm.ramp[3] });
     const dagar = Math.ceil(h.kvar / 864e5);
     let y = r.iy;
     y += stycke(T(['A glittering series for a limited time. It ends in {0}.', 'En glittrande serie under begränsad tid. Den slutar om {0}.'], dagar > 1 ? T(['{0} days', '{0} dagar'], dagar) : timmar(h.kvar)), r.ix, y, r.iw, { color: ink, align: 'c' }) + 4;
@@ -218,10 +218,50 @@ const RUTA = {
     rad(T(['Daily gift: a free Glimmer pack', 'Dagens gåva: ett gratis glanspaket']), 'h_gava', gk ? T(['Take it', 'Ta den']) : T(['Tomorrow', 'I morgon']), () => Hh.gava(), { farg: gk ? 'ora' : 'gra', av: !gk, ljud: null });
     const ukl = u.gjort >= u.mal && !u.tagen;
     rad(T(['Daily task: sell {0} packs ({1}/{0})', 'Dagens uppdrag: sälj {0} paket ({1}/{0})'], u.mal, u.gjort), 'h_uppdrag', u.tagen ? T(['Done ✓', 'Klar ✓']) : T(['Claim', 'Hämta']), () => Hh.uppdrag(), { farg: ukl ? 'gron' : 'gra', av: !ukl, ljud: null });
+    // säsongspasset (p7)
+    { const kan = passNagotAttTa(); rad(T(['Season pass: step {0}/{1}', 'Säsongspasset: steg {0}/{1}'], passSteg(), PASS_STEG), 'h_pass', kan ? T(['Claim', 'Hämta']) : T(['Open', 'Öppna']), () => ovanpa('pass'), { farg: kan ? 'gron' : 'papp' }); if (kan) prick(r.ix + r.iw - 4, y - 28); }
     rad(T(['Buy a Glimmer pack', 'Köp ett glanspaket']), 'h_kop', tal(TEMA_PRIS), () => Hh.kop(), { farg: S.mynt >= TEMA_PRIS ? 'gron' : 'gra', ikon: mynt(), ljud: null });
     stycke(T(['Last card: Shiny {0}% · Legendary {1}%', 'Sista kortet: Glans {0} % · Legendarisk {1} %'], Math.round((1 - TEMA_ODDS.legend) * 100), Math.round(TEMA_ODDS.legend * 100)), r.ix, y, r.iw, { color: ink2, align: 'c' });
     const n = S.handelse.paket | 0;
     knapp('h_oppna', r.ix, r.y + r.h - 32, r.iw, 24, n > 0 ? T(['Open a Glimmer pack ({0})', 'Öppna ett glanspaket ({0})'], n) : T(['No Glimmer packs yet', 'Inga glanspaket än']), () => { if (n > 0) Hh.oppna(); }, { farg: n > 0 ? 'gul' : 'gra', av: !n, ljud: null });
+  },
+
+  // ===== säsongspasset (rapporten p7, grundregel 14) =====
+  pass(d) {
+    const p = passNu(), steg = passSteg(), hm = H.handelse.nu().m, tm = TEMAN[hm];
+    const intro = T(['Open packs and win duels to climb. Points: pack 1, Glimmer pack 2, duel win 3. Starts over every month.', 'Öppna paket och vinn dueller för att klättra. Poäng: paket 1, glanspaket 2, vunnen duell 3. Börjar om varje månad.']);
+    const iw0 = Math.min(240, V.W - 10) - 20, behov = 14 + wrap(intro, iw0).length * LINE + 4 + 22 + 11 + PASS_STEG * 24 + (p.betalt ? 10 : 40);
+    const r = ram(240, behov, T(['Season pass', 'Säsongspasset']), { bandFarg: tm.ramp[3] });
+    let y = r.iy;
+    y += stycke(intro, r.ix, y, r.iw, { color: ink2 }) + 4;
+    // mätaren
+    const mw = r.iw, f = Math.min(1, p.p / (PASS_STEG * PASS_POANG));
+    rect(r.ix, y, mw, 8, PAL.kontur); rect(r.ix + 1, y + 1, mw - 2, 6, PAL.gr1); rect(r.ix + 1, y + 1, Math.round((mw - 2) * f), 6, PAL.gul3);
+    skriv(T(['{0} points', '{0} poäng'], p.p), r.ix + r.iw, y + 10, { align: 'r', color: ink2 });
+    y += 22;
+    const kol = Math.floor((r.iw - 24) / 2), xg = r.ix + 22, xb = xg + kol + 2;
+    skriv(T(['Free', 'Gratis']), xg + kol / 2, y, { align: 'c', color: ink });
+    skriv(T(['Pass', 'Pass']), xb + kol / 2, y, { align: 'c', color: PAL.ora3 });
+    y += 11;
+    const text = (b) => (b.mynt ? tal(b.mynt) : b.paket ? T(['{0} pack(s)', '{0} paket'], b.paket) : b.tema ? T(['{0} Glimmer', '{0} glans'], b.tema) : T(['Legendary card', 'Legendariskt kort']));
+    const radH = 24, total = PASS_STEG * radH;
+    const nedre = p.betalt ? r.y + r.h - 10 : r.y + r.h - 40;
+    const RR = rulla(r.ix - 2, y, r.iw + 4, nedre - y, total);
+    let yy = y + RR.dy;
+    for (let i = 0; i < PASS_STEG; i++) {
+      const nadd = i < steg;
+      rect(r.ix - 2, yy, r.iw + 4, radH - 2, nadd ? PAL.gul0 : PAL.gr0);
+      skriv(String(i + 1), r.ix + 8, yy + 7, { align: 'c', color: nadd ? PAL.gul4 : ink2 });
+      for (const [spar, x, lista] of [['g', xg, PASS_GRATIS], ['b', xb, PASS_BETALT]]) {
+        const tagen = p[spar].includes(i), kan = passKanTa(spar, i), las = spar === 'b' && !p.betalt;
+        const etikett = tagen ? '✓ ' + text(lista[i]) : text(lista[i]);
+        knapp(`pass_${spar}${i}`, x, yy + 1, kol, radH - 4, etikett, () => { const ut = passTa(spar, i); if (ut) H.passTagen?.(ut); else if (las) H.kop?.('pass'); },
+          { farg: kan ? (spar === 'b' ? 'ora' : 'gron') : tagen ? 'gra' : 'papp', av: tagen || (!kan && !las), ikon: las && !tagen ? GR.ikon('las') : null, ljud: null });
+      }
+      yy += radH;
+    }
+    rullaSlut(RR);
+    if (!p.betalt) knapp('pass_kop', r.ix, r.y + r.h - 34, r.iw, 24, T(['Unlock the pass track: {0}', 'Lås upp passpåret: {0}'], H.pris?.('pass') || KOP.pass.usd), () => H.kop?.('pass'), { farg: 'ora', ljud: null });
   },
 
   // ===== albumet =====
@@ -564,7 +604,7 @@ const RUTA = {
     const r0w = Math.min(244, V.W - 10), iw = r0w - 20, textB = iw - 84;
     const hojd = (k) => Math.max(46, 18 + wrap(T(KOP[k].text), textB).length * LINE + 6);
     const MYNT = ['myntficka', 'myntpase', 'myntkista'];
-    const rader = ['startlada', 'butiksagare', 'glanshylla', 'samlarparm'].sort((a, b) => ager(a) - ager(b));
+    const rader = ['startlada', 'butiksagare', 'glanshylla', 'samlarparm', 'rygg', 'vintertema'].sort((a, b) => ager(a) - ager(b));
     const kvar = ladaErbjudande();
     const not = T(['No subscriptions and no ads. Packs are only bought with coins, and every card can be found by playing. Purchases never make a card stronger.', 'Inga prenumerationer och ingen reklam. Paket köps bara med mynt, och alla kort går att få genom att spela. Köp gör aldrig ett kort starkare.']);
     const MH = 70;
@@ -783,7 +823,8 @@ const RUTA = {
 
   // ===== inställningar =====
   install() {
-    const r = ram(232, 262, T(['Settings', 'Inställningar']));
+    const utse = ager('rygg') || ager('vintertema');
+    const r = ram(232, 262 + (utse ? 26 : 0), T(['Settings', 'Inställningar']));
     let y = r.iy;
     const bw = Math.floor(r.iw / 2) - 2;
     const rader = [
@@ -793,6 +834,13 @@ const RUTA = {
       [['b', T(['Rate the game', 'Betygsätt']), () => H.betyg?.()], ['f', T(['More games', 'Fler spel']), () => ovanpa('fler')]],
       [['i', T(['Privacy', 'Integritet']), () => H.lank?.('privacy')], ['h', T(['Support', 'Hjälp']), () => H.lank?.('support')]],
     ];
+    // egna utseenden (p6): av och på
+    if (utse) {
+      const par = [];
+      if (ager('rygg')) par.push(['r', T(['Starry backs', 'Stjärnryggar']) + (S.sett.rygg !== 'vanlig' ? ' ✓' : ' ✗'), () => { S.sett.rygg = S.sett.rygg === 'vanlig' ? '' : 'vanlig'; spara(); }]);
+      if (ager('vintertema')) par.push(['v', T(['Winter shop', 'Vinterbutik']) + (S.sett.tema !== 'vanlig' ? ' ✓' : ' ✗'), () => { S.sett.tema = S.sett.tema === 'vanlig' ? '' : 'vanlig'; spara(); }]);
+      rader.unshift(par);
+    }
     for (const par of rader) { par.forEach(([id, s, f], i) => knapp('in_' + id, r.ix + i * (bw + 4), y, bw, 22, s, f, { farg: id === 'f' ? 'bla' : 'papp' })); y += 26; }
     knapp('in_kompisar', r.ix, y, r.iw, 22, T(['Friends', 'Kompisar']), () => ovanpa('vanner'), { farg: 'papp', ikon: GR.ikon('vanner') });
     y += 30;
@@ -858,5 +906,5 @@ const RUTA = {
 
 // köpens ikoner
 function kopIkon(k) {
-  return GR.ikon({ startlada: 'gava', myntficka: 'mynt', myntpase: 'mynt', glanshylla: 'butik', samlarparm: 'album', butiksagare: 'topp', myntkista: 'kassa' }[k] || 'mynt');
+  return GR.ikon({ startlada: 'gava', myntficka: 'mynt', myntpase: 'mynt', glanshylla: 'butik', samlarparm: 'album', butiksagare: 'topp', myntkista: 'kassa', rygg: 'lek', vintertema: 'butik', pass: 'kalender' }[k] || 'mynt');
 }

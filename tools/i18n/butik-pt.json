@@ -14,7 +14,10 @@
   "glanshylla": ["Prateleira Dourada", "Prateleira dourada: 50% mais clientes"],
   "samlarparm": ["Fichário do Colecionador", "Dicas no álbum, versos holo, 40.000 moedas"],
   "butiksagare": ["Dono da Loja", "Renda dobrada, salão, prateleira, 60.000"],
-  "myntkista": ["Baú de Moedas", "100.000 moedas"]
+  "myntkista": ["Baú de Moedas", "100.000 moedas"],
+  "rygg": ["Versos estrelados", "Um céu noturno em cada verso"],
+  "vintertema": ["Loja de inverno", "Neve, guirlanda e papel de inverno"],
+  "pass": ["Passe de temporada", "Recompensas pagas do mês"]
  },
  "server": {
   "van": "${n} venceu ${t} duelos nesta semana. Você consegue superar?",
