@@ -1,6 +1,6 @@
 // TCG Card Shop – duellskärmen: spelbordet med grön filt och tre banor, motståndarens kort överst, dina nederst och
 // handen längst ner. Tryck på ett kort på handen och sedan på en bana (eller dra kortet dit). «Klar» vänder rundan.
-import { g, V, PAL, rect, px, bild, skriv, stycke, knapp, zon, textW, pek, platta } from './skarm.js';
+import { g, V, PAL, rect, px, bild, skriv, stycke, knapp, zon, textW, pek, platta, wrap, LINE } from './skarm.js';
 import * as GR from './grafik.js';
 import { KORT, ELEMENT, FORMER, slar } from './kort.js';
 import { RUNDOR, kanLagga, lagg, angra, klar, banKraft, kvarEnergi, energi, BONUSAR } from './duell.js';
@@ -10,7 +10,7 @@ import { T } from './sprak.js';
 export const DV = { D: null, mot: null, vald: null, vand: null, vandT: 0, info: null, drag: null, t: 0 };
 let H = {};
 export const duellHandelser = (h) => { H = h; };
-export function visaDuell(D, mot) { Object.assign(DV, { D, mot, vald: null, vand: null, vandT: 0, info: null, drag: null }); }
+export function visaDuell(D, mot, o = {}) { Object.assign(DV, { D, mot, vald: null, vand: null, vandT: 0, info: null, drag: null, coach: !!o.coach }); }
 
 const KB = 48, KH = 64, LAP = 14;   // kortet och hur mycket kort nummer två i en bana sticker fram
 function banX(b) { const W = V.W, bw = Math.floor((W - 12) / 3); return 6 + b * bw; }
@@ -93,13 +93,14 @@ export function ritaDuell(t, dt) {
     if (full) px(ex + 2, hy + 4, PAL.bla0);
   }
   skriv(T(['Energy', 'Energi']), 48, hy + 3, { color: PAL.bla0 });
-  const hand = D.jag.hand, n = hand.length;
+  const hand = D.jag.hand, n = hand.length, handPos = {};
   const steg = Math.min(KB + 4, Math.floor((W - 16 - KB) / Math.max(1, n - 1)));
   const hx0 = Math.round((W - ((n - 1) * steg + KB)) / 2);
   hand.forEach((id, i) => {
     const x = hx0 + i * steg, vald = DV.vald === id, kan = KORT[id].kost <= kvar && D.laget === 'spel';
     const y = hy + 18 - (vald ? 6 : 0);
     bild(GR.kortBild(id), x, y);
+    handPos[id] = { x, y };
     if (!kan) { g.globalAlpha = 0.45; rect(x, y, KB, KH, PAL.plo4); g.globalAlpha = 1; }
     if (vald) { rect(x - 1, y - 1, KB + 2, 1, PAL.gul0); rect(x - 1, y + KH, KB + 2, 1, PAL.gul0); rect(x - 1, y, 1, KH, PAL.gul0); rect(x + KB, y, 1, KH, PAL.gul0); }
     zon('hand' + i, x, y, Math.min(steg, KB), KH, () => { if (D.laget !== 'spel') return; DV.vald = vald ? null : id; DV.info = id; H.guide?.('valt'); }, { ljud: 'tap' });
@@ -107,7 +108,15 @@ export function ritaDuell(t, dt) {
   // info om det valda kortet
   // alltid ett kort med läsbar text: det valda, det senast tryckta, annars första kortet på handen
   const infoId = DV.vald ?? (DV.info != null ? DV.info : D.laget === 'spel' ? hand[0] : null);
-  if (infoId != null) {
+  const kw = 64, coach = DV.coach && D.laget === 'spel' ? coachSteg(D, kvar) : null;
+  if (coach) {
+    // lärduellen: infofältet säger vad spelaren ska göra just nu, och målet lyser (rapporten m3)
+    const ph = Math.max(2, wrap(coach.text, W - 18).length) * LINE + 6, iy = hy - 6 - ph, puls = Math.floor(t * 4) % 2 ? PAL.gul0 : PAL.gul2;
+    rect(4, iy, W - 8, ph, PAL.kontur); rect(5, iy + 1, W - 10, ph - 2, PAL.vit1); rect(5, iy + 1, W - 10, 1, PAL.gul1);
+    stycke(coach.text, 9, iy + 3, W - 18, { color: PAL.ink });
+    const m = coach.mal === 'kort' ? handPos[coach.id] : coach.mal === 'klar' ? { x: W - kw - 6, y: hy - 5, w: kw, h: 22 } : null;
+    if (m) { const w = m.w || KB, h = m.h || KH; rect(m.x - 3, m.y - 3, w + 6, 2, puls); rect(m.x - 3, m.y + h + 1, w + 6, 2, puls); rect(m.x - 3, m.y - 1, 2, h + 2, puls); rect(m.x + w + 1, m.y - 1, 2, h + 2, puls); }
+  } else if (infoId != null) {
     const c = KORT[infoId], f = FORMER[c.form];
     const iy = hy - 28;
     rect(4, iy, W - 8, 22, PAL.plo4); rect(4, iy, W - 8, 1, PAL.plo1);
@@ -116,10 +125,23 @@ export function ritaDuell(t, dt) {
   }
   // Klar-knappen
   if (D.laget === 'spel') {
-    const kw = 64;
     knapp('duell_klar', W - kw - 6, hy - 5, kw, 22, D.runda === RUNDOR ? T(['Finish', 'Avsluta']) : T(['Done', 'Klar']), () => { DV.vald = null; DV.vand = klar(D); DV.vandT = t; H.ljud?.('flip'); H.runda?.(DV.vand); }, { farg: 'gul', ljud: null });
     knapp('duell_regler', W - kw - 36, hy - 5, 26, 22, '?', () => H.regler?.(), { farg: 'plo' });
   }
+}
+// vad lärduellen ber spelaren göra just nu
+function coachSteg(D, kvar) {
+  if (DV.vand && DV.t - DV.vandT < 0.6) return null;
+  if (DV.vald != null && [0, 1, 2].some((b) => kanLagga(D, DV.vald, b))) return { text: T(['Now tap a lane. The most power in a lane wins it.', 'Tryck nu på en bana. Mest kraft i banan vinner den.']), mal: 'bana' };
+  const kan = D.jag.hand.filter((id) => KORT[id].kost <= kvar && [0, 1, 2].some((b) => kanLagga(D, id, b)));
+  if (kan.length) {
+    const id = kan.sort((a, b) => KORT[b].kraft - KORT[a].kraft || KORT[b].kost - KORT[a].kost)[0];
+    const text = D.runda === 1 ? T(['Tap this card. It costs 1 energy, and you have 1.', 'Tryck på det här kortet. Det kostar 1 energi, och du har 1.'])
+      : D.runda === 2 ? T(['Round 2: you have 2 energy. Tap a card to play.', 'Runda 2: du har 2 energi. Tryck på ett kort att lägga.'])
+        : T(['Last round: 3 energy. Win two of the three lanes!', 'Sista rundan: 3 energi. Vinn två av de tre banorna!']);
+    return { text, mal: 'kort', id };
+  }
+  return { text: D.runda === RUNDOR ? T(['Tap Finish. Win two lanes to win the duel!', 'Tryck på Avsluta. Vinn två banor så vinner du duellen!']) : T(['Tap Done. You both reveal your cards at the same time.', 'Tryck på Klar. Ni visar era kort samtidigt.']), mal: 'klar' };
 }
 function krona(x, y) {
   // 11×8: tre spetsar och ett band, guld med mörk kontur

@@ -323,4 +323,10 @@ export default {
   "Customers buy packs from your shelves. Tap Order and buy a box of the Ember Series.": "Klienci kupują paczki z twoich półek. Stuknij Zamów i kup pudełko Serii Żaru.",
   "Tap your shelf and pick a price. Fair sells fastest, High earns more per pack.": "Stuknij półkę i wybierz cenę. Średnia sprzedaje się najszybciej, Wysoka daje więcej za paczkę.",
   "Put your best card in the display case. Collectors come in and pay extra for it!": "Włóż najlepszą kartę do gabloty. Kolekcjonerzy przyjdą i zapłacą za nią więcej!",
+  "Now tap a lane. The most power in a lane wins it.": "Teraz stuknij tor. Kto ma więcej siły na torze, ten go wygrywa.",
+  "Tap this card. It costs 1 energy, and you have 1.": "Stuknij tę kartę. Kosztuje 1 energii, a masz 1.",
+  "Round 2: you have 2 energy. Tap a card to play.": "Runda 2: masz 2 energii. Stuknij kartę, aby ją zagrać.",
+  "Last round: 3 energy. Win two of the three lanes!": "Ostatnia runda: 3 energii. Wygraj dwa z trzech torów!",
+  "Tap Finish. Win two lanes to win the duel!": "Stuknij Zakończ. Wygraj dwa tory, aby wygrać pojedynek!",
+  "Tap Done. You both reveal your cards at the same time.": "Stuknij Gotowe. Oboje odkrywacie karty w tym samym momencie.",
 };

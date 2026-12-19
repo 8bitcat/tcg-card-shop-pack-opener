@@ -41,7 +41,7 @@ export function nyDuell(o) {
   const slump = slumpFran(o.fro ?? (Math.random() * 1e9));
   const bon = o.bonusar || [0, 1, 2].map(() => { const r = slump(); return r < 0.4 ? { typ: 'ingen' } : r < 0.75 ? { typ: 'element', e: Math.floor(slump() * 5) } : r < 0.9 ? { typ: 'billig' } : { typ: 'en' }; });
   const sida = (lek) => { const l = blanda(lek, slump); return { lek: l.slice(HAND_START), hand: l.slice(0, HAND_START), banor: [[], [], []] }; };
-  return { runda: 1, jag: sida(o.lek), mot: sida(o.motLek), bonusar: bon, laget: 'spel', lagda: [], styrka: o.styrka ?? 0.5, slump, motDrag: null };
+  return { runda: 1, jag: sida(o.lek), mot: sida(o.motLek), bonusar: bon, laget: 'spel', lagda: [], styrka: o.styrka ?? 0.5, slump, motDrag: null, snall: !!o.snall };
 }
 export const energi = (D) => D.runda;
 export const anvand = (D) => D.lagda.reduce((a, l) => a + KORT[l.id].kost, 0);
@@ -110,6 +110,12 @@ function motVal(D) {
     }
   };
   prova(0, e, []);
+  // lärduellen (rapporten m3): tills spelaren har vunnit en gång lägger motståndaren bara sitt svagaste ettkort
+  if (D.snall) {
+    const ettor = hand.filter((id) => KORT[id].kost === 1).sort((a, b) => KORT[a].kraft - KORT[b].kraft);
+    const b = Math.floor(D.slump() * 3);
+    return ettor.length && plats(D, 'mot', b) > 0 ? [{ id: ettor[0], b }] : [];
+  }
   const varde = (val) => {
     let p = 0;
     for (let b = 0; b < 3; b++) {

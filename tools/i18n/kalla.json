@@ -172,6 +172,30 @@
   "sv": "Klar"
  },
  {
+  "en": "Now tap a lane. The most power in a lane wins it.",
+  "sv": "Tryck nu på en bana. Mest kraft i banan vinner den."
+ },
+ {
+  "en": "Tap this card. It costs 1 energy, and you have 1.",
+  "sv": "Tryck på det här kortet. Det kostar 1 energi, och du har 1."
+ },
+ {
+  "en": "Round 2: you have 2 energy. Tap a card to play.",
+  "sv": "Runda 2: du har 2 energi. Tryck på ett kort att lägga."
+ },
+ {
+  "en": "Last round: 3 energy. Win two of the three lanes!",
+  "sv": "Sista rundan: 3 energi. Vinn två av de tre banorna!"
+ },
+ {
+  "en": "Tap Finish. Win two lanes to win the duel!",
+  "sv": "Tryck på Avsluta. Vinn två banor så vinner du duellen!"
+ },
+ {
+  "en": "Tap Done. You both reveal your cards at the same time.",
+  "sv": "Tryck på Klar. Ni visar era kort samtidigt."
+ },
+ {
   "en": "Welcome to your own card shop in Wickport! A free pack of Glimmerbeasts is waiting on the counter. Tap it.",
   "sv": "Välkommen till din egen kortbutik i Wickport! Ett gratispaket Glimmerbeasts väntar på disken. Tryck på det."
  },

@@ -323,4 +323,10 @@ export default {
   "Customers buy packs from your shelves. Tap Order and buy a box of the Ember Series.": "Pelanggan membeli pek dari rak anda. Ketik Tempah dan beli sekotak Siri Bara.",
   "Tap your shelf and pick a price. Fair sells fastest, High earns more per pack.": "Ketik rak anda dan pilih harga. Sederhana paling cepat laku, Tinggi memberi lebih untuk setiap pek.",
   "Put your best card in the display case. Collectors come in and pay extra for it!": "Letak kad terbaik anda dalam almari pameran. Pengumpul datang dan membayar lebih untuknya!",
+  "Now tap a lane. The most power in a lane wins it.": "Sekarang ketik satu lorong. Kuasa paling banyak di lorong memenanginya.",
+  "Tap this card. It costs 1 energy, and you have 1.": "Ketik kad ini. Kosnya 1 tenaga, dan anda ada 1.",
+  "Round 2: you have 2 energy. Tap a card to play.": "Pusingan 2: anda ada 2 tenaga. Ketik kad untuk dimainkan.",
+  "Last round: 3 energy. Win two of the three lanes!": "Pusingan terakhir: 3 tenaga. Menangi dua daripada tiga lorong!",
+  "Tap Finish. Win two lanes to win the duel!": "Ketik Tamat. Menangi dua lorong untuk memenangi duel!",
+  "Tap Done. You both reveal your cards at the same time.": "Ketik Siap. Kamu berdua membuka kad pada masa yang sama.",
 };

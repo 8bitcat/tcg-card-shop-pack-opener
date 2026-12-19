@@ -68,9 +68,7 @@ await tryck('nav_duell');
 await shot('duellval');
 console.log('guiden:', JSON.stringify(await steg()));
 await tryck('duell_stam', 500);
-await shot('regler');
-await tryck('stang');
-await shot('duell');
+await shot('duell-coach');
 // spela tre rundor: lägg det första kort som går, sedan Klar
 for (let r = 0; r < 3; r++) {
   for (let k = 0; k < 3; k++) {
@@ -80,11 +78,13 @@ for (let r = 0; r < 3; r++) {
     let lagt = false;
     for (let i = 0; i < hand && !lagt; i++) {
       await tryck('hand' + i, 150);
+      if (r === 0 && k === 0 && i === 0) await shot('duell-coach-bana');
       for (let b = 0; b < 3; b++) { const z = await ev((b) => !!window.__zon('bana' + b), b); if (z) { const fore = await ev(() => window.__DV.D.lagda.length); await tryck('bana' + b, 150); if (await ev(() => window.__DV.D.lagda.length) > fore) { lagt = true; break; } } }
       if (!lagt) await ev(() => { window.__DV.vald = null; });
     }
     if (!lagt) break;
   }
+  if (r === 0) await shot('duell-coach-klar');
   if (r === 1) await shot('duell-runda2');
   await tryck('duell_klar', 600);
 }

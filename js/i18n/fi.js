@@ -323,4 +323,10 @@ export default {
   "Customers buy packs from your shelves. Tap Order and buy a box of the Ember Series.": "Asiakkaat ostavat paketteja hyllyiltäsi. Napauta Tilaa ja osta laatikko Hiillossarjaa.",
   "Tap your shelf and pick a price. Fair sells fastest, High earns more per pack.": "Napauta hyllyäsi ja valitse hinta. Sopiva myy nopeimmin, Korkea tuo enemmän pakettia kohden.",
   "Put your best card in the display case. Collectors come in and pay extra for it!": "Laita paras korttisi vitriiniin. Keräilijät tulevat ja maksavat siitä lisää!",
+  "Now tap a lane. The most power in a lane wins it.": "Napauta nyt kaistaa. Eniten voimaa kaistalla voittaa sen.",
+  "Tap this card. It costs 1 energy, and you have 1.": "Napauta tätä korttia. Se maksaa 1 energian, ja sinulla on 1.",
+  "Round 2: you have 2 energy. Tap a card to play.": "Kierros 2: sinulla on 2 energiaa. Napauta pelattavaa korttia.",
+  "Last round: 3 energy. Win two of the three lanes!": "Viimeinen kierros: 3 energiaa. Voita kaksi kolmesta kaistasta!",
+  "Tap Finish. Win two lanes to win the duel!": "Napauta Lopeta. Voita kaksi kaistaa, niin voitat kaksintaistelun!",
+  "Tap Done. You both reveal your cards at the same time.": "Napauta Valmis. Paljastatte korttinne samaan aikaan.",
 };

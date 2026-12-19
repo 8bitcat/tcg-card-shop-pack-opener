@@ -322,4 +322,10 @@ export default {
   "Customers buy packs from your shelves. Tap Order and buy a box of the Ember Series.": "Klanten kopen pakjes uit je schappen. Tik op Bestel en koop een doos van de Gloedserie.",
   "Tap your shelf and pick a price. Fair sells fastest, High earns more per pack.": "Tik op je schap en kies een prijs. Redelijk verkoopt het snelst, Hoog levert meer op per pakje.",
   "Put your best card in the display case. Collectors come in and pay extra for it!": "Zet je beste kaart in de vitrine. Verzamelaars komen binnen en betalen er extra voor!",
+  "Now tap a lane. The most power in a lane wins it.": "Tik nu op een baan. De meeste kracht in een baan wint die baan.",
+  "Tap this card. It costs 1 energy, and you have 1.": "Tik op deze kaart. Hij kost 1 energie, en je hebt er 1.",
+  "Round 2: you have 2 energy. Tap a card to play.": "Ronde 2: je hebt 2 energie. Tik op een kaart om te spelen.",
+  "Last round: 3 energy. Win two of the three lanes!": "Laatste ronde: 3 energie. Win twee van de drie banen!",
+  "Tap Finish. Win two lanes to win the duel!": "Tik op Afronden. Win twee banen om het duel te winnen!",
+  "Tap Done. You both reveal your cards at the same time.": "Tik op Klaar. Jullie leggen je kaarten tegelijk open.",
 };

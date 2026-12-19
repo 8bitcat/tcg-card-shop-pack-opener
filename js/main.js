@@ -176,9 +176,12 @@ function duell(typ) {
   if (typ === 'utmanare') { const u = utmanaren(); mot = { namn: u.namn, e: u.e, look: u.look }; styrka = Math.min(0.95, 0.3 + n * 0.06); fro = u.fro + S.duell.forluster; }
   else if (typ === 'kvall') { const i = (dagNr() + S.duell.kvallSteg * 3) % STAMKUNDER.length; mot = { namn: STAMKUNDER[i].namn, e: STAMKUNDER[i].e, look: stamLook(i) }; styrka = Math.min(0.95, 0.35 + S.duell.kvallSteg * 0.15 + n * 0.03); }
   else { const i = stamIndex(); mot = { namn: STAMKUNDER[i].namn, e: STAMKUNDER[i].e, look: stamLook(i) }; styrka = Math.min(0.85, 0.08 + (n - 1) * 0.07); }
-  const D = nyDuell({ lek: S.lek.slice(), motLek: motLek(mot.e, styrka, slumpFran(fro + 1)), fro, styrka });
+  // rapporten m3: första duellen visas steg för steg, och stamkunden spelar snällt tills spelaren har vunnit en gång
+  const lar = typ === 'stamkund' && !S.duell.vinster, coach = lar && !(S.duell.forluster > 0) && !S.sett.coach;
+  const D = nyDuell({ lek: S.lek.slice(), motLek: motLek(mot.e, styrka, slumpFran(fro + 1)), fro, styrka, snall: lar });
   G.duell = { typ, D, mot };
-  visaDuell(D, mot);
+  visaDuell(D, mot, { coach });
+  if (coach) { S.sett.coach = true; S.sett.regler = true; spara(); }
   G.var = 'duell'; musikNu();
   st8('duell_start_' + typ);
   if (!S.sett.regler) { S.sett.regler = true; spara(); visa('regler'); }

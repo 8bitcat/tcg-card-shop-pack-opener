@@ -323,4 +323,10 @@ export default {
   "Customers buy packs from your shelves. Tap Order and buy a box of the Ember Series.": "Les clients achètent des paquets sur tes étagères. Touche Achats et achète une boîte de la Série Braise.",
   "Tap your shelf and pick a price. Fair sells fastest, High earns more per pack.": "Touche ton étagère et choisis un prix. Moyen se vend le plus vite, Élevé rapporte plus par paquet.",
   "Put your best card in the display case. Collectors come in and pay extra for it!": "Mets ta meilleure carte dans la vitrine. Les collectionneurs viennent et paient un supplément !",
+  "Now tap a lane. The most power in a lane wins it.": "Touche maintenant une voie. La plus grande puissance dans une voie la remporte.",
+  "Tap this card. It costs 1 energy, and you have 1.": "Touche cette carte. Elle coûte 1 énergie, et tu en as 1.",
+  "Round 2: you have 2 energy. Tap a card to play.": "Manche 2 : tu as 2 énergie. Touche une carte à jouer.",
+  "Last round: 3 energy. Win two of the three lanes!": "Dernière manche : 3 énergie. Remporte deux des trois voies !",
+  "Tap Finish. Win two lanes to win the duel!": "Touche Terminer. Remporte deux voies pour gagner le duel !",
+  "Tap Done. You both reveal your cards at the same time.": "Touche Valider. Vous révélez vos cartes en même temps.",
 };

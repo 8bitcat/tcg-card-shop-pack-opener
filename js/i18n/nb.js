@@ -323,4 +323,10 @@ export default {
   "Customers buy packs from your shelves. Tap Order and buy a box of the Ember Series.": "Kundene kjøper pakker fra hyllene dine. Trykk på Bestill og kjøp en eske av Glødserien.",
   "Tap your shelf and pick a price. Fair sells fastest, High earns more per pack.": "Trykk på hyllen din og velg en pris. Middels selger raskest, Høy gir mer per pakke.",
   "Put your best card in the display case. Collectors come in and pay extra for it!": "Sett det beste kortet ditt i vitrinen. Samlere kommer inn og betaler ekstra for det!",
+  "Now tap a lane. The most power in a lane wins it.": "Trykk nå på en bane. Mest kraft i banen vinner den.",
+  "Tap this card. It costs 1 energy, and you have 1.": "Trykk på dette kortet. Det koster 1 energi, og du har 1.",
+  "Round 2: you have 2 energy. Tap a card to play.": "Runde 2: du har 2 energi. Trykk på et kort for å spille det.",
+  "Last round: 3 energy. Win two of the three lanes!": "Siste runde: 3 energi. Vinn to av de tre banene!",
+  "Tap Finish. Win two lanes to win the duel!": "Trykk på Avslutt. Vinn to baner, så vinner du duellen!",
+  "Tap Done. You both reveal your cards at the same time.": "Trykk på Ferdig. Dere viser kortene samtidig.",
 };

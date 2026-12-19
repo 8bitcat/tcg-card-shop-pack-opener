@@ -323,4 +323,10 @@ export default {
   "Customers buy packs from your shelves. Tap Order and buy a box of the Ember Series.": "Müşteriler paketleri raflarından alır. Sipariş'e dokun ve bir kutu Kor Serisi al.",
   "Tap your shelf and pick a price. Fair sells fastest, High earns more per pack.": "Rafına dokun ve bir fiyat seç. Makul en hızlı satar, Yüksek paket başına daha çok kazandırır.",
   "Put your best card in the display case. Collectors come in and pay extra for it!": "En iyi kartını vitrine koy. Koleksiyoncular gelir ve onun için fazladan öder!",
+  "Now tap a lane. The most power in a lane wins it.": "Şimdi bir hatta dokun. Bir hatta en çok güce sahip olan o hattı kazanır.",
+  "Tap this card. It costs 1 energy, and you have 1.": "Bu karta dokun. 1 enerji tutar ve sende 1 var.",
+  "Round 2: you have 2 energy. Tap a card to play.": "2. tur: 2 enerjin var. Oynamak için bir karta dokun.",
+  "Last round: 3 energy. Win two of the three lanes!": "Son tur: 3 enerji. Üç hattın ikisini kazan!",
+  "Tap Finish. Win two lanes to win the duel!": "Bitir'e dokun. Düelloyu kazanmak için iki hat kazan!",
+  "Tap Done. You both reveal your cards at the same time.": "Tamam'a dokun. İkiniz de kartlarınızı aynı anda açarsınız.",
 };

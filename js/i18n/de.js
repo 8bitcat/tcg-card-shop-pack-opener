@@ -323,4 +323,10 @@ export default {
   "Customers buy packs from your shelves. Tap Order and buy a box of the Ember Series.": "Die Kunden kaufen Packs aus deinen Regalen. Tippe auf Einkauf und kauf eine Box der Glut-Serie.",
   "Tap your shelf and pick a price. Fair sells fastest, High earns more per pack.": "Tippe auf dein Regal und wähle einen Preis. Mittel verkauft sich am schnellsten, Hoch bringt mehr pro Pack.",
   "Put your best card in the display case. Collectors come in and pay extra for it!": "Stell deine beste Karte in die Vitrine. Sammler kommen vorbei und zahlen extra dafür!",
+  "Now tap a lane. The most power in a lane wins it.": "Tippe jetzt auf eine Bahn. Die meiste Kraft in einer Bahn gewinnt sie.",
+  "Tap this card. It costs 1 energy, and you have 1.": "Tippe auf diese Karte. Sie kostet 1 Energie, und du hast 1.",
+  "Round 2: you have 2 energy. Tap a card to play.": "Runde 2: Du hast 2 Energie. Tippe auf eine Karte zum Ausspielen.",
+  "Last round: 3 energy. Win two of the three lanes!": "Letzte Runde: 3 Energie. Gewinne zwei der drei Bahnen!",
+  "Tap Finish. Win two lanes to win the duel!": "Tippe auf Beenden. Gewinne zwei Bahnen, dann gewinnst du das Duell!",
+  "Tap Done. You both reveal your cards at the same time.": "Tippe auf Fertig. Ihr deckt eure Karten gleichzeitig auf.",
 };
