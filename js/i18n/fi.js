@@ -310,4 +310,12 @@ export default {
   "tr": "Türkçe",
   "id": "Bahasa Indonesia",
   "ms": "Bahasa Melayu",
+  "The shelves are empty. Tap Order to buy a box!": "Hyllyt ovat tyhjät. Napauta Tilaa ja osta laatikko!",
+  "Buy": "Osta",
+  "Build": "Laajenna",
+  "Top list": "Kärki",
+  "Menu": "Valikko",
+  "Order!": "Tilaa!",
+  "Take it!": "Ota se!",
+  "Tonight!": "Tänään!",
 };

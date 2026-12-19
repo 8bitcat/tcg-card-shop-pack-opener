@@ -202,7 +202,7 @@ export function ritaScen(t, kunder, H = {}) {
         const r = Math.floor(k / 3), c = k % 3;
         bild(miniPaket(e), x + 3 + c * 11, y + 6 + r * 18);
       }
-      if (n === 0) { skriv(T(['Empty', 'Tom']), x + hy.w / 2, y + 26, { align: 'c', color: PAL.ora0 }); }
+      if (n === 0) { skriv(T(['Empty', 'Tom']), x + hy.w / 2, y + 20, { align: 'c', color: PAL.ora0 }); skriv(T(['Order!', 'Beställ!']), x + hy.w / 2, y + 31, { align: 'c', color: PAL.gul0, shadow: PAL.kontur }); }
       // prislapp
       rect(x + 6, y + hy.h + 2, hy.w - 12, 9, PAL.gr0); rect(x + 6, y + hy.h + 2, hy.w - 12, 1, PAL.vit);
       rect(x + 6, y + hy.h + 10, hy.w - 12, 1, PAL.gr3);

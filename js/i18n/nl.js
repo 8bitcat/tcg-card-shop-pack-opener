@@ -309,4 +309,12 @@ export default {
   "tr": "Türkçe",
   "id": "Bahasa Indonesia",
   "ms": "Bahasa Melayu",
+  "The shelves are empty. Tap Order to buy a box!": "De schappen zijn leeg. Tik op Bestel en koop een doos!",
+  "Buy": "Kopen",
+  "Build": "Bouwen",
+  "Top list": "Toplijst",
+  "Menu": "Menu",
+  "Order!": "Bestel!",
+  "Take it!": "Pak het!",
+  "Tonight!": "Vanavond!",
 };

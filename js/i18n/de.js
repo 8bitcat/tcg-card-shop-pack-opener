@@ -310,4 +310,12 @@ export default {
   "tr": "tr",
   "id": "id",
   "ms": "ms",
+  "The shelves are empty. Tap Order to buy a box!": "Die Regale sind leer. Tippe auf Einkauf und kaufe eine Box!",
+  "Buy": "Kaufen",
+  "Build": "Ausbau",
+  "Top list": "Bestenliste",
+  "Menu": "Menü",
+  "Order!": "Kaufen!",
+  "Take it!": "Nimm es!",
+  "Tonight!": "Heute!",
 };

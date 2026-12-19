@@ -732,6 +732,7 @@ const IK = {
   paus(P) { P.rect(3, 2, 2, 8, H('#f6e6cf')); P.rect(7, 2, 2, 8, H('#f6e6cf')); P.px(3, 2, H('#fff8ec')); P.px(7, 2, H('#fff8ec')); },
   hjarta(P) { P.ellips(4, 4.5, 2.5, 2.5, H('#e8604c')); P.ellips(8, 4.5, 2.5, 2.5, H('#e8604c')); for (let y = 5; y < 10; y++) P.rect(2 + (y - 5), y, 9 - 2 * (y - 5), 1, H('#e8604c')); P.px(3, 3, H('#ff9a84')); },
   pil(P) { P.rect(2, 5, 5, 2, H('#f6e6cf')); for (let i = 0; i < 4; i++) P.rect(6 + i, 2 + i, 1, 8 - 2 * i, H('#f6e6cf')); },
+  diamant(P) { P.rect(4, 2, 4, 1, H('#9ae0f0')); P.rect(3, 3, 6, 1, H('#5ab8e0')); P.rect(2, 4, 8, 2, H('#5ab8e0')); for (let y = 6; y < 10; y++) P.rect(3 + (y - 6), y, 6 - 2 * (y - 6), 1, H('#3a8ac8')); P.px(4, 3, H('#e0f8ff')); P.px(3, 4, H('#e0f8ff')); P.px(6, 6, H('#9ae0f0')); },
   okand(P) { P.rect(4, 2, 4, 1, H('#f6e6cf')); P.rect(8, 3, 1, 2, H('#f6e6cf')); P.rect(6, 5, 2, 1, H('#f6e6cf')); P.rect(6, 6, 1, 2, H('#f6e6cf')); P.rect(6, 9, 1, 1, H('#f6e6cf')); P.px(3, 3, H('#f6e6cf')); },
 };
 export function ikon(namn) {

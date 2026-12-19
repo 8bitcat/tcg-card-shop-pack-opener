@@ -332,6 +332,10 @@
   "sv": "Alla 15 kort i {0}! Samlarklubben betalar dig {1} mynt."
  },
  {
+  "en": "The shelves are empty. Tap Order to buy a box!",
+  "sv": "Hyllorna är tomma. Tryck på Beställ och köp en låda!"
+ },
+ {
   "en": "A customer wanted the {0}, but the shelf is empty!",
   "sv": "En kund ville ha {0}, men hyllan är tom!"
  },
@@ -544,8 +548,32 @@
   "sv": "Album"
  },
  {
-  "en": "Shop",
-  "sv": "Butik"
+  "en": "Buy",
+  "sv": "Köp"
+ },
+ {
+  "en": "Build",
+  "sv": "Bygg ut"
+ },
+ {
+  "en": "Friends",
+  "sv": "Kompisar"
+ },
+ {
+  "en": "Top list",
+  "sv": "Topplista"
+ },
+ {
+  "en": "Take it!",
+  "sv": "Ta det!"
+ },
+ {
+  "en": "Tonight!",
+  "sv": "I kväll!"
+ },
+ {
+  "en": "Menu",
+  "sv": "Meny"
  },
  {
   "en": "update ready",
@@ -932,6 +960,10 @@
   "sv": "Inga prenumerationer och ingen reklam. Paket köps bara med mynt, och alla kort går att få genom att spela. Köp gör aldrig ett kort starkare."
  },
  {
+  "en": "Shop",
+  "sv": "Butik"
+ },
+ {
   "en": "Best value",
   "sv": "Bäst värde"
  },
@@ -1014,10 +1046,6 @@
  {
   "en": "Sell packs, win duels and fill your album to grow your reputation.",
   "sv": "Sälj paket, vinn dueller och fyll albumet så växer ryktet."
- },
- {
-  "en": "Friends",
-  "sv": "Kompisar"
  },
  {
   "en": "Your friend code",
@@ -1166,6 +1194,10 @@
  {
   "en": "Empty",
   "sv": "Tom"
+ },
+ {
+  "en": "Order!",
+  "sv": "Beställ!"
  },
  {
   "en": "FREE",

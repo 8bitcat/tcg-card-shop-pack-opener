@@ -310,4 +310,12 @@ export default {
   "tr": "Türkçe",
   "id": "Bahasa Indonesia",
   "ms": "Bahasa Melayu",
+  "The shelves are empty. Tap Order to buy a box!": "Hylderne er tomme. Tryk på Bestil og køb en æske!",
+  "Buy": "Køb",
+  "Build": "Byg ud",
+  "Top list": "Topliste",
+  "Menu": "Menu",
+  "Order!": "Bestil!",
+  "Take it!": "Tag den!",
+  "Tonight!": "I aften!",
 };

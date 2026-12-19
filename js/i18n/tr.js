@@ -310,4 +310,12 @@ export default {
   "tr": "tr",
   "id": "id",
   "ms": "ms",
+  "The shelves are empty. Tap Order to buy a box!": "Raflar boş. Sipariş'e dokun ve bir kutu al!",
+  "Buy": "Satın al",
+  "Build": "Genişlet",
+  "Top list": "Sıralama",
+  "Menu": "Menü",
+  "Order!": "Sipariş!",
+  "Take it!": "Al!",
+  "Tonight!": "Bu gece!",
 };

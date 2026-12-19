@@ -5,7 +5,7 @@ import { g, V, PAL, anpassa, rect, px, bild, panel, skriv, textW, knapp, zon, zo
 import * as GR from './grafik.js';
 import { S, nySpelare, spara, markeraDag, speldagar, idag, ager, niva, rykte, geXp, geMynt, nyasteSerie, serieOppen, totaltLager,
   gavaKlar, taGava, laggTillKort, taBortKort, vitrinSalj, lekGiltig, bastaLeken, sidaKomplett, albumAntal, duellDag, fullBelonning,
-  utmanareKlar, ladaErbjudande, svitNu, inkomstFaktor, byggt, harKort } from './lager.js';
+  utmanareKlar, ladaErbjudande, svitNu, inkomstFaktor, byggt, harKort, oppnaSerier } from './lager.js';
 import { KOP, XP, LADA, UPPLAS, STAMKUNDER } from './data.js';
 import { KORT, ELEMENT, GLANSER, FORSTA_PAKETET } from './kort.js';
 import { L, layout, ritaScen } from './scen.js';
@@ -129,7 +129,7 @@ butikHandelser({
   dorr: () => { if (G.var === 'butik') ljud.spela('door'); },
   tomHylla: (e) => {
     const nu = performance.now();
-    if (G.var === 'butik' && !oppen() && nu - G.tomT > 20000) { G.tomT = nu; toast(T(['A customer wanted the {0}, but the shelf is empty!', 'En kund ville ha {0}, men hyllan är tom!'], T(ELEMENT[e].serie)), PAL.ora0); }
+    if (G.var === 'butik' && !oppen() && nu - G.tomT > 20000) { G.tomT = nu; toast(totaltLager() === 0 ? T(['The shelves are empty. Tap Order to buy a box!', 'Hyllorna är tomma. Tryck på Beställ och köp en låda!']) : T(['A customer wanted the {0}, but the shelf is empty!', 'En kund ville ha {0}, men hyllan är tom!'], T(ELEMENT[e].serie)), PAL.ora0); }
   },
   salt: (r, upp) => { if (G.var === 'butik') ljud.spela('kassa'); if (S.sald === 1) st8('forsta_forsaljning'); if (upp) { if (G.var === 'butik') nivaUpp(upp); else G.nivaKo.push(upp); } },
   bud: (k) => {
@@ -252,6 +252,8 @@ function kopt(k) {
 // ---------- rutornas handlingar ----------
 function oppna(namn, data = {}) {
   if (namn === 'gava' && guideSteg() === 'gratis') { const res = taGava(); if (res) { st8('gava'); G.forsta = true; oppnaPaket(res.e, FORSTA_PAKETET); } return; }
+  // en tom hylla när hela lagret är slut leder till grossisten (rapporten u1)
+  if (namn === 'hylla' && totaltLager() === 0) { visa('lager'); return; }
   visa(namn, data);
 }
 handlingar({
@@ -313,16 +315,21 @@ async function hamtaFler() {
 }
 
 // ---------- butikens skärm: överst mynt, rykte och album, sedan scenen och längst ner fem knappar ----------
-const NAV_H = 40, HUD_H = 26;
+const NAV_H = 40, HUD_H = 26, TB_H = 22;
 const NAV = [
   ['lager', 'lager', ['Order', 'Beställ'], () => visa('lager')],
   ['oppna', 'oppna', ['Open', 'Öppna'], () => oppnaNagot()],
   ['duell', 'duell', ['Duel', 'Duell'], () => visa('duell')],
   ['album', 'album', ['Album', 'Album'], () => visa('album', { e: Math.max(0, Math.min(4, nyasteSerie())) })],
-  ['butik', 'gava', ['Shop', 'Butik'], () => visa('butik')],
+  ['butik', 'diamant', ['Buy', 'Köp'], () => visa('butik')],
+];
+const VERKTYG = [
+  ['bygg', 'butik', ['Build', 'Bygg ut'], () => visa('bygg')],
+  ['vanner', 'vanner', ['Friends', 'Kompisar'], () => visa('vanner')],
+  ['topp', 'topp', ['Top list', 'Topplista'], () => visa('topp')],
 ];
 function ritaButik(t) {
-  const sy = V.top + HUD_H, navY = V.H - V.bot - NAV_H, h = Math.max(250, navY - sy);
+  const sy = V.top + HUD_H + TB_H, navY = V.H - V.bot - NAV_H, h = Math.max(250, navY - sy);
   if (L.sy !== sy || L.w !== V.W || L.h !== h) layout(sy, V.W, h);
   rect(0, 0, V.W, V.H, PAL.plo4);
   ritaScen(t, B.kunder, {
@@ -331,15 +338,40 @@ function ritaButik(t) {
   });
   // flytande siffror (försäljning)
   for (const f of B.flyt) { const y = Math.round(L.sy + f.y - f.t * 16); skriv(f.s, Math.round(f.x), y, { align: 'c', color: f.farg, shadow: PAL.kontur }); }
-  // ikonerna på väggen till höger: bygg, kompisar, topplista
-  const ix = V.W - 22;
-  [['bygg', 'butik', () => visa('bygg')], ['vanner', 'vanner', () => visa('vanner')], ['topp', 'topp', () => visa('topp')]].forEach(([id, ik, f], i) => {
-    const y = sy + 26 + i * 21;
-    knapp('vagg_' + id, ix, y, 18, 19, '', f, { farg: 'papp', ikon: GR.ikon(ik), nyp: 3 });
-    if (id === 'bygg' && kanNagotByggas()) prick(ix + 16, y + 1);
+  ritaGolvrad(t, sy, h);
+  // verktygsraden under HUD: bygg ut, kompisar, topplista (med text, rapporten u1)
+  const ty = V.top + HUD_H;
+  rect(0, ty, V.W, TB_H, PAL.plo3); rect(0, ty + TB_H - 1, V.W, 1, PAL.plo2);
+  const tw = Math.floor((V.W - 8) / VERKTYG.length);
+  VERKTYG.forEach(([id, ik, namn, f], i) => {
+    const s = T(namn), x = 4 + i * tw, w = tw - 2, med = textW(s) + 19 <= w;
+    knapp('vagg_' + id, x + 1, ty + 2, w, TB_H - 4, s, f, { farg: 'papp', ikon: med ? GR.ikon(ik) : null, nyp: 3 });
+    if (id === 'bygg' && kanNagotByggas()) prick(x + w - 2, ty + 3);
   });
   ritaHud(t);
   ritaNav(t, navY);
+}
+// dagens saker på golvet: gratispaketet, duellkvällen och närmaste albumsida (rapporten u1)
+function nastaFredag() {
+  const d = new Date(); const m = new Date(d); m.setHours(17, 0, 0, 0);
+  let add = (5 - d.getDay() + 7) % 7; if (add === 0 && d >= m) add = 7;
+  m.setDate(d.getDate() + add); return m.getTime() - d.getTime();
+}
+const kortTid = (ms) => { const h = Math.floor(ms / 3600e3); return h >= 24 ? `${Math.floor(h / 24)} d ${h % 24} h` : `${h} h ${Math.floor(ms / 60000) % 60} min`; };
+function ritaGolvrad(t, sy, h) {
+  const y = sy + h - 18, bw = Math.floor((V.W - 8) / 3);
+  const midnatt = new Date(); midnatt.setHours(24, 0, 0, 0);
+  // närmaste ofullständiga albumsida
+  let bast = null;
+  for (const e of oppnaSerier()) { const n = S.album.filter((id) => KORT[id].e === e).length; if (n < 15 && (!bast || n > bast.n)) bast = { e, n }; }
+  const chips = [
+    gavaKlar() ? ['golv_gava', 'gava', T(['Take it!', 'Ta det!']), () => oppna('gava'), 'gul']
+      : ['golv_gava', 'gava', kortTid(midnatt - Date.now()), () => visa('gava'), 'papp'],
+    kvallNu() && !kvallKlar() ? ['golv_duell', 'duell', T(['Tonight!', 'I kväll!']), () => visa('duell'), 'gul']
+      : ['golv_duell', 'duell', kortTid(nastaFredag()), () => visa('duell'), 'papp'],
+    bast ? ['golv_album', 'album', `${bast.n}/15`, () => visa('album', { e: bast.e }), 'papp'] : ['golv_album', 'album', `${albumAntal()}/75`, () => visa('album', { e: 0 }), 'papp'],
+  ];
+  chips.forEach(([id, ik, s, f, farg], i) => knapp(id, 4 + i * bw + 1, y, bw - 2, 16, s, f, { farg, ikon: textW(s) + 19 <= bw - 2 ? GR.ikon(ik) : null, nyp: 2 }));
 }
 const kanNagotByggas = () => ['skylt', 'hylla2', 'vitrin3', 'dekor', 'bord2', 'lampor', 'hylla3', 'vitrin4', 'hall'].some((k) => !byggt(k) && niva() >= ({ skylt: 1, hylla2: 3, vitrin3: 4, dekor: 4, bord2: 5, lampor: 6, hylla3: 7, vitrin4: 8, hall: 10 })[k] && S.mynt >= ({ skylt: 400, hylla2: 1500, vitrin3: 900, dekor: 2500, bord2: 3500, lampor: 5000, hylla3: 6000, vitrin4: 7000, hall: 25000 })[k]);
 function ritaHud(t) {
@@ -355,12 +387,9 @@ function ritaHud(t) {
   skriv(String(rk.niva), rx + 15, y + 4, { color: PAL.vit });
   stapel(rx + 15, y + 15, 50, 6, rk.del, PAL.gul2, PAL.plo3);
   zon('hud_rykte', rx - 2, y + 2, 70, 22, () => visa('rykte'));
-  // albumet och inställningarna
-  const ax = V.W - 70;
-  bild(GR.ikon('album'), ax, y + 7);
-  skriv(`${albumAntal()}/75`, ax + 15, y + 9, { color: PAL.vit, shadow: PAL.kontur });
-  zon('hud_album', ax - 2, y + 2, 46, 22, () => visa('album', { e: 0 }));
-  knapp('hud_install', V.W - 22, y + 4, 18, 18, '', () => visa('install'), { farg: 'plo', ikon: GR.ikon('install'), nyp: 3 });
+  // menyn (inställningar, guiden, språk, köp) med text
+  const ms = T(['Menu', 'Meny']), mw = Math.min(64, textW(ms) + 23);
+  knapp('hud_install', V.W - mw - 3, y + 3, mw, 20, ms, () => visa('install'), { farg: 'plo', ikon: GR.ikon('install'), nyp: 3 });
 }
 function ritaNav(t, y) {
   rect(0, y, V.W, V.H - y, PAL.plo4); rect(0, y, V.W, 1, PAL.plo1);
@@ -373,6 +402,7 @@ function ritaNav(t, y) {
     const s = T(namn);
     skriv(s, x + bw / 2, y + 20, { align: 'c', color: id === 'butik' ? PAL.vit : PAL.ink });
     if (id === 'oppna' && totaltLager() > 0) { const s2 = String(Math.min(99, totaltLager())), w = textW(s2) + 5; rect(x + bw - w - 2, y + 1, w, 9, PAL.kontur); rect(x + bw - w - 1, y + 2, w - 2, 7, PAL.ora2); skriv(s2, x + bw - 2 - w / 2, y + 2, { align: 'c', color: PAL.vit }); }
+    if (id === 'album') { const s2 = `${albumAntal()}/75`, w = textW(s2) + 5; rect(x + bw - w - 2, y + 1, w, 9, PAL.kontur); rect(x + bw - w - 1, y + 2, w - 2, 7, PAL.plo2); skriv(s2, x + bw - 2 - w / 2, y + 2, { align: 'c', color: PAL.vit }); }
     if (id === 'duell' && ((niva() >= 2 && !utmanareKlar()) || (kvallNu() && !kvallKlar()))) prick(x + bw - 6, y + 4);
   });
 }

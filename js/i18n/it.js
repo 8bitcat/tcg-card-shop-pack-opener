@@ -309,4 +309,12 @@ export default {
   "tr": "Türkçe",
   "id": "Bahasa Indonesia",
   "ms": "Bahasa Melayu",
+  "The shelves are empty. Tap Order to buy a box!": "Gli scaffali sono vuoti. Tocca Ordina e compra un box!",
+  "Buy": "Compra",
+  "Build": "Amplia",
+  "Top list": "Classifica",
+  "Menu": "Menu",
+  "Order!": "Ordina!",
+  "Take it!": "Prendilo!",
+  "Tonight!": "Stasera!",
 };

@@ -310,4 +310,12 @@ export default {
   "tr": "tr",
   "id": "id",
   "ms": "ms",
+  "The shelves are empty. Tap Order to buy a box!": "Rak kosong. Ketik Tempah dan beli sekotak!",
+  "Buy": "Beli",
+  "Build": "Bina",
+  "Top list": "Kedudukan",
+  "Menu": "Menu",
+  "Order!": "Tempah!",
+  "Take it!": "Ambil!",
+  "Tonight!": "Malam ini!",
 };
