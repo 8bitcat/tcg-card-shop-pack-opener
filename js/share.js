@@ -21,7 +21,7 @@ export function dragBild(id, kod) {
   const c = KORT[id], glans = c.sallsynt === 'legend' ? ['#fff4b0', '#f6d050', '#c8862a'] : ['#f4e0ff', '#c8a8f0', '#7a5cc8'];
   const liten = document.createElement('canvas'); liten.width = BW; liten.height = BH;
   const g = liten.getContext('2d'); g.imageSmoothingEnabled = false;
-  g.fillStyle = '#2c1d2e'; g.fillRect(0, 0, BW, BH);
+  g.fillStyle = '#4a2c1c'; g.fillRect(0, 0, BW, BH);
   // strålar bakom kortet
   const cx = BW / 2, cy = 74;
   for (let i = 0; i < 16; i++) {
@@ -32,10 +32,10 @@ export function dragBild(id, kod) {
   for (const [x, y] of [[14, 40], [104, 52], [22, 108], [98, 116], [60, 26]]) { g.fillStyle = '#fff8ec'; g.fillRect(x, y, 1, 1); g.fillStyle = glans[0]; g.fillRect(x - 1, y, 1, 1); g.fillRect(x + 1, y, 1, 1); g.fillRect(x, y - 1, 1, 1); g.fillRect(x, y + 1, 1, 1); }
   g.drawImage(GR.kortBild(id), cx - 24, cy - 32);
   text(g, T(['I pulled', 'Jag drog']), cx, 10, { align: 'c', color: '#e9dcc0' });
-  text(g, c.namn + '!', cx, 20, { align: 'c', color: glans[0], shadow: '#2c1d2e' });
+  text(g, c.namn + '!', cx, 20, { align: 'c', color: glans[0], shadow: '#4a2c1c' });
   text(g, T(SALLSYNT[c.sallsynt].namn), cx, 112, { align: 'c', color: SALLSYNT[c.sallsynt].farg });
   g.fillStyle = '#56321e'; g.fillRect(8, 126, BW - 16, 26); g.fillStyle = '#f6e6cf'; g.fillRect(9, 127, BW - 18, 24);
-  if (kod) text(g, T(['Friend code {0}', 'Kompiskod {0}'], kod), cx, 130, { align: 'c', color: '#2c1d2e' });
+  if (kod) text(g, T(['Friend code {0}', 'Kompiskod {0}'], kod), cx, 130, { align: 'c', color: '#4a2c1c' });
   text(g, 'TCG Card Shop', cx, kod ? 141 : 135, { align: 'c', color: '#a8402c' });
   const stor = document.createElement('canvas'); stor.width = BW * SK; stor.height = BH * SK;
   const sg = stor.getContext('2d'); sg.imageSmoothingEnabled = false; sg.drawImage(liten, 0, 0, stor.width, stor.height);

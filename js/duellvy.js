@@ -29,7 +29,7 @@ export function ritaDuell(t, dt) {
   for (let y = fy0; y < fy1; y += 3) for (let x = 6 + (y % 2) * 2; x < W - 6; x += 5) px(x, y, PAL.filt1);
   // motståndaren överst
   const mf = figur(DV.mot.look, 0, 0);
-  bild(mf, 8, top + 2);
+  bild(mf, 2, top - 2);
   skriv(DV.mot.namn, 28, top + 6, { color: PAL.vit, shadow: PAL.kontur });
   skriv(T(['Round {0}/{1}', 'Runda {0}/{1}'], D.runda, RUNDOR), W - 8, top + 6, { align: 'r', color: PAL.gul1, shadow: PAL.kontur });
   skriv(T(ELEMENT[DV.mot.e].namn), 28, top + 17, { color: ELEMENT[DV.mot.e].ramp[0] });

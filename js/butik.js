@@ -77,7 +77,7 @@ function steg(k, dt) {
     const v = Math.min(d, FART * dt);
     k.x += dx / d * v; k.y += dy / d * v;
     k.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 3) : (dy > 0 ? 0 : 1);
-    k.bild = 1 + (Math.floor(k.t * 6) % 2);
+    k.bild = 1 + (Math.floor(k.t * 11) % 8);   // Drömgårdens gångcykel: 8 rutor, 11 bilder/s
     return;
   }
   k.bild = 0;

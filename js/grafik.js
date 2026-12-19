@@ -17,7 +17,8 @@ const minns = (k, f) => { if (!cache.has(k)) cache.set(k, f()); return cache.get
 const duk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; };
 
 // konceptets palett
-const PLOMMON = '#2c1d2e', MALVA = '#7a4f6a', GRADDE = '#f6e6cf', GULD = '#f2b33d', ORANGE = '#d9643a', VIT = '#fff8ec';
+// kortens rygg och natthimmel i Drömgårdens lila ramp (Carl 2026-12-19: Drömgården-grafiken), inte konceptets plommon
+const PLOMMON = '#3a2058', MALVA = '#7a4ca8', GRADDE = '#f6e6cf', GULD = '#f2b33d', ORANGE = '#d9643a', VIT = '#fff8ec';
 
 // ---------- skissen: material per pixel, skuggning efter siluetten, sedan sel-out ----------
 // M(ramp, {flat, z}) ger ett material. Ramp = [ljus, bas, skugga, mörk]. Platta material (ögon, mönster) får ramp[0].
@@ -843,7 +844,7 @@ export function baksida(holo = false) {
   if (holo === 'stjarna') return stjarnRygg();
   return minns('b' + (holo ? 1 : 0), () => {
     const P = A().Pix(48, 64), hash = A().hash;
-    ram(P, ['#b886a6', '#7a4f6a', '#5c3a52', '#44283e', PLOMMON]);
+    ram(P, ['#e0b8f0', '#a874d0', '#7a4ca8', '#52307c', PLOMMON]);
     P.rect(3, 3, 42, 58, H('#a87020'));
     P.rect(4, 4, 40, 56, H(PLOMMON));
     for (let y = 4; y < 60; y++) for (let x = 4; x < 44; x++) {
@@ -879,7 +880,7 @@ export function silhuett(id) {
     P.canvas(cv);
     const [s, sg] = duk(40, 30);
     sg.drawImage(varelseFull(id), 0, 0);
-    sg.globalCompositeOperation = 'source-in'; sg.fillStyle = r[4] === PLOMMON ? '#54356e' : r[4]; sg.fillRect(0, 0, 40, 30);
+    sg.globalCompositeOperation = 'source-in'; sg.fillStyle = r[4] === PLOMMON ? '#52307c' : r[4]; sg.fillRect(0, 0, 40, 30);
     g.drawImage(s, 4, 4);
     text(g, '?', 24, 15, { align: 'c', color: r[1], shadow: PLOMMON });
     g.drawImage(elementIkon(c.e), 4, 54);

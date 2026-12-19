@@ -470,7 +470,7 @@ const RUTA = {
     const st = val.stamkund;
     rad(r.ix - 2, y, r.iw + 4, 52);
     if (st) {
-      bild(st.figur, r.ix + 1, y + 2);
+      bild(st.figur, r.ix - 3, y + 2);
       skriv(T(['{0} at the table', '{0} vid bordet'], st.namn), r.ix + 22, y + 4, { color: ink });
       skriv(T(['Plays {0}', 'Spelar {0}'], T(ELEMENT[st.e].namn)), r.ix + 22, y + 15, { color: ink2 });
       skriv(st.beloning, r.ix + 22, y + 26, { color: PAL.gul4 });
@@ -484,7 +484,7 @@ const RUTA = {
       skriv(T(['Daily challenger', 'Dagens utmanare']), r.ix + 22, y + 4, { color: PAL.ink3 });
       skriv(T(['Unlocks at reputation {0}', 'Låses upp vid rykte {0}'], 2), r.ix + 22, y + 15, { color: PAL.ora3 });
     } else {
-      bild(ut.figur, r.ix + 1, y + 2);
+      bild(ut.figur, r.ix - 3, y + 2);
       skriv(T(['Challenger: {0}', 'Utmanare: {0}'], ut.namn), r.ix + 22, y + 4, { color: ink });
       skriv(ut.tema, r.ix + 22, y + 15, { color: ink2 });
       skriv(T(['Prize: pack + {0}', 'Pris: paket + {0}'], tal(ut.mynt)), r.ix + 22, y + 26, { color: PAL.gul4 });

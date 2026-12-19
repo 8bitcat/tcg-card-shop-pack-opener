@@ -1,16 +1,16 @@
 // TCG Card Shop – ritytan, färgerna, paneler, knappar och pekskärmen.
 // Canvas i heltalsskala: en bildpunkt = V.S skärmpixlar, samma storlek överallt (Drömgården-stilen, pixelstil.md).
 // Stående, logisk bredd ca 200–250. Allt ritas på hela bildpunkter.
-// Formspråket är butikens: paneler som kortpapp i grädde med plommonram och guldhörn, band som ett plommonfärgat
-// prisband med guldkant och knappar som runda brickor med en läpp.
+// Formspråket är Drömgårdens: paneler som pergament i en brun träpärm med guldhörn (boken), band och skyltar i trä
+// och knappar som rundade plattor med en läpp.
 import { text, textW, wrap, LINE } from './font.js';
 
-// Drömgårdens ramper (ljus → mörk) och konceptets palett: plommon #2c1d2e, malva #7a4f6a, grädde #f6e6cf,
-// guld #f2b33d, orange #d9643a.
+// Drömgårdens ramper (ljus → mörk), grafikstilar/dromgarden (Carl 2026-12-19: «uppdatera grafiken till Drömgården-grafiken»).
+// Plommonfärgerna från konceptet är borta: «plo» är nu Drömgårdens trä (bokens pärm, band, skyltar) och «gr» pergamentet.
 export const PAL = {
   kontur: '#2a1c1e',
-  plo0: '#b98aa6', plo1: '#7a4f6a', plo2: '#5c3a52', plo3: '#43293e', plo4: '#2c1d2e',
-  gr0: '#fff8ec', gr1: '#f6e6cf', gr2: '#e8d2b0', gr3: '#d2b48a', gr4: '#a68660',
+  plo0: '#e8b878', plo1: '#c98e52', plo2: '#a46a3a', plo3: '#7c4a2a', plo4: '#4a2c1c',
+  gr0: '#fff4dc', gr1: '#f2e0b8', gr2: '#e0c890', gr3: '#c8a468', gr4: '#9c7a48',
   gul0: '#fff0a0', gul1: '#f6d050', gul2: '#f2b33d', gul3: '#c8862a', gul4: '#8a5a20',
   ora0: '#ffbc8c', ora1: '#f08a50', ora2: '#d9643a', ora3: '#a8442c', ora4: '#702a22',
   filt0: '#9ad67e', filt1: '#62ac5e', filt2: '#448a4c', filt3: '#2e6a3c', filt4: '#1f4a2e',
@@ -18,7 +18,7 @@ export const PAL = {
   sten0: '#d8d0c0', sten1: '#b0a898', sten2: '#8a8278', sten3: '#645e58', sten4: '#443e3c',
   bla0: '#b8e4f4', bla1: '#6cc4e4', bla2: '#3e92c8', bla3: '#2a64a0', bla4: '#1e3e6e',
   rod0: '#ff9a84', rod1: '#e8604c', rod2: '#c23e3a', rod3: '#8c2636',
-  ink: '#3a2430', ink2: '#6e5060', ink3: '#9a8090',
+  ink: '#52301e', ink2: '#7c5236', ink3: '#a8865e',
   vit: '#fff8ec', vit1: '#f0e4cc', vit2: '#d8c8ac',
   skugga: 'rgba(30,26,20,0.30)',
 };
@@ -76,38 +76,60 @@ export function skugga(cx, cy, rx, ry = Math.max(1, Math.round(rx * 0.4))) {
 // typ: 'papp' kortpapp i plommonram · 'plo' mörk plommonpanel (duellen, natt) · 'mork' halvgenomskinlig
 export function panel(x, y, w, h, typ = 'papp') {
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
-  if (typ === 'mork') { g.globalAlpha = 0.84; rect(x, y, w, h, PAL.plo4); g.globalAlpha = 1; rect(x, y, w, 1, PAL.plo2); rect(x, y + h - 1, w, 1, PAL.kontur); return; }
+  if (typ === 'mork') { g.globalAlpha = 0.84; rect(x, y, w, h, PAL.plo4); g.globalAlpha = 1; rect(x, y, w, 1, PAL.plo3); rect(x, y + h - 1, w, 1, PAL.kontur); return; }
   const mork = typ === 'plo';
+  // träpärmen: mörkbrun kant, ljus överkant och vänsterkant, skuggad underkant (ljus uppifrån vänster)
   rect(x + 2, y, w - 4, h, PAL.kontur); rect(x, y + 2, w, h - 4, PAL.kontur); rect(x + 1, y + 1, w - 2, h - 2, PAL.kontur);
-  rect(x + 2, y + 1, w - 4, h - 2, PAL.plo1); rect(x + 1, y + 2, w - 2, h - 4, PAL.plo1);
-  rect(x + 3, y + 1, w - 6, 1, PAL.plo0);
-  rect(x + 1, y + h - 3, w - 2, 1, PAL.plo2);
-  rect(x + 3, y + 3, w - 6, h - 7, PAL.kontur);
+  rect(x + 2, y + 1, w - 4, h - 2, PAL.plo2); rect(x + 1, y + 2, w - 2, h - 4, PAL.plo2);
+  rect(x + 3, y + 1, w - 6, 1, PAL.plo0); rect(x + 1, y + 3, 1, h - 7, PAL.plo1);
+  rect(x + 1, y + h - 3, w - 2, 1, PAL.plo3); rect(x + w - 2, y + 3, 1, h - 6, PAL.plo3);
+  // pergamentet (eller mörkt trä) med 1 bildpunkt mörkbrun kant, ljus överkant och mörk underkant
+  rect(x + 3, y + 3, w - 6, h - 7, mork ? PAL.kontur : PAL.plo4);
   rect(x + 4, y + 4, w - 8, h - 9, mork ? PAL.plo3 : PAL.gr1);
   rect(x + 4, y + 4, w - 8, 1, mork ? PAL.plo2 : PAL.gr0);
   rect(x + 4, y + h - 7, w - 8, 2, mork ? PAL.plo4 : PAL.gr2);
-  // guldhörn som på ett samlarkort
-  for (const [hx, hy, sx, sy] of [[x + 4, y + 4, 1, 1], [x + w - 5, y + 4, -1, 1], [x + 4, y + h - 6, 1, -1], [x + w - 5, y + h - 6, -1, -1]]) {
-    px(hx, hy, PAL.gul2); px(hx + sx, hy, PAL.gul2); px(hx, hy + sy, PAL.gul2); px(hx + sx * 2, hy, PAL.gul3); px(hx, hy + sy * 2, PAL.gul3);
+  if (!mork) {   // små hörnprydnader i pergamentet, som Drömgårdens rutor
+    for (const [hx, hy, sx, sy] of [[x + 6, y + 6, 1, 1], [x + w - 7, y + 6, -1, 1], [x + 6, y + h - 9, 1, -1], [x + w - 7, y + h - 9, -1, -1]]) {
+      px(hx, hy, PAL.gr3); px(hx + sx, hy, PAL.gr3); px(hx + sx * 2, hy, PAL.gr2); px(hx, hy + sy, PAL.gr3); px(hx, hy + sy * 2, PAL.gr2);
+    }
+  }
+  // guldhörn på pärmen, som på Drömgårdens bok
+  for (const [hx, hy, sx, sy] of [[x + 1, y + 1, 1, 1], [x + w - 2, y + 1, -1, 1], [x + 1, y + h - 3, 1, -1], [x + w - 2, y + h - 3, -1, -1]]) {
+    px(hx + sx, hy, PAL.gul1); px(hx, hy + sy, PAL.gul2); px(hx + sx, hy + sy, PAL.gul2); px(hx + sx * 2, hy, PAL.gul2); px(hx, hy + sy * 2, PAL.gul3);
   }
 }
-// ett band med rubrik (plommon med guldkant), centrerat
+// en bjälke av brädor i tra-rampen (HUD, verktygsraden, navigeringen): fogar mellan brädorna, ljus överkant, mörk underkant
+export function trabalk(x, y, w, h, mork = false) {
+  x = Math.round(x); y = Math.round(y);
+  const [l, b, s, m] = mork ? [PAL.plo2, PAL.plo3, PAL.plo4, PAL.kontur] : [PAL.plo1, PAL.plo2, PAL.plo3, PAL.plo4];
+  rect(x, y, w, h, b);
+  for (let yy = y + 7; yy < y + h - 1; yy += 8) { rect(x, yy, w, 1, s); rect(x, yy + 1, w, 1, l); }
+  for (let yy = y, r = 0; yy < y + h; yy += 8, r++) for (let xx = x + ((r * 23) % 37); xx < x + w; xx += 37) rect(xx, yy, 1, Math.min(7, y + h - yy), s);
+  rect(x, y, w, 1, l); rect(x, y + h - 1, w, 1, m);
+}
+// en liten pergamentlapp (HUD:ens mynt och rykte): 1 bildpunkt mörkbrun kant, ljus överkant, mörk underkant
+export function lapp(x, y, w, h) {
+  x = Math.round(x); y = Math.round(y);
+  rect(x + 1, y, w - 2, h, PAL.kontur); rect(x, y + 1, w, h - 2, PAL.kontur);
+  rect(x + 1, y + 1, w - 2, h - 2, PAL.gr1); rect(x + 1, y + 1, w - 2, 1, PAL.gr0); rect(x + 1, y + h - 3, w - 2, 2, PAL.gr2);
+}
+// ett band med rubrik: en träskylt i tra-rampen (Drömgårdens band), centrerat
 export function band(cx, y, s, f = PAL.plo2) {
   const w = textW(s) + 22, x = Math.round(cx - w / 2);
   rect(x - 6, y + 4, 7, 10, PAL.kontur); rect(x + w - 1, y + 4, 7, 10, PAL.kontur);
-  rect(x - 5, y + 5, 6, 8, PAL.plo3); rect(x + w - 1, y + 5, 6, 8, PAL.plo3);
+  rect(x - 5, y + 5, 6, 8, PAL.plo3); rect(x + w - 1, y + 5, 6, 8, PAL.plo3); rect(x - 5, y + 5, 6, 1, PAL.plo2); rect(x + w - 1, y + 5, 6, 1, PAL.plo2);
   px(x - 5, y + 9, PAL.kontur); px(x + w + 4, y + 9, PAL.kontur);
   rect(x + 1, y, w - 2, 16, PAL.kontur); rect(x, y + 1, w, 14, PAL.kontur);
   rect(x + 1, y + 1, w - 2, 14, f);
-  rect(x + 1, y + 1, w - 2, 1, PAL.gul1); rect(x + 1, y + 13, w - 2, 1, PAL.gul3);
-  rect(x + 2, y + 2, w - 4, 1, 'rgba(255,255,255,0.18)');
+  rect(x + 1, y + 1, w - 2, 1, PAL.plo0); rect(x + 1, y + 2, 1, 11, PAL.plo1); rect(x + 1, y + 13, w - 2, 1, PAL.plo3);
+  px(x + 3, y + 4, PAL.plo3); px(x + w - 4, y + 4, PAL.plo3); px(x + 3, y + 11, PAL.plo3); px(x + w - 4, y + 11, PAL.plo3);   // spikar
   text(g, s, cx, y + 4, { align: 'c', color: PAL.vit, shadow: PAL.plo4 });
 }
 
 // ---------- knappar: runda brickor med en läpp som försvinner när man trycker ----------
 const FARG = {
   gul: [PAL.gul0, PAL.gul2, PAL.gul4, PAL.ink], ora: [PAL.ora0, PAL.ora2, PAL.ora4, PAL.vit],
-  gron: [PAL.filt0, PAL.filt2, PAL.filt4, PAL.vit], plo: [PAL.plo0, PAL.plo1, PAL.plo4, PAL.vit],
+  gron: [PAL.filt0, PAL.filt2, PAL.filt4, PAL.vit], plo: [PAL.plo0, PAL.plo2, PAL.plo4, PAL.vit],
   bla: [PAL.bla0, PAL.bla2, PAL.bla4, PAL.vit], gra: [PAL.sten1, PAL.sten2, PAL.sten4, PAL.vit2],
   papp: [PAL.gr0, PAL.gr2, PAL.gr4, PAL.ink], rod: [PAL.rod0, PAL.rod2, PAL.rod3, PAL.vit],
 };
@@ -127,14 +149,14 @@ export function knappRita(x, y, w, h, s, o = {}) {
   if (o.ikon) {
     const iw = o.ikon.width, tw = s ? textW(s) + 3 : 0, x0 = Math.round(x + (w - iw - tw) / 2);
     g.drawImage(o.ikon, x0, Math.round(yy + (h - 2 - o.ikon.height) / 2));
-    if (s) text(g, s, x0 + iw + 3, ty, { color: tf, shadow: o.av ? null : 'rgba(0,0,0,0.22)' });
-  } else if (s) text(g, s, x + w / 2, ty, { align: 'c', color: o.av ? PAL.sten3 : tf, shadow: o.av ? null : 'rgba(0,0,0,0.22)' });
+    if (s) text(g, s, x0 + iw + 3, ty, { color: tf, shadow: o.av ? null : 'rgba(42,28,30,0.3)' });
+  } else if (s) text(g, s, x + w / 2, ty, { align: 'c', color: o.av ? PAL.sten3 : tf, shadow: o.av ? null : 'rgba(42,28,30,0.3)' });
 }
 export function stapel(x, y, w, h, del, f = PAL.gul2, bak = PAL.plo4) {
   rect(x, y, w, h, PAL.kontur); rect(x + 1, y + 1, w - 2, h - 2, bak);
   const fw = Math.round((w - 2) * Math.max(0, Math.min(1, del)));
   rect(x + 1, y + 1, fw, h - 2, f);
-  if (fw > 1) rect(x + 1, y + 1, fw, 1, 'rgba(255,255,255,0.35)');
+  if (fw > 1) rect(x + 1, y + 1, fw, 1, 'rgba(255,248,236,0.4)');
 }
 // en röd prick (något väntar)
 export function prick(x, y) { rect(x - 1, y - 2, 4, 6, PAL.kontur); rect(x - 2, y - 1, 6, 4, PAL.kontur); rect(x - 1, y - 1, 4, 4, PAL.ora2); px(x, y - 1, PAL.ora0); }

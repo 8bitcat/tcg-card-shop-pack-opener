@@ -3,17 +3,17 @@
 <script type="module">
 // Appikonen och startbilden ritas med spelets egna ritfunktioner (tools/ikon.mjs sparar dem).
 // Drömgården-stilen: ikonen är 128×128 bildpunkter som förstoras ×8 (startbilden ×16) med heltal och utan utjämning.
-// Motivet: det glänsande Inferno Roc sticker upp ur ett uppslitet paket mot plommonfärgade strålar.
+// Motivet: det glänsande Inferno Roc sticker upp ur ett uppslitet paket mot strålar i Drömgårdens vattenblå ramp (2026-12-19, Drömgården-grafiken).
 import * as GR from '../js/grafik.js';
 function motiv() {
   const N = 128, P = window.ARK.Pix(N, N);
-  // bakgrund: plommon med strålar i malva och en varm kärna
+  // bakgrund: strålar i vatten-rampen (ljus kärna → mörk kant), platta band utan gradient
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const dx = x - 64, dy = y - 44, a = Math.atan2(dy, dx), r = Math.hypot(dx, dy);
     const stråle = Math.floor((a + Math.PI) / (Math.PI / 8)) % 2 === 0;
-    let c = stråle ? 0x43293e : 0x2c1d2e;
-    if (r < 46) c = stråle ? 0x5c3a52 : 0x43293e;
-    if (r < 30) c = stråle ? 0x7a4f6a : 0x5c3a52;
+    let c = stråle ? 0x2a70b0 : 0x1e4c84;
+    if (r < 46) c = stråle ? 0x3e9ad0 : 0x2a70b0;
+    if (r < 30) c = stråle ? 0x6cc4e4 : 0x3e9ad0;
     P.px(x, y, c);
   }
   const k = document.createElement('canvas'); k.width = N; k.height = N; const g = k.getContext('2d');
@@ -39,7 +39,7 @@ function upp(src, skala, W, H, bg) {
   return k.toDataURL('image/png');
 }
 window.__ut = {
-  ikon: () => upp(motiv(), 8, 1024, 1024, '#2c1d2e'),
-  splash: () => upp(motiv(), 16, 2732, 2732, '#2c1d2e'),
+  ikon: () => upp(motiv(), 8, 1024, 1024, '#1e4c84'),
+  splash: () => upp(motiv(), 16, 2732, 2732, '#1e4c84'),
 };
 </script></body></html>

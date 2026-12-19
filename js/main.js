@@ -1,7 +1,7 @@
 // TCG Card Shop – start, bildrutan och allt som binder ihop butiken, paketöppningen, duellerna, rutorna, ljudet och appen.
 import { VERSION, WEB, APP_STORE_ID, BUNDLE, STATS_APP } from './config.js';
 import { T, tal } from './sprak.js';
-import { g, V, PAL, anpassa, rect, px, bild, panel, skriv, textW, wrap, LINE, knapp, zon, zonerKlara, pekskarm, zonAv, stapel, prick, skaka, senastTryckt } from './skarm.js';
+import { trabalk, lapp, g, V, PAL, anpassa, rect, px, bild, panel, skriv, textW, wrap, LINE, knapp, zon, zonerKlara, pekskarm, zonAv, stapel, prick, skaka, senastTryckt } from './skarm.js';
 import * as GR from './grafik.js';
 import { S, nySpelare, spara, markeraDag, speldagar, idag, ager, niva, rykte, geXp, geMynt, nyasteSerie, serieOppen, totaltLager,
   gavaKlar, taGava, laggTillKort, taBortKort, vitrinSalj, lekGiltig, bastaLeken, sidaKomplett, albumAntal, duellDag, fullBelonning,
@@ -470,7 +470,7 @@ function ritaButik(t) {
   ritaGolvrad(t, sy, h);
   // verktygsraden under HUD: bygg ut, kompisar, topplista (med text, rapporten u1)
   const ty = V.top + HUD_H;
-  rect(0, ty, V.W, TB_H, PAL.plo3); rect(0, ty + TB_H - 1, V.W, 1, PAL.plo2);
+  trabalk(0, ty, V.W, TB_H, true);
   const tw = Math.floor((V.W - 8) / VERKTYG.length);
   VERKTYG.forEach(([id, ik, namn, f], i) => {
     const s = T(namn), x = 4 + i * tw, w = tw - 2, med = textW(s) + 19 <= w;
@@ -546,24 +546,26 @@ function ritaGolvrad(t, sy, h) {
 const kanNagotByggas = () => ['skylt', 'hylla2', 'bitrade', 'vitrin3', 'dekor', 'bord2', 'lampor', 'hylla3', 'vitrin4', 'hall'].some((k) => !byggt(k) && niva() >= ({ skylt: 1, hylla2: 3, bitrade: 3, vitrin3: 4, dekor: 4, bord2: 5, lampor: 6, hylla3: 7, vitrin4: 8, hall: 10 })[k] && S.mynt >= ({ skylt: 400, hylla2: 1500, bitrade: 1200, vitrin3: 900, dekor: 2500, bord2: 3500, lampor: 5000, hylla3: 6000, vitrin4: 7000, hall: 25000 })[k]);
 function ritaHud(t) {
   const y = V.top;
-  rect(0, 0, V.W, y + HUD_H, PAL.plo4); rect(0, y + HUD_H - 1, V.W, 1, PAL.plo2);
-  // mynt
+  trabalk(0, 0, V.W, y + HUD_H);
+  // mynt och rykte på pergamentlappar, som Drömgårdens HUD
   const studs = t - G.myntStuds < 0.15 ? 2 : 0;
+  lapp(3, y + 3, 64, 20);
   bild(GR.ikon('mynt'), 6, y + 7 - studs);
-  skriv(tal(visatSaldo(t)), 21, y + 9 - studs, { color: studs ? PAL.vit : PAL.gul1, shadow: PAL.kontur });
+  skriv(tal(visatSaldo(t)), 21, y + 9 - studs, { color: studs ? PAL.ora2 : PAL.ink });
   zon('hud_mynt', 2, y + 2, 70, 22, () => visa('butik', { kalla: 'mynt' }));
   // rykte
   const rk = rykte(), rx = Math.round(V.W / 2 - 34);
+  lapp(rx - 3, y + 3, 72, 20);
   bild(GR.ikon('rykte'), rx, y + 4);
-  skriv(String(rk.niva), rx + 15, y + 4, { color: PAL.vit });
-  stapel(rx + 15, y + 15, 50, 6, rk.del, PAL.gul2, PAL.plo3);
+  skriv(String(rk.niva), rx + 15, y + 5, { color: PAL.ink });
+  stapel(rx + 15, y + 15, 50, 5, rk.del, PAL.gul2, PAL.gr3);
   zon('hud_rykte', rx - 2, y + 2, 70, 22, () => visa('rykte'));
   // menyn (inställningar, guiden, språk, köp) med text
   const ms = T(['Menu', 'Meny']), mw = Math.min(64, textW(ms) + 23);
   knapp('hud_install', V.W - mw - 3, y + 3, mw, 20, ms, () => visa('install'), { farg: 'plo', ikon: GR.ikon('install'), nyp: 3 });
 }
 function ritaNav(t, y) {
-  rect(0, y, V.W, V.H - y, PAL.plo4); rect(0, y, V.W, 1, PAL.plo1);
+  trabalk(0, y, V.W, V.H - y);
   const n = NAV.length, bw = Math.floor((V.W - 8) / n);
   NAV.forEach(([id, ik, namn, f], i) => {
     const x = 4 + i * bw;
