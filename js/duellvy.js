@@ -49,17 +49,21 @@ export function ritaDuell(t, dt) {
     const extra = { jag: (vis || []).filter((l) => l.b === b).map((l) => l.id) };
     const k = banKraft(D, b, extra);
     const ledJ = k.sj > k.sm, ledM = k.sm > k.sj;
-    bricka(x + bw / 2, mitt - 20, k.sm, ledM ? 'ora' : 'plo');
-    bricka(x + bw / 2, mitt + 10, k.sj, ledJ ? 'gul' : 'plo');
+    // efter Klar räknar bansiffrorna upp från förra värdet medan korten vänds (rapporten a3)
+    const ra = DV.fore && DV.vand ? Math.max(0, Math.min(1, (t - DV.vandT - 0.45) / 0.45)) : 1;
+    const visM = ra < 1 ? Math.round(DV.fore[b].sm + (k.sm - DV.fore[b].sm) * ra) : k.sm, visJ = ra < 1 ? Math.round(DV.fore[b].sj + (k.sj - DV.fore[b].sj) * ra) : k.sj;
+    bricka(x + bw / 2, mitt - 20, visM, ledM && ra >= 1 ? 'ora' : 'plo');
+    bricka(x + bw / 2, mitt + 10, visJ, ledJ && ra >= 1 ? 'gul' : 'plo');
     // vem som leder: en krona och ett ord vid den ledande siffran (rapporten u3/m4)
-    if (ledJ) krona(x + bw / 2 - Math.max(16, textW(String(k.sj)) + 8) / 2 - 13, mitt + 13);
-    if (ledM) krona(x + bw / 2 - Math.max(16, textW(String(k.sm)) + 8) / 2 - 13, mitt - 17);
+    if (ledJ && ra >= 1) krona(x + bw / 2 - Math.max(16, textW(String(k.sj)) + 8) / 2 - 13, mitt + 13);
+    if (ledM && ra >= 1) krona(x + bw / 2 - Math.max(16, textW(String(k.sm)) + 8) / 2 - 13, mitt - 17);
     const slut = D.laget === 'slut', lys = slut && Math.floor(t * 5) % 2 === 0;
     // motståndarens kort (ovanför linjen, från linjen och uppåt)
     D.mot.banor[b].forEach((id, i) => {
       const y = mitt - 24 - KH - i * LAP;
-      const nyss = DV.vand && DV.vand.mot.some((l) => l.id === id) && t - DV.vandT < 0.5;
-      if (nyss) bild(GR.baksida(false), bx, y); else kortMed(id, bx, y, k.mot[i], t);
+      // motståndarens nya kort vänds med samma rörelse som i paketet (rapporten a3): rygg 0,2 s, vändning 0,25 s
+      const va = DV.vand && DV.vand.mot.some((l) => l.id === id) ? (t - DV.vandT - 0.2) / 0.25 : 1, nyss = va < 1;
+      if (nyss) vandKort(id, bx + KB / 2, y, Math.max(0, va)); else kortMed(id, bx, y, k.mot[i], t);
       if (slut && ledM && lys) ram(bx, y, PAL.ora0);
       if (!nyss && DV.vald == null) zon(`info_m${b}_${i}`, bx, y, KB, KH, () => { DV.info = id; }, { ljud: 'tap' });
     });
@@ -125,7 +129,7 @@ export function ritaDuell(t, dt) {
   }
   // Klar-knappen
   if (D.laget === 'spel') {
-    knapp('duell_klar', W - kw - 6, hy - 5, kw, 22, D.runda === RUNDOR ? T(['Finish', 'Avsluta']) : T(['Done', 'Klar']), () => { DV.vald = null; DV.vand = klar(D); DV.vandT = t; H.ljud?.('flip'); H.runda?.(DV.vand); }, { farg: 'gul', ljud: null });
+    knapp('duell_klar', W - kw - 6, hy - 5, kw, 22, D.runda === RUNDOR ? T(['Finish', 'Avsluta']) : T(['Done', 'Klar']), () => { DV.vald = null; DV.fore = [0, 1, 2].map((b) => banKraft(D, b, { jag: D.lagda.filter((l) => l.b === b).map((l) => l.id) })); DV.vand = klar(D); DV.vandT = t; H.ljud?.('flip'); H.runda?.(DV.vand); }, { farg: 'gul', ljud: null });
     knapp('duell_regler', W - kw - 36, hy - 5, 26, 22, '?', () => H.regler?.(), { farg: 'plo' });
   }
 }
@@ -142,6 +146,13 @@ function coachSteg(D, kvar) {
     return { text, mal: 'kort', id };
   }
   return { text: D.runda === RUNDOR ? T(['Tap Finish. Win two lanes to win the duel!', 'Tryck på Avsluta. Vinn två banor så vinner du duellen!']) : T(['Tap Done. You both reveal your cards at the same time.', 'Tryck på Klar. Ni visar era kort samtidigt.']), mal: 'klar' };
+}
+// kortet vänds: rygg → smalt → framsida, i jämna bredder (samma som paketet)
+function vandKort(id, cx, y, a) {
+  const fram = a >= 0.5, del = fram ? (a - 0.5) * 2 : 1 - a * 2;
+  const bredd = Math.max(2, Math.round(KB / 2 * del) * 2);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(fram ? GR.kortBild(id) : GR.baksida(false), 0, 0, KB, KH, Math.round(cx - bredd / 2), y, bredd, KH);
 }
 function krona(x, y) {
   // 11×8: tre spetsar och ett band, guld med mörk kontur
