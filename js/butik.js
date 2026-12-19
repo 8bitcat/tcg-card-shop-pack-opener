@@ -9,6 +9,7 @@ import { utseende } from './figurer.js';
 export const B = { kunder: [], flyt: [], nasta: 2, nastaSamlare: 18, id: 1, paus: false };
 let H = {};
 export const butikHandelser = (h) => { H = h; };
+const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 const FART = 26;    // bildpunkter per sekund
 
 function nyKund(typ = 'kund', extra = {}) {
@@ -94,7 +95,7 @@ function borja(k, s) {
       if (!(S.lager[S.hyllor[k.hylla]] > 0)) { fyllHyllor(); if (S.lager[k.e] <= 0) k.e = S.hyllor[k.hylla]; }
       const e = S.hyllor[k.hylla];
       if (e !== k.e || e < 0 || S.lager[e] <= 0) {
-        k.bubbla = { typ: 'arg' }; S.kunderGick++;
+        k.bubbla = { typ: 'arg' }; S.kunderGick++; st8('kund_gick');   // rapporten p3
         { const be = totaltLager() === 0 ? bitradeBestall() : -1; if (be >= 0) H.bitrade?.(be); else H.tomHylla?.(k.e); }
         setTimeout(() => { k.bubbla = null; }, 1200);
         planUt(k);
@@ -113,6 +114,7 @@ function borja(k, s) {
       const r = salj(k.hylla, k.antal);
       k.iKo = false;
       if (r) {
+        if (S.lager[r.e] === 0) st8('hylla_tom');   // rapporten p3: kunden tog det sista paketet i serien
         k.bubbla = { typ: 'glad' }; setTimeout(() => { k.bubbla = null; }, 900);
         flyttext(L.disk.x + 20, L.disk.y - 4, '+' + r.summa, '#f6d050');
         const upp = geXp(XP.paket * r.antal);

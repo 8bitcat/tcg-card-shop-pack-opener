@@ -332,9 +332,10 @@ handlingar({
     uppdrag: () => { if (taUppdrag()) { ljud.spela('box'); st8('handelse_uppdrag'); toast(T(['Task done: a Glimmer pack!', 'Uppdraget klart: ett glanspaket!']), PAL.gul0); } },
     kop: () => { if (kopTemaPaket()) { ljud.spela('kassa'); st8('handelse_kop'); } else { skaka(senastTryckt()); ljud.spela('warn'); toast(T(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), PAL.ora0, { d: 4, kop: 'myntficka' }); } },
     uppdragNu, gavaKlar: temaGavaKlar },
-  visad: (namn) => {
+  visad: (namn, d) => {
     st8('ruta_' + namn);
-    if (namn === 'butik') st8('butik_oppnad');
+    // rapporten p3: varifrån butiken öppnades (nav = knappen Köp, mynt = myntsaldot uppe till vänster)
+    if (namn === 'butik') { st8('butik_oppnad'); st8('butik_oppnad_' + (d?.kalla || 'annat')); }
     if (namn === 'album') ljud.spela('page');
     if (namn === 'vanner') { vanner.lista(idag()).then((l) => { G.vanLista = (l?.vanner || []); }).catch(() => {}); synkaByten(); }
     if (namn === 'topp') { G.topp = null; vanner.topp(idag()).then((t) => { G.topp = t || { topp: [], cachad: true }; }).catch(() => { G.topp = { topp: [], cachad: true }; }); }
@@ -427,7 +428,7 @@ const NAV = [
   ['oppna', 'oppna', ['Open', 'Öppna'], () => oppnaNagot()],
   ['duell', 'duell', ['Duel', 'Duell'], () => visa('duell')],
   ['album', 'album', ['Album', 'Album'], () => visa('album', { e: Math.max(0, Math.min(5, nyasteSerie())) })],
-  ['butik', 'diamant', ['Buy', 'Köp'], () => visa('butik')],
+  ['butik', 'diamant', ['Buy', 'Köp'], () => visa('butik', { kalla: 'nav' })],
 ];
 const VERKTYG = [
   ['bygg', 'butik', ['Build', 'Bygg ut'], () => visa('bygg')],
@@ -535,7 +536,7 @@ function ritaHud(t) {
   const studs = t - G.myntStuds < 0.15 ? 2 : 0;
   bild(GR.ikon('mynt'), 6, y + 7 - studs);
   skriv(tal(visatSaldo(t)), 21, y + 9 - studs, { color: studs ? PAL.vit : PAL.gul1, shadow: PAL.kontur });
-  zon('hud_mynt', 2, y + 2, 70, 22, () => visa('butik'));
+  zon('hud_mynt', 2, y + 2, 70, 22, () => visa('butik', { kalla: 'mynt' }));
   // rykte
   const rk = rykte(), rx = Math.round(V.W / 2 - 34);
   bild(GR.ikon('rykte'), rx, y + 4);
