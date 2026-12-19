@@ -1,0 +1,20 @@
+// Prov (rapporten m6): samlarens bubbla studsar med ett mynt och lappen pekar på den.
+import { chromium } from 'playwright';
+import { startServer } from './serve.mjs';
+const PORT = 9400 + Math.floor(Math.random() * 300), srv = await startServer(PORT);
+const lang = process.argv[2] || 'sv';
+const br = await chromium.launch(); const pg = await br.newPage({ viewport: { width: 390, height: 844 } });
+const fel = []; pg.on('pageerror', (e) => fel.push(e.message));
+await pg.route('**/*.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
+await pg.addInitScript(() => { if (sessionStorage.getItem('x')) return; sessionStorage.setItem('x', 1);
+  localStorage.setItem('tcgcardshop.spar', JSON.stringify({ v: 1, mynt: 500, xp: 300, lager: [30, 0, 0, 0, 0], hyllor: [0, -1, -1, -1], bygg: {}, kort: { 0: 1, 9: 2 }, album: [0, 9], vitrin: [{ id: 9 }], lek: [0, 3, 6, 9, 12, 1, 4, 5], guide: { steg: 6, klar: true }, sessioner: 5, erbj: { ladaSedd: true, pase: true, hylla: true, parm: true, agare: true }, sett: { notisFragad: true } })); });
+await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}`);
+await pg.waitForFunction(() => window.__S);
+await pg.waitForTimeout(800);
+await pg.evaluate(async () => { while (window.__R.namn) window.__stang(); const m = await import('/js/butik.js'); m.B.nastaSamlare = 0.1; });
+await pg.evaluate(async () => { const m = await import('/js/butik.js'); window.__B = m.B; });
+const ok = await pg.waitForFunction(() => window.__B.kunder.some((k) => k.bubbla?.typ === 'bud'), null, { timeout: 40000 }).then(() => true, () => false);
+await pg.waitForTimeout(300); await pg.screenshot({ path: `shots/prov-bud-1-${lang}.png` });
+await pg.waitForTimeout(170); await pg.screenshot({ path: `shots/prov-bud-2-${lang}.png` });
+console.log(ok && !fel.length ? 'GODKÄNT' : 'UNDERKÄNT', fel);
+await br.close(); srv.close(); process.exit(ok ? 0 : 1);

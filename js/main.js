@@ -40,7 +40,7 @@ if (!S.sett.ab) { S.sett.ab = true; st8('ab_' + S.ab); spara(); }
 const G = { var: 'butik', toast: null, vanLista: [], topp: null, fler: [], info: '', duell: null, krok: null, tomT: 0, nivaKo: [] };
 window.__G = G; window.__S = S; window.__R = R; window.__O = O; window.__DV = DV; window.__B = B;
 const openUrl = (u) => { try { const Br = window.Capacitor?.Plugins?.Browser; if (Br?.open) Br.open({ url: u }); else window.open(u, '_blank'); } catch { window.open(u, '_blank'); } };
-function toast(s, f = PAL.vit) { G.toast = { s, f, t: performance.now() }; }
+function toast(s, f = PAL.vit, o = {}) { G.toast = { s, f, t: performance.now(), d: 2.6, ...o }; }
 
 // ---------- musiken ----------
 const kvallNu = (d = new Date()) => d.getDay() === 5 && d.getHours() >= 17;
@@ -136,7 +136,7 @@ butikHandelser({
   salt: (r, upp) => { if (G.var === 'butik') ljud.spela('kassa'); if (S.sald === 1) st8('forsta_forsaljning'); if (upp) { if (G.var === 'butik') nivaUpp(upp); else G.nivaKo.push(upp); } },
   bud: (k) => {
     if (k.bud.plats < 0) { visaBud(k); return; }
-    if (G.var === 'butik' && !oppen()) { ljud.spela('open'); toast(T(['A collector wants to buy a card. Tap the bubble!', 'En samlare vill köpa ett kort. Tryck på bubblan!']), PAL.gul0); }
+    if (G.var === 'butik' && !oppen()) { ljud.spela('open'); toast(T(['A collector wants to buy a card. Tap the bubble!', 'En samlare vill köpa ett kort. Tryck på bubblan!']), PAL.gul0, { k, d: 4.5 }); }
   },
 });
 
@@ -447,10 +447,17 @@ function ritaToast(nu) {
   const tt = G.toast;
   if (!tt) return;
   const a = (nu - tt.t) / 1000;
-  if (a > 2.6) { G.toast = null; return; }
+  if (a > tt.d) { G.toast = null; return; }
   const rader = Math.min(2, Math.ceil((textW(tt.s) + 20) / (V.W - 20)));
   const w = Math.min(V.W - 20, textW(tt.s) + 20), x = Math.round((V.W - w) / 2), y = (G.var === 'duell' ? V.top + 34 : V.H - V.bot - NAV_H - 16 - rader * 11) + Math.round(Math.max(0, 0.15 - a) * 60);
   panel(x, y, w, 10 + rader * 11, 'mork');
+  // lappen pekar på samlarens bubbla (rapporten m6): en prickad linje från lappen upp till bubblan
+  const bp = tt.k?.bubbla?.typ === 'bud' && G.var === 'butik' ? tt.k.bubblaPos : null;
+  if (bp && bp.y < y) {
+    const nx = Math.round(Math.max(x + 8, Math.min(x + w - 8, bp.x))), n = Math.max(1, Math.floor((y - bp.y) / 4)), fas = Math.floor(nu / 120) % 2;
+    for (let i = 1; i < n; i++) { if ((i + fas) % 2) continue; const f = i / n; rect(Math.round(nx + (bp.x - nx) * f), Math.round(y - (y - bp.y) * f), 2, 2, PAL.gul1); }
+    for (let i = 0; i < 3; i++) rect(nx - 2 + i, y - 1 - i, 5 - i * 2, 1, PAL.kontur);
+  }
   if (rader === 1) skriv(tt.s, V.W / 2, y + 6, { align: 'c', color: tt.f });
   else { const ord = tt.s.split(' '), half = Math.ceil(ord.length / 2); skriv(ord.slice(0, half).join(' '), V.W / 2, y + 5, { align: 'c', color: tt.f }); skriv(ord.slice(half).join(' '), V.W / 2, y + 16, { align: 'c', color: tt.f }); }
 }

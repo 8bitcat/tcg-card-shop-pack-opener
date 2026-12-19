@@ -231,13 +231,19 @@ function ritaKund(k, t, H) {
 }
 // pratbubbla: 'paket' (vill köpa e), 'glad', 'arg' (tom hylla), 'bud' (samlaren vill köpa ett kort, tryck)
 function ritaBubbla(cx, by, b, t, k, H) {
-  const w = 16, h = 13, x = Math.round(cx - w / 2), y = Math.round(by - h - (b.typ === 'bud' ? Math.floor(t * 3) % 2 : 0));
+  // samlarens bud (rapporten m6): större bubbla som studsar, med ett mynt i, så att den syns i butiken
+  const bud = b.typ === 'bud', w = bud ? 18 : 16, h = bud ? 16 : 13, x = Math.round(cx - w / 2), y = Math.round(by - h - (bud ? Math.round(Math.abs(Math.sin(t * 5)) * 4) : 0));
   rect(x + 1, y, w - 2, h, PAL.kontur); rect(x, y + 1, w, h - 2, PAL.kontur); rect(x + 1, y + 1, w - 2, h - 2, b.typ === 'bud' ? PAL.gul0 : PAL.vit);
   rect(x + 6, y + h, 3, 1, PAL.kontur); px(x + 7, y + h + 1, PAL.kontur); px(x + 7, y + h - 1, b.typ === 'bud' ? PAL.gul0 : PAL.vit);
   if (b.typ === 'paket') bild(miniPaket(b.e, 6, 8), x + 4, y + 1);
   else if (b.typ === 'glad') { rect(x + 5, y + 4, 1, 2, PAL.ink); rect(x + 10, y + 4, 1, 2, PAL.ink); rect(x + 5, y + 8, 6, 1, PAL.ink); px(x + 4, y + 7, PAL.ink); px(x + 11, y + 7, PAL.ink); }
   else if (b.typ === 'arg') { rect(x + 5, y + 4, 2, 1, PAL.ora3); rect(x + 9, y + 4, 2, 1, PAL.ora3); rect(x + 5, y + 9, 6, 1, PAL.ora3); px(x + 4, y + 10, PAL.ora3); px(x + 11, y + 10, PAL.ora3); }
-  else if (b.typ === 'bud') { rect(x + 7, y + 2, 2, 6, PAL.ora2); rect(x + 7, y + 9, 2, 2, PAL.ora2); zon('bud' + k.id, x - 6, y - 6, w + 12, h + 20, () => H.bud?.(k), { ljud: 'open', nyp: 6 }); }
+  else if (bud) {
+    g.drawImage(GR.ikon('mynt'), x + 3, y + 2);
+    if (Math.floor(t * 4) % 3 === 0) { px(x + 13, y + 2, PAL.vit); px(x + 12, y + 3, PAL.vit); px(x + 14, y + 3, PAL.vit); px(x + 13, y + 4, PAL.vit); }
+    k.bubblaPos = { x: x + w / 2, y: y + h + 2 };
+    zon('bud' + k.id, x - 6, y - 6, w + 12, h + 20, () => H.bud?.(k), { ljud: 'open', nyp: 6 });
+  }
   else if (b.typ === 'mynt') { const ik = GR.ikon('mynt'); g.drawImage(ik, x + 2, y + 1); }
 }
 function ritaVitrin(t, H) {
