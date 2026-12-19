@@ -29,5 +29,17 @@
 `node tools/prov.mjs sv` (huvudprovet) och prov-gradera, -turnering, -inred, -marknad, -exp, -handelse, -duell, -dela,
 -ficka, -skak, -matning, -erbj, -utseende och -pass. `node tools/i18n.mjs koll` visar 13 ✓.
 
-## Öppet
+## Väntar på
+- **Apple:** granskningen av 1.0. Inget annat väntar. Inget jobb ligger i byggkön eller på grafikkortet, och inga
+  bakgrundsskal eller vakter körs från den här sessionen.
+
+## Öppna frågor
 - `audio/` (otrackad) innehåller AI-ljud som inte är godkänt. Det går inte ut förrän Carl har sagt ja.
+- Inga andra frågor till Carl. De rekommenderade valen står i BESLUT.md.
+
+## Var bevisen finns
+- En rad per rapportdel i `BESLUT.md`, ett commit per del (`git log --oneline`).
+- Proven ligger i `tools/prov-*.mjs` och skärmbilderna i `shots/` (t.ex. `utseende-*`, `pass-*`).
+- Köpens granskningsbilder: `app/store/iap/`. Läget i App Store Connect: `node app/tools/asc-iap.mjs lista`
+  och `node app/tools/asc-app.mjs koll` (från `app/`).
+- Framsteget i tornet: `framsteg.mjs --lista` (34/35, p4 står som pågående).
