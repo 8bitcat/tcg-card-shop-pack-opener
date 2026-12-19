@@ -75,7 +75,7 @@ export const KOP = {
   myntficka: { namn: ['Coin Pocket', 'Myntficka'], text: ['2,500 coins for the wholesaler.', '2 500 mynt till grossisten.'], usd: '$0.99', forbruk: true, mynt: 2500 },
   myntpase: { namn: ['Coin Bag', 'Myntpåse'], text: ['8,000 coins for the wholesaler.', '8 000 mynt till grossisten.'], usd: '$2.99', forbruk: true, mynt: 8000, popular: true },
   glanshylla: { namn: ['Golden Shelf', 'Glanshyllan'], text: ['A golden shelf that brings 50% more customers, and a gold stand in the display case.', 'En guldhylla som ger 50 % fler kunder, och ett guldställ i vitrinen.'], usd: '$4.99' },
-  samlarparm: { namn: ['Collector Binder', 'Samlarpärmen'], text: ['The album shows where a missing card is found, holo card backs and 40,000 coins.', 'Albumet visar var ett saknat kort finns, holografiska kortryggar och 40 000 mynt.'], usd: '$7.99', mynt: 40000 },
+  samlarparm: { namn: ['Collector Binder', 'Samlarpärmen'], text: ['The album shows how rare each missing card is, holo card backs and 40,000 coins.', 'Albumet visar hur sällsynt varje saknat kort är, holografiska kortryggar och 40 000 mynt.'], usd: '$7.99', mynt: 40000 },
   butiksagare: { namn: ['Shop Owner', 'Butiksägaren'], text: ['The Golden Shelf, double income forever, the tournament hall now and 60,000 coins.', 'Glanshyllan, dubbla intäkter för alltid, turneringshallen direkt och 60 000 mynt.'], usd: '$11.99', mynt: 60000, basta: true },
   myntkista: { namn: ['Coin Chest', 'Myntkistan'], text: ['100,000 coins. Build the whole shop at once.', '100 000 mynt. Bygg ut hela butiken på en gång.'], usd: '$19.99', forbruk: true, mynt: 100000 },
 };

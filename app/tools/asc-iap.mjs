@@ -1,4 +1,4 @@
-// TCG Card Shops köp i App Store Connect via App Store Connect API – kopierad från combhollow-hive 2026-12-18.
+// TCG Card Shops köp i App Store Connect via App Store Connect API – kopierad från Burrowbright 2026-12-19.
 // Priser i USD med USA som basland (Apple räknar om övriga länder), samma som js/data.js KOP (BESLUT.md 18 dec).
 // Alla länder utom Kina. Spelets sida: js/data.js (KOP) + js/shop.js. Namn och text: tools/i18n/butik-*.json.
 // Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut. Verktyget skickar aldrig in något
@@ -17,7 +17,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6849284116';   // TCG Card Shop: Pack Opener
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, 1242×2208 (node tools/storebilder.mjs iap)
-const REVIEW = "Open the shop with the Shop tab (second of the four tabs at the bottom of the village screen). Whole Burrow Bundle (one-time): everything in the three bundles below in one purchase. Digger's Crate (one-time, starter pack): the beetle friend Glowy, 1,500 glimmer and one extra upgrade pick in every dive; it is also offered once, from the third session, for 72 hours. Double Mushroom Shed (one-time): the mushroom shed grows glimmer twice as fast and holds twice as much. Crystal Drill (one-time): a new drill with five upgrade steps in the Smithy (Smithy building > Crystal Drill); every hit splits into shards. Treasure Chest (consumable): 40,000 glimmer. Glimmer Pouch (consumable): 2,000 glimmer. Glimmer is spent in Grandma's Kitchen and the Smithy. Everything in the game can also be earned by playing. No ads, no loot boxes, no random rewards for money. Restore purchases is at the bottom of the shop and in Settings (gear, top right).";
+const REVIEW = "Open the shop with the Shop button (far right of the five buttons at the bottom of the shop screen); the coin counter at the top left also opens it. Starter Box (one-time, starter pack): 10,000 coins, one extra display case slot and a shiny album cover; it is also offered once after the first won duel, from the third session, for 72 hours. Coin Pocket (consumable): 2,500 coins. Coin Bag (consumable): 8,000 coins. Golden Shelf (one-time): a fourth, golden shelf in the shop that brings 50% more customers. Collector Binder (one-time): the album shows the rarity of missing cards, holographic card backs and 40,000 coins. Shop Owner (one-time): the Golden Shelf, double income from all sales forever, the tournament hall and 60,000 coins. Coin Chest (consumable): 100,000 coins. Coins are spent at the wholesaler (boxes of packs) and on shop upgrades. Card packs are only bought with in-game coins, never with real money, and the odds are shown before opening (Rare 70%, Shiny 22%, Legendary 8% for the last card). Everything can also be earned by playing. No ads, no loot boxes for money. Restore purchases is at the bottom of the shop and in Settings (gear, top right).";
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -51,12 +51,13 @@ const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; thr
 // ---------- köpen (1.0, 2026-12-18; innehållet som i js/data.js KOP). Namn ≤ 30, beskrivning ≤ 45 tecken. ----------
 const PFX = 'io.eightbitcat.tcgcardshoppackopener.';
 const PRODUKTER = [
-  { sku: PFX + 'allt', typ: 'NON_CONSUMABLE', usd: 12.99, loc: { 'en-US': ["Whole Burrow Bundle", "Every bundle: Glowy, shed, drill"], sv: ["Hela grytet", "Alla paket: Glödis, bod och borr"] } },
-  { sku: PFX + 'gravarlada', typ: 'NON_CONSUMABLE', usd: 1.99, loc: { 'en-US': ["Digger's Crate", "Glowy, 1,500 glimmer, extra pick"], sv: ["Grävarlådan", "Glödis, 1 500 glimmer, extra val"] } },
-  { sku: PFX + 'dubbelbod', typ: 'NON_CONSUMABLE', usd: 4.99, loc: { 'en-US': ["Double Mushroom Shed", "The shed grows twice as fast"], sv: ["Dubbel svampbod", "Boden odlar dubbelt så fort"] } },
-  { sku: PFX + 'kristallborr', typ: 'NON_CONSUMABLE', usd: 7.99, loc: { 'en-US': ["Crystal Drill", "A new drill with five upgrades"], sv: ["Kristallborren", "En ny borr med fem steg"] } },
-  { sku: PFX + 'skattkista', typ: 'CONSUMABLE', usd: 19.99, loc: { 'en-US': ["Treasure Chest", "40,000 glimmer"], sv: ["Skattkistan", "40 000 glimmer"] } },
-  { sku: PFX + 'glimmerpung', typ: 'CONSUMABLE', usd: 0.99, loc: { 'en-US': ["Glimmer Pouch", "2,000 glimmer"], sv: ["Glimmerpung", "2 000 glimmer"] } },
+  { sku: PFX + 'startlada', typ: 'NON_CONSUMABLE', usd: 1.99, loc: { 'en-US': ['Starter Box', '10,000 coins, display slot, album cover'], sv: ['Startlådan', '10 000 mynt, vitrinplats och albumomslag'] } },
+  { sku: PFX + 'myntficka', typ: 'CONSUMABLE', usd: 0.99, loc: { 'en-US': ['Coin Pocket', '2,500 coins for the wholesaler'], sv: ['Myntficka', '2 500 mynt till grossisten'] } },
+  { sku: PFX + 'myntpase', typ: 'CONSUMABLE', usd: 2.99, loc: { 'en-US': ['Coin Bag', '8,000 coins for the wholesaler'], sv: ['Myntpåse', '8 000 mynt till grossisten'] } },
+  { sku: PFX + 'glanshylla', typ: 'NON_CONSUMABLE', usd: 4.99, loc: { 'en-US': ['Golden Shelf', 'A golden shelf: 50% more customers'], sv: ['Glanshyllan', 'En guldhylla: 50 % fler kunder'] } },
+  { sku: PFX + 'samlarparm', typ: 'NON_CONSUMABLE', usd: 7.99, loc: { 'en-US': ['Collector Binder', 'Album hints, holo backs, 40,000 coins'], sv: ['Samlarpärmen', 'Albumtips, holokortryggar, 40 000 mynt'] } },
+  { sku: PFX + 'butiksagare', typ: 'NON_CONSUMABLE', usd: 11.99, loc: { 'en-US': ['Shop Owner', 'Double income, hall, shelf, 60,000'], sv: ['Butiksägaren', 'Dubbla intäkter, hall, hylla, 60 000'] } },
+  { sku: PFX + 'myntkista', typ: 'CONSUMABLE', usd: 19.99, loc: { 'en-US': ['Coin Chest', '100,000 coins'], sv: ['Myntkistan', '100 000 mynt'] } },
 ];
 // 1.2: köpens namn och text på de övriga 13 språken ur tools/i18n/butik-<id>.json
 {

@@ -1,64 +1,70 @@
-# Burrowbright – den svenska App Store-sidan (sv)
+# TCG Card Shop: Pack Opener – den svenska App Store-sidan (sv)
 
-Läses av `node asc/asc-app.mjs` (kodblocken under varje fet rubrik). Huvudspråket är engelska i `app/appstore-en.md`.
+Läses av `node app/tools/asc-app.mjs` (kodblocken under varje fet rubrik). Huvudspråket är engelska i `app/appstore-en.md`.
 
 **Name** (högst 30)
 ```
-Burrowbright: Grävroguelite
+TCG Card Shop: Pack Opener
 ```
 
 **Subtitle** (högst 30)
 ```
-Mullvad mot mörkret i grottan
+Öppna paket, samla, duellera
 ```
 
 **Promotional Text** (högst 170)
 ```
-Mörkret har vaknat under ängen. Led mullvaden Pim genom tolv glödande lager, välj en ny kraft på varje nivå och besegra varje lagers vakt.
+Driv din egen kortbutik vid hamnen. Riv upp paket, jaga de glänsande korten, sälj till samlare och vinn fredagens duellkväll med din bästa lek.
 ```
 
 **Description** (högst 4 000)
 ```
-Under ängen Burrowbright har mörkret vaknat, och det kryper uppåt mot mullvadsbyn. Du är Pim, byns minsta grävare, med en spräcklig pannlampa och en borr som går att bygga om. Varje dykning når lite djupare.
+Välkommen till Wickport Cards, en mysig liten kortbutik vid hamnen, och den är din. Fyll hyllorna med paket av Glimmerbeasts, kortspelet som hela stan pratar om, och gör butiken till det bästa stället att samla och duellera på.
 
-DRA FÖR ATT GRÄVA, BORREN GÖR RESTEN
-Dra var som helst med en tumme för att flytta Pim. Borren slår mot närmaste kryp av sig själv, och lampans ljuscirkel håller mörkret borta. Samla glimmer som fyller stapeln, och välj en av tre uppgraderingar på varje ny nivå: Taggrötter, Kiselslunga, Jordskalv, Gnistmalar, Kristallskärvor och mer.
+RIV UPP PAKET
+Tryck på ett paket för att riva upp det och vänd korten ett i taget. Varje paket har fem kort, och det sista kan glänsa. Blir det Sällsynt, Glans eller Legendariskt? Oddsen står alltid på paketet.
 
-TOLV LAGER, FYRA VAKTER
-Rotgångarna, Kristallgrottorna, Lyssvampsgrottan och till sist Den glödande kärnan. När tiden tar slut kommer lagrets vakt: en jättemask som gräver sig under dig, en glitterspindel som kastar skärvor, en svampjätte och Glödkungen. Besegra den och gräv djupare, eller vänd hem med fynden.
+DRIV BUTIKEN
+Beställ lådor hos grossisten, ställ en serie på varje hylla och sätt priset. Kunderna kommer in, tittar och betalar i kassan, och butiken säljer vidare medan du är borta. Bygg fler hyllor, affischer, lampor, ett andra spelbord och till sist en turneringshall.
 
-BYGG UT BYN
-Hemma köper glimret bestående förbättringar i Mormors kök, nya borrar i Smedjan och skalbaggsvänner i Skalbaggsstallet. Svampboden odlar glimmer medan du är borta. Lagerkartan visar varje lager du har tänt och nästa vakt som väntar längre ner.
+SÄLJ TILL SAMLARE
+Ställ dina bästa kort i vitrinen. Samlare kommer in och lägger bud. Ta de 300 mynten, eller behåll det glänsande kortet till albumet och leken? Du bestämmer.
 
-EN NY GROTTA VARJE DAG
-Dagens dykning är samma grotta för alla, med en topplista för veckan. Dagens gåva med sju kort och en förlåtande svit: missar du en dag räknas den ändå. Nya skalbaggsvänner kommer vid 3, 7 och 14 dagar i rad.
+DUELLERA I TRE BANOR
+Bygg en lek med åtta kort och utmana stamkunderna vid spelbordet. Lägg kort i tre banor under tre snabba rundor, använd de fem elementen (Eld, Mossa, Storm, Tidvatten och Skugga) och vinn två banor för att vinna duellen. En ny utmanare kommer varje dag, och varje fredagskväll har butiken duellkväll: vinn tre i rad och få en hel låda paket.
 
-GRÄV MED KOMPISAR
-Byt sexsiffriga kompiskoder och se hur djupt dina kompisar kom i dagens dykning. Inga konton, ingen chatt.
+FYLL ALBUMET
+75 egna varelser i fem serier, från den lilla Ember Newt till den legendariska Inferno Drake. Varje full albumsida ger en belöning från samlarklubben.
 
-Varm, handgjord pixelgrafik, musik och ljud gjorda för spelet, och korta dykningar som passar en kaffepaus.
+ETT GRATISPAKET VARJE DAG
+Ett nytt gratispaket väntar på disken varje dag, med större gåvor under veckan och en förlåtande svit.
 
-Gratis att spela, utan reklam, utan energitimer och utan spårning. Hela grottan går att klara utan att betala. Frivilliga köp: Grävarlådan, Dubbel svampbod, Kristallborren, Hela grytet och glimmerpaket.
+SPELA MED KOMPISAR
+Byt en sexsiffrig kompiskod och se vem som vinner flest dueller den här veckan på topplistan. Inga konton och ingen chatt.
 
-15 språk: svenska, engelska, tyska, franska, spanska, italienska, portugisiska, nederländska, danska, norska, finska, polska, turkiska, indonesiska och malajiska.
+Varm handgjord pixelgrafik, mysig butiksmusik och korta pass som passar en kaffepaus.
+
+Gratis att spela, utan reklam, utan energitimer och utan spårning. Paket köps bara med mynt som du tjänar i butiken, och alla kort går att få genom att spela. Valfria köp: Startlådan, Glanshyllan, Samlarpärmen, Butiksägaren och myntpaket.
+
+15 språk: engelska, svenska, tyska, franska, spanska, italienska, portugisiska, nederländska, danska, norska, finska, polska, turkiska, indonesiska och malajiska.
 ```
 
 **Keywords** (högst 100, komma utan mellanslag)
 ```
-survivors,roguelike,mullvad,grotta,gräva,pixel,äventyr,action,arkad,hjälte,dungeon,gruva,offline
+samlarkort,kortspel,paket,samla,kortbutik,butik,duell,booster,glans,holo,tycoon,simulator,album
 ```
 
 **What's New**
 ```
-Den första dykningen i Burrowbright. Välkommen, Pim!
+Butiken har öppnat! Välkommen till Wickport Cards.
 ```
 
 **Support URL**
 ```
-https://8bitcat.github.io/burrowbright-dig-roguelite/support.html
+https://8bitcat.github.io/tcg-card-shop-pack-opener/support.html
 ```
 
 **Marketing URL**
 ```
-https://8bitcat.github.io/burrowbright-dig-roguelite/
+https://8bitcat.github.io/tcg-card-shop-pack-opener/
 ```

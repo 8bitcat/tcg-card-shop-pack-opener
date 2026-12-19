@@ -1,0 +1,1242 @@
+[
+ {
+  "en": "Low",
+  "sv": "Lågt"
+ },
+ {
+  "en": "Fair",
+  "sv": "Lagom"
+ },
+ {
+  "en": "High",
+  "sv": "Högt"
+ },
+ {
+  "en": "Shop sign",
+  "sv": "Skylt i fönstret"
+ },
+ {
+  "en": "+15% customers.",
+  "sv": "+15 % kunder."
+ },
+ {
+  "en": "Second shelf",
+  "sv": "Hylla 2"
+ },
+ {
+  "en": "Sell two series at once.",
+  "sv": "Sälj två serier samtidigt."
+ },
+ {
+  "en": "Display slot 3",
+  "sv": "Vitrinplats 3"
+ },
+ {
+  "en": "One more card for collectors.",
+  "sv": "Ett kort till för samlarna."
+ },
+ {
+  "en": "Posters and plants",
+  "sv": "Affischer och växter"
+ },
+ {
+  "en": "+20% customers.",
+  "sv": "+20 % kunder."
+ },
+ {
+  "en": "Second game table",
+  "sv": "Spelbord 2"
+ },
+ {
+  "en": "+10% customers and more duelists.",
+  "sv": "+10 % kunder och fler duellanter."
+ },
+ {
+  "en": "Warm lamps",
+  "sv": "Varma lampor"
+ },
+ {
+  "en": "Third shelf",
+  "sv": "Hylla 3"
+ },
+ {
+  "en": "Sell three series at once.",
+  "sv": "Sälj tre serier samtidigt."
+ },
+ {
+  "en": "Display slot 4",
+  "sv": "Vitrinplats 4"
+ },
+ {
+  "en": "Tournament hall",
+  "sv": "Turneringshall"
+ },
+ {
+  "en": "+25% customers and double Duel Night prizes.",
+  "sv": "+25 % kunder och dubbla priser på duellkvällen."
+ },
+ {
+  "en": "Daily challenger",
+  "sv": "Dagens utmanare"
+ },
+ {
+  "en": "Starter Box",
+  "sv": "Startlådan"
+ },
+ {
+  "en": "10,000 coins, an extra display slot and a shiny album cover.",
+  "sv": "10 000 mynt, en extra vitrinplats och ett glansomslag till albumet."
+ },
+ {
+  "en": "Coin Pocket",
+  "sv": "Myntficka"
+ },
+ {
+  "en": "2,500 coins for the wholesaler.",
+  "sv": "2 500 mynt till grossisten."
+ },
+ {
+  "en": "Coin Bag",
+  "sv": "Myntpåse"
+ },
+ {
+  "en": "8,000 coins for the wholesaler.",
+  "sv": "8 000 mynt till grossisten."
+ },
+ {
+  "en": "Golden Shelf",
+  "sv": "Glanshyllan"
+ },
+ {
+  "en": "A golden shelf that brings 50% more customers, and a gold stand in the display case.",
+  "sv": "En guldhylla som ger 50 % fler kunder, och ett guldställ i vitrinen."
+ },
+ {
+  "en": "Collector Binder",
+  "sv": "Samlarpärmen"
+ },
+ {
+  "en": "The album shows how rare each missing card is, holo card backs and 40,000 coins.",
+  "sv": "Albumet visar hur sällsynt varje saknat kort är, holografiska kortryggar och 40 000 mynt."
+ },
+ {
+  "en": "Shop Owner",
+  "sv": "Butiksägaren"
+ },
+ {
+  "en": "The Golden Shelf, double income forever, the tournament hall now and 60,000 coins.",
+  "sv": "Glanshyllan, dubbla intäkter för alltid, turneringshallen direkt och 60 000 mynt."
+ },
+ {
+  "en": "Coin Chest",
+  "sv": "Myntkistan"
+ },
+ {
+  "en": "100,000 coins. Build the whole shop at once.",
+  "sv": "100 000 mynt. Bygg ut hela butiken på en gång."
+ },
+ {
+  "en": "No bonus",
+  "sv": "Ingen bonus"
+ },
+ {
+  "en": "Cost 1: +1",
+  "sv": "Kostnad 1: +1"
+ },
+ {
+  "en": "One card each",
+  "sv": "Ett kort var"
+ },
+ {
+  "en": "jag",
+  "sv": "mot"
+ },
+ {
+  "en": "Round {0}/{1}",
+  "sv": "Runda {0}/{1}"
+ },
+ {
+  "en": "Energy",
+  "sv": "Energi"
+ },
+ {
+  "en": "Cost {0}, power {1}",
+  "sv": "Kostnad {0}, kraft {1}"
+ },
+ {
+  "en": "Finish",
+  "sv": "Avsluta"
+ },
+ {
+  "en": "Done",
+  "sv": "Klar"
+ },
+ {
+  "en": "Welcome to your own card shop in Wickport! A free pack of Glimmerbeasts is waiting on the counter. Tap it.",
+  "sv": "Välkommen till din egen kortbutik i Wickport! Ett gratispaket Glimmerbeasts väntar på disken. Tryck på det."
+ },
+ {
+  "en": "paket",
+  "sv": "hog"
+ },
+ {
+  "en": "Tap the pack to tear it open, then tap to flip the cards one by one. The last card is the special one!",
+  "sv": "Tryck på paketet för att riva upp det och tryck sedan för att vända korten ett i taget. Det sista kortet är det speciella!"
+ },
+ {
+  "en": "bud_salj",
+  "sv": "bud_nej"
+ },
+ {
+  "en": "A collector wants your shiny card! Sell it for coins, or keep it for your album and your deck. You choose.",
+  "sv": "En samlare vill ha ditt glänsande kort! Sälj det för mynt, eller behåll det till albumet och leken. Du väljer."
+ },
+ {
+  "en": "Customers buy packs from your shelves. Tap Order to visit the wholesaler.",
+  "sv": "Kunderna köper paket från dina hyllor. Tryck på Beställ för att gå till grossisten."
+ },
+ {
+  "en": "Order a box of the Ember Series. It goes straight onto your shelf, and customers start buying.",
+  "sv": "Beställ en låda av Glödserien. Den hamnar direkt på hyllan, och kunderna börjar köpa."
+ },
+ {
+  "en": "Regulars wait at the game table. Tap Duel to challenge one and win packs and coins!",
+  "sv": "Stamkunder väntar vid spelbordet. Tryck på Duell för att utmana en och vinna paket och mynt!"
+ },
+ {
+  "en": "Skip guide",
+  "sv": "Hoppa över"
+ },
+ {
+  "en": "Fire",
+  "sv": "Eld"
+ },
+ {
+  "en": "Ember Series",
+  "sv": "Glödserien"
+ },
+ {
+  "en": "Moss",
+  "sv": "Mossa"
+ },
+ {
+  "en": "Moss Series",
+  "sv": "Mosserien"
+ },
+ {
+  "en": "Storm",
+  "sv": "Storm"
+ },
+ {
+  "en": "Storm Series",
+  "sv": "Stormserien"
+ },
+ {
+  "en": "Tide",
+  "sv": "Tidvatten"
+ },
+ {
+  "en": "Tide Series",
+  "sv": "Tidvattenserien"
+ },
+ {
+  "en": "Shadow",
+  "sv": "Skugga"
+ },
+ {
+  "en": "Shadow Series",
+  "sv": "Skuggserien"
+ },
+ {
+  "en": "Lone hunter",
+  "sv": "Ensam jägare"
+ },
+ {
+  "en": "+2 if it is alone on your side of the lane.",
+  "sv": "+2 om det är ensamt på din sida av banan."
+ },
+ {
+  "en": "Sturdy",
+  "sv": "Stadig"
+ },
+ {
+  "en": "A strong body. No special trick.",
+  "sv": "En stark kropp. Inget extra knep."
+ },
+ {
+  "en": "Wise friend",
+  "sv": "Vis vän"
+ },
+ {
+  "en": "+1 to your other card in the same lane.",
+  "sv": "+1 till ditt andra kort i samma bana."
+ },
+ {
+  "en": "Deep current",
+  "sv": "Djup ström"
+ },
+ {
+  "en": "+2 in the middle lane.",
+  "sv": "+2 i mittenbanan."
+ },
+ {
+  "en": "Trickster",
+  "sv": "Skojare"
+ },
+ {
+  "en": "-1 to the strongest enemy card in the lane.",
+  "sv": "-1 på det starkaste motståndarkortet i banan."
+ },
+ {
+  "en": "Common",
+  "sv": "Vanlig"
+ },
+ {
+  "en": "Uncommon",
+  "sv": "Ovanlig"
+ },
+ {
+  "en": "Rare",
+  "sv": "Sällsynt"
+ },
+ {
+  "en": "Shiny",
+  "sv": "Glans"
+ },
+ {
+  "en": "Legendary",
+  "sv": "Legendarisk"
+ },
+ {
+  "en": "The wholesaler now sells the {0}! New cards, new customers.",
+  "sv": "Grossisten säljer nu {0}! Nya kort och nya kunder."
+ },
+ {
+  "en": "New: {0}!",
+  "sv": "Nytt: {0}!"
+ },
+ {
+  "en": "Word is spreading in Wickport. More customers find your shop.",
+  "sv": "Ryktet sprids i Wickport. Fler kunder hittar din butik."
+ },
+ {
+  "en": "Reputation {0}!",
+  "sv": "Rykte {0}!"
+ },
+ {
+  "en": "Album page complete!",
+  "sv": "Albumsidan är komplett!"
+ },
+ {
+  "en": "All 15 cards of the {0}! The collectors' club pays you {1} coins.",
+  "sv": "Alla 15 kort i {0}! Samlarklubben betalar dig {1} mynt."
+ },
+ {
+  "en": "A customer wanted the {0}, but the shelf is empty!",
+  "sv": "En kund ville ha {0}, men hyllan är tom!"
+ },
+ {
+  "en": "A collector wants to buy a card. Tap the bubble!",
+  "sv": "En samlare vill köpa ett kort. Tryck på bubblan!"
+ },
+ {
+  "en": "Win: a pack + {0}",
+  "sv": "Vinst: ett paket + {0}"
+ },
+ {
+  "en": "Win: {0} coins",
+  "sv": "Vinst: {0} mynt"
+ },
+ {
+  "en": "Plays {0}, tougher than the regulars",
+  "sv": "Spelar {0}, tuffare än stamkunderna"
+ },
+ {
+  "en": "{0} d {1} h",
+  "sv": "{0} d {1} h"
+ },
+ {
+  "en": "You need at least 3 cards. Open a pack!",
+  "sv": "Du behöver minst 3 kort. Öppna ett paket!"
+ },
+ {
+  "en": "{0} shakes your hand. \"Good game! Again tomorrow?\"",
+  "sv": "{0} skakar din hand. «Bra spelat! Igen i morgon?»"
+ },
+ {
+  "en": "Next regular",
+  "sv": "Nästa stamkund"
+ },
+ {
+  "en": "You beat today's challenger!",
+  "sv": "Du slog dagens utmanare!"
+ },
+ {
+  "en": "Duel Night champion! The whole shop cheers.",
+  "sv": "Duellkvällens mästare! Hela butiken jublar."
+ },
+ {
+  "en": "Next duel",
+  "sv": "Nästa duell"
+ },
+ {
+  "en": "{0} of 3 won. Keep going!",
+  "sv": "{0} av 3 vunna. Fortsätt!"
+ },
+ {
+  "en": "The streak is over. Try Duel Night again!",
+  "sv": "Sviten bröts. Försök igen på duellkvällen!"
+ },
+ {
+  "en": "Start over",
+  "sv": "Börja om"
+ },
+ {
+  "en": "A draw! Nobody wins this time.",
+  "sv": "Oavgjort! Ingen vinner den här gången."
+ },
+ {
+  "en": "Build a stronger deck from your best cards and try again.",
+  "sv": "Bygg en starkare lek av dina bästa kort och försök igen."
+ },
+ {
+  "en": "Rematch",
+  "sv": "Revansch"
+ },
+ {
+  "en": "Packs",
+  "sv": "Paket"
+ },
+ {
+  "en": "Coins",
+  "sv": "Mynt"
+ },
+ {
+  "en": "Reputation",
+  "sv": "Rykte"
+ },
+ {
+  "en": "A welcome gift for new shop owners, only for 72 hours.",
+  "sv": "En välkomstgåva till nya butiksägare, bara i 72 timmar."
+ },
+ {
+  "en": "Your shop is getting popular!",
+  "sv": "Din butik börjar bli populär!"
+ },
+ {
+  "en": "Two thirds of the album! The binder shows where the rest are.",
+  "sv": "Två tredjedelar av albumet! Pärmen visar var resten finns."
+ },
+ {
+  "en": "In the app",
+  "sv": "I appen"
+ },
+ {
+  "en": "Purchases are made in the iPhone and iPad app.",
+  "sv": "Köpen görs i appen på iPhone och iPad."
+ },
+ {
+  "en": "Waiting for approval…",
+  "sv": "Väntar på godkännande …"
+ },
+ {
+  "en": "The purchase did not go through.",
+  "sv": "Köpet gick inte igenom."
+ },
+ {
+  "en": "Thank you!",
+  "sv": "Tack!"
+ },
+ {
+  "en": "{0} is yours. Enjoy the shop!",
+  "sv": "{0} är din. Lycka till med butiken!"
+ },
+ {
+  "en": "{0} packs of the {1} in stock!",
+  "sv": "{0} paket av {1} i lager!"
+ },
+ {
+  "en": "Not enough coins yet.",
+  "sv": "Inte tillräckligt med mynt än."
+ },
+ {
+  "en": "Built!",
+  "sv": "Byggt!"
+ },
+ {
+  "en": "Sold {0} cards: +{1}",
+  "sv": "Sålde {0} kort: +{1}"
+ },
+ {
+  "en": "{0} free packs of the {1} and {2} coins!",
+  "sv": "{0} gratispaket av {1} och {2} mynt!"
+ },
+ {
+  "en": "{0} free pack(s) of the {1}!",
+  "sv": "{0} gratispaket av {1}!"
+ },
+ {
+  "en": "Free pack!",
+  "sv": "Gratispaket!"
+ },
+ {
+  "en": "Open it!",
+  "sv": "Öppna det!"
+ },
+ {
+  "en": "Purchases are made in the app.",
+  "sv": "Köpen görs i appen."
+ },
+ {
+  "en": "Could not reach the App Store.",
+  "sv": "Kunde inte nå App Store."
+ },
+ {
+  "en": "Purchases restored!",
+  "sv": "Köpen återställda!"
+ },
+ {
+  "en": "No purchases to restore.",
+  "sv": "Inga köp att återställa."
+ },
+ {
+  "en": "Friend code erased. You got a new one.",
+  "sv": "Kompiskoden är raderad. Du har fått en ny."
+ },
+ {
+  "en": "No connection right now.",
+  "sv": "Inget nät just nu."
+ },
+ {
+  "en": "Friend added!",
+  "sv": "Kompis tillagd!"
+ },
+ {
+  "en": "No one has that code.",
+  "sv": "Ingen har den koden."
+ },
+ {
+  "en": "That is your own code.",
+  "sv": "Det är din egen kod."
+ },
+ {
+  "en": "Your friend list is full.",
+  "sv": "Kompislistan är full."
+ },
+ {
+  "en": "Your shop is open. Good luck!",
+  "sv": "Din butik är öppen. Lycka till!"
+ },
+ {
+  "en": "Order",
+  "sv": "Beställ"
+ },
+ {
+  "en": "Open",
+  "sv": "Öppna"
+ },
+ {
+  "en": "Duel",
+  "sv": "Duell"
+ },
+ {
+  "en": "Album",
+  "sv": "Album"
+ },
+ {
+  "en": "Shop",
+  "sv": "Butik"
+ },
+ {
+  "en": "update ready",
+  "sv": "uppdatering klar"
+ },
+ {
+  "en": "Welcome back!",
+  "sv": "Välkommen tillbaka!"
+ },
+ {
+  "en": "Your regulars missed you! A welcome-back gift: {0} coins and a free pack.",
+  "sv": "Stamkunderna har saknat dig! En välkommen-tillbaka-gåva: {0} mynt och ett gratispaket."
+ },
+ {
+  "en": "Today's free pack is on the counter. Who knows what's inside?",
+  "sv": "Dagens gratispaket ligger på disken. Vem vet vad som finns i?"
+ },
+ {
+  "en": "A collector was asking for you. Today's free pack is waiting!",
+  "sv": "En samlare frågade efter dig. Dagens gratispaket väntar!"
+ },
+ {
+  "en": "The regulars are at the game table, and a free pack is on the counter.",
+  "sv": "Stamkunderna sitter vid spelbordet, och ett gratispaket ligger på disken."
+ },
+ {
+  "en": "A new daily challenger is in town. Your free pack is waiting.",
+  "sv": "En ny utmanare är i stan. Ditt gratispaket väntar."
+ },
+ {
+  "en": "Wickport is waking up. Open the shop and grab today's free pack!",
+  "sv": "Wickport vaknar. Öppna butiken och ta dagens gratispaket!"
+ },
+ {
+  "en": "Your shelves are almost empty. Order a new box before the customers walk out!",
+  "sv": "Hyllorna är nästan tomma. Beställ en ny låda innan kunderna går!"
+ },
+ {
+  "en": "Duel Night starts in an hour. The regulars have their decks ready!",
+  "sv": "Duellkvällen börjar om en timme. Stamkunderna har lekarna redo!"
+ },
+ {
+  "en": "Your regulars keep asking when the shop opens. A welcome-back gift is waiting!",
+  "sv": "Stamkunderna undrar när butiken öppnar. En välkommen-tillbaka-gåva väntar!"
+ },
+ {
+  "en": "A new box of Glimmerbeasts just arrived at the wholesaler. Time to open the shop?",
+  "sv": "En ny låda Glimmerbeasts har kommit till grossisten. Dags att öppna butiken?"
+ },
+ {
+  "en": "Tap the pack to tear it open",
+  "sv": "Tryck på paketet för att riva upp det"
+ },
+ {
+  "en": "Last card: Rare {0}% · Shiny {1}% · Legendary {2}%",
+  "sv": "Sista kortet: Sällsynt {0} % · Glans {1} % · Legendarisk {2} %"
+ },
+ {
+  "en": "The last card… tap!",
+  "sv": "Sista kortet … tryck!"
+ },
+ {
+  "en": "Tap to flip",
+  "sv": "Tryck för att vända"
+ },
+ {
+  "en": "Open another ({0})",
+  "sv": "Öppna ett till ({0})"
+ },
+ {
+  "en": "Back to the shop",
+  "sv": "Till butiken"
+ },
+ {
+  "en": "NEW",
+  "sv": "NY"
+ },
+ {
+  "en": "Shelf {0}",
+  "sv": "Hylla {0}"
+ },
+ {
+  "en": "Series on this shelf",
+  "sv": "Serie på hyllan"
+ },
+ {
+  "en": "Unlocks at reputation {0}",
+  "sv": "Låses upp vid rykte {0}"
+ },
+ {
+  "en": "Pick a series for the shelf.",
+  "sv": "Välj en serie till hyllan."
+ },
+ {
+  "en": "{0} in stock",
+  "sv": "{0} i lager"
+ },
+ {
+  "en": "Price per pack",
+  "sv": "Pris per paket"
+ },
+ {
+  "en": "Low price: almost everyone buys. High price: fewer buy, but each sale earns more.",
+  "sv": "Lågt pris: nästan alla köper. Högt pris: färre köper, men varje köp ger mer."
+ },
+ {
+  "en": "Order a box ({0} packs): {1}",
+  "sv": "Beställ en låda ({0} paket): {1}"
+ },
+ {
+  "en": "Wholesaler",
+  "sv": "Grossisten"
+ },
+ {
+  "en": "A box has {0} packs. Customers buy them from the shelves, and you can open packs yourself.",
+  "sv": "En låda har {0} paket. Kunderna köper dem från hyllorna, och du kan öppna paket själv."
+ },
+ {
+  "en": "In stock: {0}",
+  "sv": "I lager: {0}"
+ },
+ {
+  "en": "Shelf price {0}",
+  "sv": "Hyllpris {0}"
+ },
+ {
+  "en": "Reputation {0}",
+  "sv": "Rykte {0}"
+ },
+ {
+  "en": "Last card in every pack: Rare {0}%, Shiny {1}%, Legendary {2}%. Packs are bought with coins only.",
+  "sv": "Sista kortet i varje paket: Sällsynt {0} %, Glans {1} %, Legendarisk {2} %. Paket köps bara med mynt."
+ },
+ {
+  "en": "Open a pack",
+  "sv": "Öppna ett paket"
+ },
+ {
+  "en": "No packs in stock. Order a box from the wholesaler.",
+  "sv": "Inga paket i lagret. Beställ en låda hos grossisten."
+ },
+ {
+  "en": "{0} left",
+  "sv": "{0} kvar"
+ },
+ {
+  "en": "Album {0}/{1}",
+  "sv": "Album {0}/{1}"
+ },
+ {
+  "en": "Page reward {0}",
+  "sv": "Sidans pris {0}"
+ },
+ {
+  "en": "Cost {0} · Power {1}",
+  "sv": "Kostnad {0} · Kraft {1}"
+ },
+ {
+  "en": "Value about {0} coins · You have {1}",
+  "sv": "Värde runt {0} mynt · Du har {1}"
+ },
+ {
+  "en": "You sold this card. Find it again in a pack!",
+  "sv": "Du har sålt det här kortet. Hitta det igen i ett paket!"
+ },
+ {
+  "en": "In your deck ✓ (remove)",
+  "sv": "I leken ✓ (ta bort)"
+ },
+ {
+  "en": "Add to deck",
+  "sv": "Lägg i leken"
+ },
+ {
+  "en": "The deck is full (8 cards).",
+  "sv": "Leken är full (8 kort)."
+ },
+ {
+  "en": "Put in the display case",
+  "sv": "Sätt i vitrinen"
+ },
+ {
+  "en": "In the display case. Collectors will bid.",
+  "sv": "I vitrinen. Samlare kommer att bjuda."
+ },
+ {
+  "en": "The display case is full.",
+  "sv": "Vitrinen är full."
+ },
+ {
+  "en": "That copy is already in the case.",
+  "sv": "Det exet ligger redan i vitrinen."
+ },
+ {
+  "en": "Display case",
+  "sv": "Vitrinen"
+ },
+ {
+  "en": "Collectors come in and bid on the cards here. Shiny cards fetch the best prices.",
+  "sv": "Samlare kommer in och bjuder på korten här. Glänsande kort ger bäst pris."
+ },
+ {
+  "en": "Value about {0}",
+  "sv": "Värde runt {0}"
+ },
+ {
+  "en": "Take",
+  "sv": "Ta ut"
+ },
+ {
+  "en": "Empty slot",
+  "sv": "Tom plats"
+ },
+ {
+  "en": "Pick card",
+  "sv": "Välj kort"
+ },
+ {
+  "en": "Sell {0} duplicates: {1}",
+  "sv": "Sälj {0} dubbletter: {1}"
+ },
+ {
+  "en": "No duplicates to sell",
+  "sv": "Inga dubbletter att sälja"
+ },
+ {
+  "en": "Pick a card",
+  "sv": "Välj ett kort"
+ },
+ {
+  "en": "No free cards. Open some packs!",
+  "sv": "Inga lediga kort. Öppna några paket!"
+ },
+ {
+  "en": "A collector's offer",
+  "sv": "En samlare bjuder"
+ },
+ {
+  "en": "\"I'll give you {0} coins for {1}!\"",
+  "sv": "«Jag ger dig {0} mynt för {1}!»"
+ },
+ {
+  "en": "Usual value: about {0}",
+  "sv": "Brukar vara värt runt {0}"
+ },
+ {
+  "en": "Sell it, or keep it for your album and your deck?",
+  "sv": "Sälja det, eller behålla det till albumet och leken?"
+ },
+ {
+  "en": "Sell",
+  "sv": "Sälj"
+ },
+ {
+  "en": "Keep",
+  "sv": "Behåll"
+ },
+ {
+  "en": "Duels",
+  "sv": "Dueller"
+ },
+ {
+  "en": "{0} at the table",
+  "sv": "{0} vid bordet"
+ },
+ {
+  "en": "Plays {0}",
+  "sv": "Spelar {0}"
+ },
+ {
+  "en": "Challenge",
+  "sv": "Utmana"
+ },
+ {
+  "en": "Challenger: {0}",
+  "sv": "Utmanare: {0}"
+ },
+ {
+  "en": "Prize: pack + {0}",
+  "sv": "Pris: paket + {0}"
+ },
+ {
+  "en": "Done ✓",
+  "sv": "Klar ✓"
+ },
+ {
+  "en": "Friday Duel Night",
+  "sv": "Fredagens duellkväll"
+ },
+ {
+  "en": "Open! Win 3 duels in a row.",
+  "sv": "Öppen! Vinn 3 dueller i rad."
+ },
+ {
+  "en": "Opens in {0}",
+  "sv": "Öppnar om {0}"
+ },
+ {
+  "en": "Prize: a box + {0}",
+  "sv": "Pris: en låda + {0}"
+ },
+ {
+  "en": "Duel {0}/3",
+  "sv": "Duell {0}/3"
+ },
+ {
+  "en": "Deck ({0})",
+  "sv": "Lek ({0})"
+ },
+ {
+  "en": "How to duel",
+  "sv": "Så duellerar man"
+ },
+ {
+  "en": "Opponents match your reputation. Money never makes a card stronger.",
+  "sv": "Motståndarna matchar ditt rykte. Pengar gör aldrig ett kort starkare."
+ },
+ {
+  "en": "Deck {0}/{1}",
+  "sv": "Lek {0}/{1}"
+ },
+ {
+  "en": "Build the best deck for me",
+  "sv": "Bygg den bästa leken åt mig"
+ },
+ {
+  "en": "Tap a card to add or remove it. Gold border = in the deck.",
+  "sv": "Tryck på ett kort för att lägga till eller ta bort. Guldkant = i leken."
+ },
+ {
+  "en": "Three rounds. Round 1 gives 1 energy, round 2 gives 2 and round 3 gives 3. A card costs its number in energy.",
+  "sv": "Tre rundor. Runda 1 ger 1 energi, runda 2 ger 2 och runda 3 ger 3. Ett kort kostar sin siffra i energi."
+ },
+ {
+  "en": "Tap a card in your hand, then a lane. Up to two cards per lane. Tap Done.",
+  "sv": "Tryck på ett kort på handen och sedan på en bana. Högst två kort per bana. Tryck på Klar."
+ },
+ {
+  "en": "Both sides play at the same time. After round 3, the most power wins each lane. Win two lanes to win.",
+  "sv": "Båda sidor lägger samtidigt. Efter runda 3 vinner mest kraft varje bana. Vinn två banor så vinner du."
+ },
+ {
+  "en": "Fire beats Moss, Moss beats Storm, Storm beats Tide, Tide beats Shadow, Shadow beats Fire: +2 power.",
+  "sv": "Eld slår Mossa, Mossa slår Storm, Storm slår Tidvatten, Tidvatten slår Skugga, Skugga slår Eld: +2 kraft."
+ },
+ {
+  "en": "Every lane has a bonus, shown above it.",
+  "sv": "Varje bana har en bonus, som står ovanför den."
+ },
+ {
+  "en": "You won!",
+  "sv": "Du vann!"
+ },
+ {
+  "en": "A draw",
+  "sv": "Oavgjort"
+ },
+ {
+  "en": "You lost",
+  "sv": "Du förlorade"
+ },
+ {
+  "en": "Lane {0}",
+  "sv": "Bana {0}"
+ },
+ {
+  "en": "Again",
+  "sv": "Igen"
+ },
+ {
+  "en": "To the shop",
+  "sv": "Till butiken"
+ },
+ {
+  "en": "Build out the shop",
+  "sv": "Bygg ut butiken"
+ },
+ {
+  "en": "Rep. {0}",
+  "sv": "Rykte {0}"
+ },
+ {
+  "en": "No subscriptions and no ads. Packs are only bought with coins, and every card can be found by playing. Purchases never make a card stronger.",
+  "sv": "Inga prenumerationer och ingen reklam. Paket köps bara med mynt, och alla kort går att få genom att spela. Köp gör aldrig ett kort starkare."
+ },
+ {
+  "en": "Best value",
+  "sv": "Bäst värde"
+ },
+ {
+  "en": "Popular",
+  "sv": "Populärast"
+ },
+ {
+  "en": "Owned",
+  "sv": "Köpt"
+ },
+ {
+  "en": "Restore purchases",
+  "sv": "Återställ köp"
+ },
+ {
+  "en": "Free pack on the counter",
+  "sv": "Gratispaket på disken"
+ },
+ {
+  "en": "Day {0}",
+  "sv": "Dag {0}"
+ },
+ {
+  "en": "Streak: {0} · +{1}% coins",
+  "sv": "Svit: {0} · +{1} % mynt"
+ },
+ {
+  "en": "A new free pack waits on the counter every day. One missed day is forgiven.",
+  "sv": "Ett nytt gratispaket väntar på disken varje dag. En missad dag förlåts."
+ },
+ {
+  "en": "Take it",
+  "sv": "Ta den"
+ },
+ {
+  "en": "Come back tomorrow",
+  "sv": "Kom tillbaka i morgon"
+ },
+ {
+  "en": "While you were away",
+  "sv": "Medan du var borta"
+ },
+ {
+  "en": "The shop stayed open for {0} h {1} min. Customers bought {2} packs.",
+  "sv": "Butiken höll öppet i {0} h {1} min. Kunderna köpte {2} paket."
+ },
+ {
+  "en": "The shelves were empty, so nobody could buy anything. Order a box and fill them!",
+  "sv": "Hyllorna var tomma, så ingen kunde köpa något. Beställ en låda och fyll dem!"
+ },
+ {
+  "en": "Great!",
+  "sv": "Toppen!"
+ },
+ {
+  "en": "The till",
+  "sv": "Kassan"
+ },
+ {
+  "en": "Packs sold",
+  "sv": "Sålda paket"
+ },
+ {
+  "en": "Total income",
+  "sv": "Total intäkt"
+ },
+ {
+  "en": "Packs opened",
+  "sv": "Öppnade paket"
+ },
+ {
+  "en": "Duels won",
+  "sv": "Vunna dueller"
+ },
+ {
+  "en": "Packs in stock",
+  "sv": "Paket i lager"
+ },
+ {
+  "en": "Sell packs, win duels and fill your album to grow your reputation.",
+  "sv": "Sälj paket, vinn dueller och fyll albumet så växer ryktet."
+ },
+ {
+  "en": "Friends",
+  "sv": "Kompisar"
+ },
+ {
+  "en": "Your friend code",
+  "sv": "Din kompiskod"
+ },
+ {
+  "en": "Invite",
+  "sv": "Bjud in"
+ },
+ {
+  "en": "Add code",
+  "sv": "Lägg till"
+ },
+ {
+  "en": "No friends yet. Share your code and see how your friends do against the daily challenger.",
+  "sv": "Inga kompisar än. Dela din kod, så ser du hur det går för kompisarna mot dagens utmanare."
+ },
+ {
+  "en": "Tap again to erase",
+  "sv": "Tryck igen för att radera"
+ },
+ {
+  "en": "Reset my friend code",
+  "sv": "Nollställ min kompiskod"
+ },
+ {
+  "en": "More games from 8bitcat",
+  "sv": "Fler spel från 8bitcat"
+ },
+ {
+  "en": "Friend code",
+  "sv": "Kompiskod"
+ },
+ {
+  "en": "Weekly top list",
+  "sv": "Veckans topplista"
+ },
+ {
+  "en": "Most duel wins this week.",
+  "sv": "Flest vunna dueller den här veckan."
+ },
+ {
+  "en": "Loading…",
+  "sv": "Hämtar …"
+ },
+ {
+  "en": "{0} wins",
+  "sv": "{0} vinster"
+ },
+ {
+  "en": "Nobody is on the list this week yet. Win a duel and be first!",
+  "sv": "Ingen står på listan den här veckan än. Vinn en duell och bli först!"
+ },
+ {
+  "en": "You: place {0} of {1}",
+  "sv": "Du: plats {0} av {1}"
+ },
+ {
+  "en": "(offline)",
+  "sv": "(utan nät)"
+ },
+ {
+  "en": "To the duels",
+  "sv": "Till duellerna"
+ },
+ {
+  "en": "Settings",
+  "sv": "Inställningar"
+ },
+ {
+  "en": "Music",
+  "sv": "Musik"
+ },
+ {
+  "en": "Sound",
+  "sv": "Ljud"
+ },
+ {
+  "en": "Notifications",
+  "sv": "Notiser"
+ },
+ {
+  "en": "How to play",
+  "sv": "Så spelar man"
+ },
+ {
+  "en": "Restore",
+  "sv": "Återställ köp"
+ },
+ {
+  "en": "Rate the game",
+  "sv": "Betygsätt"
+ },
+ {
+  "en": "More games",
+  "sv": "Fler spel"
+ },
+ {
+  "en": "Privacy",
+  "sv": "Integritet"
+ },
+ {
+  "en": "Support",
+  "sv": "Hjälp"
+ },
+ {
+  "en": "TCG Card Shop collects anonymous statistics (no name, no tracking) to make the game better.",
+  "sv": "TCG Card Shop samlar anonym statistik (inget namn, ingen spårning) för att göra spelet bättre."
+ },
+ {
+  "en": "Language",
+  "sv": "Språk"
+ },
+ {
+  "en": "Special offer",
+  "sv": "Erbjudande"
+ },
+ {
+  "en": "Offer ends in {0}",
+  "sv": "Erbjudandet slutar om {0}"
+ },
+ {
+  "en": "Not now",
+  "sv": "Inte nu"
+ },
+ {
+  "en": "Notifications?",
+  "sv": "Notiser?"
+ },
+ {
+  "en": "Want a note when the free pack is on the counter and Duel Night starts? Your friends can also challenge you.",
+  "sv": "Vill du få veta när gratispaketet ligger på disken och duellkvällen börjar? Dina kompisar kan också utmana dig."
+ },
+ {
+  "en": "Yes please",
+  "sv": "Ja tack"
+ },
+ {
+  "en": "Reward!",
+  "sv": "Belöning!"
+ },
+ {
+  "en": "Nice!",
+  "sv": "Toppen!"
+ },
+ {
+  "en": "Empty",
+  "sv": "Tom"
+ },
+ {
+  "en": "FREE",
+  "sv": "GRATIS"
+ },
+ {
+  "en": "Run a card shop with me in TCG Card Shop! Add my friend code {0} and let's see who wins the most duels this week.",
+  "sv": "Driv en kortbutik med mig i TCG Card Shop! Lägg till min kompiskod {0}, så ser vi vem som vinner flest dueller den här veckan."
+ },
+ {
+  "en": "I just pulled {0} in TCG Card Shop! What's in your next pack?",
+  "sv": "Jag drog precis {0} i TCG Card Shop! Vad finns i ditt nästa paket?"
+ },
+ {
+  "en": "en",
+  "sv": "English"
+ },
+ {
+  "en": "sv",
+  "sv": "Svenska"
+ },
+ {
+  "en": "de",
+  "sv": "Deutsch"
+ },
+ {
+  "en": "fr",
+  "sv": "Français"
+ },
+ {
+  "en": "es",
+  "sv": "Español"
+ },
+ {
+  "en": "it",
+  "sv": "Italiano"
+ },
+ {
+  "en": "pt",
+  "sv": "Português"
+ },
+ {
+  "en": "nl",
+  "sv": "Nederlands"
+ },
+ {
+  "en": "da",
+  "sv": "Dansk"
+ },
+ {
+  "en": "nb",
+  "sv": "Norsk"
+ },
+ {
+  "en": "fi",
+  "sv": "Suomi"
+ },
+ {
+  "en": "pl",
+  "sv": "Polski"
+ },
+ {
+  "en": "tr",
+  "sv": "Türkçe"
+ },
+ {
+  "en": "id",
+  "sv": "Bahasa Indonesia"
+ },
+ {
+  "en": "ms",
+  "sv": "Bahasa Melayu"
+ }
+]

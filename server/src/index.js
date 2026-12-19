@@ -196,7 +196,7 @@ export default {
     const hub = hubOf(env), nu = Date.now();
 
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (sok === '/') return new Response('TCG Card Shop – the burrow is open.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
+      if (sok === '/') return new Response('TCG Card Shop – the shop is open.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
       if (sok.startsWith('/v/')) {
         const kod = sok.slice(3);
         if (!KOD_RE.test(kod)) return new Response('Not found\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
@@ -346,7 +346,7 @@ export class Hub extends DurableObject {
     if (!r) {
       r = { kod: this.nyKod() };
       this.sql.exec('INSERT INTO spelare (id, kod, namn, sprak, tz, rang, streak, sedd) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-        id, r.kod, p.namn || 'Mole', p.sprak || 'en', p.tz || '0', p.rang, p.streak || 0, nu);
+        id, r.kod, p.namn || 'Collector', p.sprak || 'en', p.tz || '0', p.rang, p.streak || 0, nu);
     } else {
       this.sql.exec(`UPDATE spelare SET namn = COALESCE(?, namn), sprak = COALESCE(?, sprak), tz = COALESCE(?, tz), rang = COALESCE(?, rang),
         streak = COALESCE(?, streak), sedd = ?, tb = 0, tb_t = NULL WHERE id = ?`, p.namn, p.sprak, p.tz, p.rang, p.streak, nu, id);
@@ -395,7 +395,7 @@ export class Hub extends DurableObject {
     this.sql.exec('UPDATE spelare SET streak = COALESCE(?, streak), rang = COALESCE(?, rang) WHERE id = ?', p.streak, p.rang, id);
     if (jag.dag && p.dag <= jag.dag) return { ok: true, namn: jag.namn, push: [] };
     this.sql.exec('UPDATE spelare SET dag = ?, stjarnor = ?, tips = ?, ledtradar = ?, dag_t = ? WHERE id = ?', p.dag, p.stjarnor, p.tips, p.ledtradar, nu, id);
-    // veckans bästa dykning (lager först, sedan poäng)
+    // veckans flest vunna dueller (sedan antal kort i albumet)
     const v = veckaAv(p.dag);
     if (jag.vecka !== v || p.stjarnor > (jag.vlager || 0) || (p.stjarnor === jag.vlager && p.tips > (jag.vpoang || 0)))
       this.sql.exec('UPDATE spelare SET vecka = ?, vlager = ?, vpoang = ? WHERE id = ?', v, p.stjarnor, p.tips, id);

@@ -2,8 +2,35 @@
 <script src="../js/kit.js"></script>
 <script type="module">
 // Appikonen och startbilden ritas med spelets egna ritfunktioner (tools/ikon.mjs sparar dem).
-// Drömgården-stilen: ikonen är 32×32 bildpunkter som förstoras ×32 med heltal och utan utjämning.
-import { ikonBild } from '../js/ritning.js';
+// Drömgården-stilen: ikonen är 128×128 bildpunkter som förstoras ×8 (startbilden ×16) med heltal och utan utjämning.
+// Motivet: det glänsande Inferno Roc sticker upp ur ett uppslitet paket mot plommonfärgade strålar.
+import * as GR from '../js/grafik.js';
+function motiv() {
+  const N = 128, P = window.ARK.Pix(N, N);
+  // bakgrund: plommon med strålar i malva och en varm kärna
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const dx = x - 64, dy = y - 44, a = Math.atan2(dy, dx), r = Math.hypot(dx, dy);
+    const stråle = Math.floor((a + Math.PI) / (Math.PI / 8)) % 2 === 0;
+    let c = stråle ? 0x43293e : 0x2c1d2e;
+    if (r < 46) c = stråle ? 0x5c3a52 : 0x43293e;
+    if (r < 30) c = stråle ? 0x7a4f6a : 0x5c3a52;
+    P.px(x, y, c);
+  }
+  const k = document.createElement('canvas'); k.width = N; k.height = N; const g = k.getContext('2d');
+  g.drawImage(P.canvas(), 0, 0);
+  // kortet med en guldkant runt
+  const kort = GR.kortBild(8), kx = 40, ky = 10;
+  g.fillStyle = '#f6d050'; g.fillRect(kx - 2, ky - 1, 52, 66); g.fillRect(kx - 1, ky - 2, 50, 68);
+  g.fillStyle = '#fff0a0'; g.fillRect(kx - 1, ky - 1, 50, 1);
+  g.drawImage(kort, kx, ky);
+  // paketet (uppslitet) framför kortets nedre del
+  const p = GR.paket(0, 1);
+  g.drawImage(p, Math.round(64 - p.width / 2), 128 - p.height - 8);
+  // gnistor
+  const gn = (x, y, s, f) => { g.fillStyle = f; g.fillRect(x - s, y, s * 2 + 1, 1); g.fillRect(x, y - s, 1, s * 2 + 1); };
+  gn(28, 22, 3, '#fff8ec'); gn(100, 30, 2, '#f6d050'); gn(22, 70, 2, '#f6d050'); gn(106, 78, 3, '#fff8ec'); gn(96, 12, 1, '#fff8ec'); gn(34, 100, 1, '#fff0a0');
+  return k;
+}
 function upp(src, skala, W, H, bg) {
   const k = document.createElement('canvas'); k.width = W; k.height = H; const c = k.getContext('2d');
   c.fillStyle = bg; c.fillRect(0, 0, W, H); c.imageSmoothingEnabled = false;
@@ -12,7 +39,7 @@ function upp(src, skala, W, H, bg) {
   return k.toDataURL('image/png');
 }
 window.__ut = {
-  ikon: () => upp(ikonBild(), 32, 1024, 1024, '#1b1420'),
-  splash: () => upp(ikonBild(), 24, 2732, 2732, '#1b1420'),
+  ikon: () => upp(motiv(), 8, 1024, 1024, '#2c1d2e'),
+  splash: () => upp(motiv(), 16, 2732, 2732, '#2c1d2e'),
 };
 </script></body></html>
