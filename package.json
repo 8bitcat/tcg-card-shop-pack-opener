@@ -1,0 +1,14 @@
+{
+  "name": "tcg-card-shop-pack-opener",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tinker Lane (io.eightbitcat.tcgcardshoppackopener)",
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "test": "node tools/prov.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

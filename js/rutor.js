@@ -1,0 +1,603 @@
+// TCG Card Shop – alla rutor och menyer, ritade som kortpapp i plommonram med guldhörn (skarm.js panel/band/knapp).
+// En ruta i taget; nästa i kön visas när den förra stängs. main.js ger handlingarna (H), så att modulerna inte
+// importerar varandra i cirkel. All grafik ritas i sin egen storlek (en bildpunkt överallt, pixelstil.md).
+import { g, V, PAL, rect, px, panel, band, knapp, zon, skriv, stycke, textW, wrap, LINE, stapel, pek, zonAntal, klippZoner, bild } from './skarm.js';
+import * as GR from './grafik.js';
+import { S, spara, ager, niva, rykte, serieOppen, ladaPris, kopLada, hyllPris, kanBygga, byggt, bygg, vitrinPlatser, vitrinLagg, vitrinTa,
+  albumAntal, harKort, antalAv, dubbletter, saljDubbletter, sidaAntal, sidaKomplett, bastaLeken, LEK_STORLEK, gavaKlar, svitNu, utmanareKlar, nyasteSerie, totaltLager } from './lager.js';
+import { SERIE, LADA, PRISNIVA, BYGG, BYGGORDNING, KOP, KOPORDNING, GAVOR, UPPLAS, prisFor } from './data.js';
+import { KORT, ELEMENT, SALLSYNT, FORMER, ODDS, ANTAL, serieKort, GLANSER } from './kort.js';
+import { T, tal, SPRAKLISTA, SPRAK, sprakNamn, bytSprak } from './sprak.js';
+
+export const R = { namn: null, data: null, ko: [], t0: 0 };
+let H = {};
+export const handlingar = (h) => { H = h; };
+export function visa(namn, data = {}) {
+  if (R.namn) { R.ko.push([namn, data]); return; }
+  R.namn = namn; R.data = data; R.t0 = performance.now(); H.ljud?.('open');
+  H.visad?.(namn, data);
+}
+export function ovanpa(namn, data = {}) { if (R.namn) R.ko.unshift([R.namn, R.data]); R.namn = null; visa(namn, data); }
+export function stang() {
+  const var_ = R.namn, d = R.data; R.namn = null; R.data = null;
+  H.stangd?.(var_, d);
+  const n = R.ko.shift();
+  if (n) visa(n[0], n[1]);
+}
+export const oppen = () => !!R.namn;
+// timmar och minuter, till erbjudandets klocka
+export const timmar = (ms) => { const m = Math.max(0, Math.floor(ms / 60000)); return `${Math.floor(m / 60)} h ${m % 60} min`; };
+
+// ---------- byggstenar ----------
+function dimma(a = 0.55) { g.globalAlpha = a; rect(0, 0, V.W, V.H, PAL.plo4); g.globalAlpha = 1; zon('dimma', 0, 0, V.W, V.H, null, { ljud: null }); }
+function ram(w, h, titel, o = {}) {
+  dimma(o.dimma ?? 0.55);
+  w = Math.min(w, V.W - 10); h = Math.min(h, V.H - V.top - V.bot - 20);
+  const x = Math.round((V.W - w) / 2), y = Math.max(V.top + 12, Math.round((V.H - h) / 2) + (o.ner || 0));
+  zon('ram', x, y, w, h, null, { ljud: null, nyp: 0 });
+  panel(x, y, w, h, o.typ || 'papp');
+  if (titel) band(V.W / 2, y - 7, titel, o.bandFarg);
+  if (o.stang !== false) { knapp('stang', x + w - 19, y - 6, 17, 16, '', () => stang(), { farg: 'ora', ljud: 'close', nyp: 8 }); kryss(x + w - 11, y + 1); }
+  return { x, y, w, h, ix: x + 10, iy: y + 16, iw: w - 20 };
+}
+function kryss(cx, cy) { for (let i = -2; i <= 2; i++) { px(cx + i, cy + i, PAL.vit); px(cx + i, cy - i, PAL.vit); } }
+const ink = PAL.ink, ink2 = PAL.ink2;
+function rulla(x, y, w, h, total) {
+  const d = R.data, max = Math.max(0, total - h);
+  d.sy = Math.max(0, Math.min(max, d.sy || 0));
+  if (max > 0 && pek.ner && pek.drag && pek.x0 >= x && pek.x0 < x + w && pek.y0 >= y && pek.y0 < y + h) {
+    if (d.sy0 == null) d.sy0 = d.sy;
+    d.sy = Math.max(0, Math.min(max, d.sy0 - (pek.y - pek.y0))); pek.rullar = true;
+  } else if (!pek.ner) d.sy0 = null;
+  g.save(); g.beginPath(); g.rect(x - 4, y, w + 8, h); g.clip();
+  return { dy: -Math.round(d.sy), fran: zonAntal(), x, y, w, h, max };
+}
+function rullaSlut(r) {
+  g.restore();
+  klippZoner(r.fran, r.y, r.y + r.h);
+  if (r.max > 0) {
+    const d = R.data, lh = Math.max(12, Math.round(r.h * r.h / (r.h + r.max))), ly = r.y + Math.round((r.h - lh) * (d.sy / r.max));
+    rect(r.x + r.w + 3, r.y, 2, r.h, PAL.gr2); rect(r.x + r.w + 3, ly, 2, lh, PAL.plo1);
+  }
+}
+function rad(x, y, w, h, markerad = false) { rect(x, y, w, h, markerad ? PAL.gul0 : PAL.gr0); rect(x, y, w, 1, PAL.gr3); rect(x, y + h - 1, w, 1, PAL.gr3); }
+const mynt = () => GR.ikon('mynt');
+const kanKopa = (c) => S.mynt >= c;
+// ett nät av 48×64-kort med rullning. o.rita(id, x, y), o.tryck(id)
+function kortNat(r, y0, h, lista, o = {}) {
+  const kol = Math.max(1, Math.floor((r.iw + 4) / 52)), gap = kol > 1 ? Math.floor((r.iw - kol * 48) / (kol - 1)) : 0;
+  const radH = 68, total = Math.ceil(lista.length / kol) * radH;
+  const RR = rulla(r.ix, y0, r.iw, h, total);
+  lista.forEach((id, i) => {
+    const x = r.ix + (i % kol) * (48 + gap), y = y0 + Math.floor(i / kol) * radH + RR.dy;
+    if (y > y0 + h || y + 64 < y0) return;
+    o.rita(id, x, y);
+    if (o.tryck) zon('nat_' + id, x, y, 48, 64, () => o.tryck(id));
+  });
+  rullaSlut(RR);
+}
+function guldRam(x, y, w, h, f = PAL.gul2) { rect(x - 1, y - 1, w + 2, 2, f); rect(x - 1, y + h - 1, w + 2, 2, f); rect(x - 1, y, 2, h, f); rect(x + w - 1, y, 2, h, f); }
+
+export function ritaRuta(t) {
+  if (!R.namn) return;
+  const f = RUTA[R.namn];
+  if (f) f(R.data || {}, t);
+}
+
+const RUTA = {
+  // ===== en hylla: vilken serie och vilket pris =====
+  hylla(d) {
+    const i = d.i, r = ram(236, 262, i === 3 ? T(KOP.glanshylla.namn) : T(['Shelf {0}', 'Hylla {0}'], i + 1));
+    let y = r.iy;
+    skriv(T(['Series on this shelf', 'Serie på hyllan']), r.ix, y, { color: ink2 }); y += 11;
+    const bw = Math.floor((r.iw - 8) / 5);
+    for (let e = 0; e < 5; e++) {
+      const x = r.ix + e * (bw + 2), oppnad = serieOppen(e), vald = S.hyllor[i] === e;
+      knapp('hs_' + e, x, y, bw, 32, '', () => {
+        if (!oppnad) return H.saknas?.(T(['Unlocks at reputation {0}', 'Låses upp vid rykte {0}'], SERIE[e].rykte));
+        S.hyllor[i] = e; spara(); H.ljud?.('shelf');
+      }, { farg: vald ? 'gul' : oppnad ? 'papp' : 'gra' });
+      if (oppnad) { const l = GR.lada(e); bild(l, x + Math.floor((bw - l.width) / 2), y + 4); }
+      else bild(GR.ikon('las'), x + Math.floor(bw / 2) - 6, y + 9);
+    }
+    y += 38;
+    const e = S.hyllor[i];
+    if (e < 0) { stycke(T(['Pick a series for the shelf.', 'Välj en serie till hyllan.']), r.ix, y, r.iw, { color: ink2, align: 'c' }); return; }
+    skriv(T(ELEMENT[e].serie), r.ix, y, { color: ink });
+    skriv(T(['{0} in stock', '{0} i lager'], S.lager[e]), r.ix + r.iw, y, { align: 'r', color: S.lager[e] ? PAL.filt3 : PAL.ora3 }); y += 14;
+    skriv(T(['Price per pack', 'Pris per paket']), r.ix, y, { color: ink2 }); y += 11;
+    const pw = Math.floor((r.iw - 4) / 3);
+    PRISNIVA.forEach((p, n) => {
+      const x = r.ix + n * (pw + 2), vald = S.pris[e] === n;
+      knapp('pris_' + n, x, y, pw, 30, '', () => { S.pris[e] = n; spara(); }, { farg: vald ? 'gul' : 'papp' });
+      skriv(T(p.namn), x + pw / 2, y + 4, { align: 'c', color: ink });
+      skriv(tal(prisFor(e, n)), x + pw / 2, y + 15, { align: 'c', color: PAL.gul4 });
+    });
+    y += 36;
+    stycke(T(['Low price: almost everyone buys. High price: fewer buy, but each sale earns more.', 'Lågt pris: nästan alla köper. Högt pris: färre köper, men varje köp ger mer.']), r.ix, y, r.iw, { color: ink2 });
+    const c = ladaPris(e);
+    knapp('hylla_lada', r.ix, r.y + r.h - 36, r.iw, 24, T(['Order a box ({0} packs): {1}', 'Beställ en låda ({0} paket): {1}'], LADA, tal(c)), () => { if (kopLada(e)) H.kopteLada?.(e); else H.saknas?.(); }, { farg: kanKopa(c) ? 'gron' : 'gra', ljud: null });
+  },
+
+  // ===== grossisten =====
+  lager() {
+    const r = ram(240, 300, T(['Wholesaler', 'Grossisten']), { bandFarg: PAL.tra3 });
+    let y = r.iy;
+    y += stycke(T(['A box has {0} packs. Customers buy them from the shelves, and you can open packs yourself.', 'En låda har {0} paket. Kunderna köper dem från hyllorna, och du kan öppna paket själv.'], LADA), r.ix, y, r.iw, { color: ink2 }) + 3;
+    const h = Math.max(30, Math.min(38, Math.floor((r.y + r.h - y - 46) / 5) - 3));
+    for (let e = 0; e < 5; e++) {
+      const oppnad = serieOppen(e), c = ladaPris(e);
+      rad(r.ix - 2, y, r.iw + 4, h);
+      if (oppnad) bild(GR.lada(e), r.ix, y + Math.floor((h - 24) / 2)); else bild(GR.ikon('las'), r.ix + 12, y + Math.floor(h / 2) - 6);
+      skriv(T(ELEMENT[e].serie), r.ix + 40, y + 3, { color: oppnad ? ink : PAL.ink3 });
+      if (oppnad) {
+        skriv(T(['In stock: {0}', 'I lager: {0}'], S.lager[e]), r.ix + 40, y + 13, { color: ink2 });
+        skriv(T(['Shelf price {0}', 'Hyllpris {0}'], tal(hyllPris(e))), r.ix + 40, y + 23, { color: PAL.gul4 });
+        knapp('lada_' + e, r.ix + r.iw - 62, y + Math.floor((h - 20) / 2), 62, 20, tal(c), () => { if (kopLada(e)) H.kopteLada?.(e); else H.saknas?.(); }, { farg: kanKopa(c) ? 'gron' : 'gra', ikon: mynt(), ljud: null });
+      } else skriv(T(['Reputation {0}', 'Rykte {0}'], SERIE[e].rykte), r.ix + 40, y + 14, { color: PAL.ora3 });
+      y += h + 3;
+    }
+    stycke(T(['Last card in every pack: Rare {0}%, Shiny {1}%, Legendary {2}%. Packs are bought with coins only.', 'Sista kortet i varje paket: Sällsynt {0} %, Glans {1} %, Legendarisk {2} %. Paket köps bara med mynt.'], Math.round(ODDS.sallsynt * 100), Math.round(ODDS.glans * 100), Math.round(ODDS.legend * 100)), r.ix, y + 2, r.iw, { color: PAL.gr4, align: 'c' });
+  },
+
+  // ===== välj vilket paket som öppnas =====
+  oppnaVal() {
+    const serier = [0, 1, 2, 3, 4].filter((e) => S.lager[e] > 0);
+    const r = ram(220, 64 + Math.max(1, serier.length) * 34, T(['Open a pack', 'Öppna ett paket']));
+    let y = r.iy;
+    if (!serier.length) {
+      stycke(T(['No packs in stock. Order a box from the wholesaler.', 'Inga paket i lagret. Beställ en låda hos grossisten.']), r.ix, y, r.iw, { color: ink2, align: 'c' });
+      knapp('till_lager', r.ix, r.y + r.h - 34, r.iw, 22, T(['Wholesaler', 'Grossisten']), () => { stang(); visa('lager'); }, { farg: 'gron' });
+      return;
+    }
+    for (const e of serier) {
+      knapp('oppna_' + e, r.ix, y, r.iw, 30, '', () => { stang(); H.oppnaPaket?.(e); }, { farg: 'papp', ljud: null });
+      bild(GR.lada(e), r.ix + 4, y + 3);
+      skriv(T(ELEMENT[e].serie), r.ix + 46, y + 5, { color: ink });
+      skriv(T(['{0} left', '{0} kvar'], S.lager[e]), r.ix + 46, y + 15, { color: ink2 });
+      y += 34;
+    }
+  },
+
+  // ===== albumet =====
+  album(d, t) {
+    const r = ram(Math.min(V.W - 8, 250), V.H - V.top - V.bot - 30, T(['Album {0}/{1}', 'Album {0}/{1}'], albumAntal(), ANTAL), { bandFarg: PAL.plo2 });
+    const e = d.e ?? 0;
+    const tw = Math.floor((r.iw - 8) / 5);
+    for (let i = 0; i < 5; i++) {
+      const x = r.ix + i * (tw + 2), vald = i === e, komplett = sidaKomplett(i);
+      knapp('flik_' + i, x, r.iy - 4, tw, 22, '', () => { d.e = i; d.sy = 0; }, { farg: vald ? 'gul' : 'papp' });
+      bild(GR.elementIkon(i), x + 4, r.iy + 2);
+      skriv(`${sidaAntal(i)}`, x + tw - 4, r.iy + 1, { align: 'r', color: komplett ? PAL.filt3 : ink2 });
+    }
+    let y = r.iy + 22;
+    skriv(T(ELEMENT[e].serie) + (sidaKomplett(e) ? ' ✓' : ''), r.ix, y, { color: sidaKomplett(e) ? PAL.gul4 : ink });
+    skriv(T(['Page reward {0}', 'Sidans pris {0}'], tal(2000 * (e + 1))), r.ix + r.iw, y, { align: 'r', color: S.sidor[e] ? PAL.filt3 : ink2 });
+    y += 12;
+    const lista = serieKort(e).map((c) => c.id);
+    const tips = ager('samlarparm') || ager('butiksagare');
+    kortNat(r, y, r.y + r.h - y - 10, lista, {
+      rita: (id, x, yy) => {
+        if (harKort(id)) {
+          bild(GR.kortBild(id), x, yy);
+          const n = antalAv(id);
+          if (!n) { g.globalAlpha = 0.55; rect(x, yy, 48, 64, PAL.gr1); g.globalAlpha = 1; skriv('0', x + 41, yy - 1, { align: 'c', color: PAL.ora3 }); return; }
+          if (GLANSER(KORT[id].sallsynt)) GR.svep(g, x, yy, t);
+          if (n > 1) { rect(x + 33, yy - 2, 16, 10, PAL.kontur); rect(x + 34, yy - 1, 14, 8, PAL.plo1); skriv('×' + n, x + 41, yy - 1, { align: 'c', color: PAL.vit }); }
+        } else {
+          bild(GR.silhuett(id), x, yy);
+          if (tips) { const s = SALLSYNT[KORT[id].sallsynt]; rect(x + 3, yy + 51, 42, 10, PAL.plo4); skriv(T(s.namn).slice(0, 9), x + 24, yy + 52, { align: 'c', color: s.farg }); }
+        }
+      },
+      tryck: (id) => { if (harKort(id)) ovanpa('kort', { id }); },
+    });
+  },
+  kort(d, t) {
+    const c = KORT[d.id], sa = SALLSYNT[c.sallsynt], f = FORMER[c.form];
+    const r = ram(236, 258, c.namn);
+    bild(GR.kortBild(c.id), r.ix, r.iy);
+    if (GLANSER(c.sallsynt)) GR.svep(g, r.ix, r.iy, t);
+    let y = r.iy;
+    const x = r.ix + 56, w = r.iw - 56;
+    skriv(T(sa.namn), x, y, { color: sa.farg }); y += 11;
+    skriv(T(ELEMENT[c.e].namn), x, y, { color: ink2 }); y += 11;
+    skriv(T(['Cost {0} · Power {1}', 'Kostnad {0} · Kraft {1}'], c.kost, c.kraft), x, y, { color: ink }); y += 11;
+    skriv(T(f.namn), x, y, { color: PAL.plo1 }); y += 10;
+    y += stycke(T(f.text), x, y, w, { color: ink2 }) + 2;
+    y = Math.max(y, r.iy + 70);
+    stycke(T(['Value about {0} coins · You have {1}', 'Värde runt {0} mynt · Du har {1}'], tal(c.varde), antalAv(c.id)), r.ix, y, r.iw, { color: ink2 });
+    y += 24;
+    if (antalAv(c.id) <= 0) { stycke(T(['You sold this card. Find it again in a pack!', 'Du har sålt det här kortet. Hitta det igen i ett paket!']), r.ix, y + 4, r.iw, { color: PAL.ora3, align: 'c' }); return; }
+    const iLek = S.lek.includes(c.id);
+    knapp('k_lek', r.ix, y, r.iw, 22, iLek ? T(['In your deck ✓ (remove)', 'I leken ✓ (ta bort)']) : T(['Add to deck', 'Lägg i leken']), () => {
+      if (iLek) S.lek = S.lek.filter((x2) => x2 !== c.id); else if (S.lek.length < LEK_STORLEK) S.lek.push(c.id); else H.saknas?.(T(['The deck is full (8 cards).', 'Leken är full (8 kort).']));
+      spara();
+    }, { farg: iLek ? 'gul' : 'papp' });
+    y += 26;
+    const ledig = S.vitrin.slice(0, vitrinPlatser()).findIndex((v) => !v), iVitrin = S.vitrin.filter((v) => v && v.id === c.id).length;
+    const kan = ledig >= 0 && antalAv(c.id) - iVitrin > 0;
+    knapp('k_vitrin', r.ix, y, r.iw, 22, T(['Put in the display case', 'Sätt i vitrinen']), () => { if (vitrinLagg(ledig, c.id)) { H.ljud?.('place'); stang(); H.toast?.(T(['In the display case. Collectors will bid.', 'I vitrinen. Samlare kommer att bjuda.'])); } }, { farg: kan ? 'gron' : 'gra', av: !kan });
+    y += 26;
+    if (!kan) stycke(ledig < 0 ? T(['The display case is full.', 'Vitrinen är full.']) : T(['That copy is already in the case.', 'Det exet ligger redan i vitrinen.']), r.ix, y, r.iw, { color: PAL.gr4, align: 'c' });
+  },
+
+  // ===== vitrinen =====
+  vitrin() {
+    const n = vitrinPlatser();
+    const r = ram(236, 96 + n * 32 + 30, T(['Display case', 'Vitrinen']), { bandFarg: PAL.bla3 });
+    let y = r.iy;
+    y += stycke(T(['Collectors come in and bid on the cards here. Shiny cards fetch the best prices.', 'Samlare kommer in och bjuder på korten här. Glänsande kort ger bäst pris.']), r.ix, y, r.iw, { color: ink2 }) + 4;
+    for (let i = 0; i < n; i++) {
+      const v = S.vitrin[i];
+      rad(r.ix - 2, y, r.iw + 4, 28);
+      if (v) {
+        const c = KORT[v.id];
+        g.drawImage(GR.kortBild(v.id), 0, 6, 48, 26, r.ix, y + 1, 48, 26);
+        skriv(c.namn, r.ix + 52, y + 4, { color: ink });
+        skriv(T(['Value about {0}', 'Värde runt {0}'], tal(c.varde)), r.ix + 52, y + 15, { color: SALLSYNT[c.sallsynt].farg });
+        knapp('vt_' + i, r.ix + r.iw - 44, y + 4, 44, 18, T(['Take', 'Ta ut']), () => vitrinTa(i), { farg: 'papp' });
+      } else {
+        skriv(T(['Empty slot', 'Tom plats']), r.ix + 6, y + 10, { color: PAL.gr4 });
+        knapp('vl_' + i, r.ix + r.iw - 64, y + 4, 64, 18, T(['Pick card', 'Välj kort']), () => ovanpa('valjKort', { plats: i }), { farg: 'gron' });
+      }
+      y += 32;
+    }
+    const dub = dubbletter(), antal = dub.reduce((a, x) => a + x.n, 0), summa = dub.reduce((a, x) => a + KORT[x.id].varde * x.n, 0);
+    knapp('salj_dub', r.ix, r.y + r.h - 34, r.iw, 22, antal ? T(['Sell {0} duplicates: {1}', 'Sälj {0} dubbletter: {1}'], antal, tal(summa)) : T(['No duplicates to sell', 'Inga dubbletter att sälja']), () => { if (!antal) return; H.saltDub?.(saljDubbletter()); }, { farg: antal ? 'gul' : 'gra', av: !antal, ljud: null });
+  },
+  valjKort(d) {
+    const r = ram(Math.min(V.W - 8, 250), V.H - V.top - V.bot - 34, T(['Pick a card', 'Välj ett kort']));
+    const lista = Object.keys(S.kort).map(Number).filter((id) => antalAv(id) - S.vitrin.filter((v) => v && v.id === id).length > 0).sort((a, b) => KORT[b].varde - KORT[a].varde);
+    if (!lista.length) { stycke(T(['No free cards. Open some packs!', 'Inga lediga kort. Öppna några paket!']), r.ix, r.iy, r.iw, { color: ink2, align: 'c' }); return; }
+    kortNat(r, r.iy, r.h - 28, lista, {
+      rita: (id, x, y) => bild(GR.kortBild(id), x, y),
+      tryck: (id) => { if (vitrinLagg(d.plats, id)) { H.ljud?.('place'); stang(); } },
+    });
+  },
+
+  // ===== en samlare bjuder =====
+  bud(d, t) {
+    const k = d.k, b = k.bud, c = KORT[b.id];
+    const r = ram(226, 240, T(['A collector\'s offer', 'En samlare bjuder']), { stang: false, bandFarg: PAL.gul3 });
+    bild(GR.kortBild(c.id), V.W / 2 - 24, r.iy);
+    if (GLANSER(c.sallsynt)) GR.svep(g, V.W / 2 - 24, r.iy, t);
+    let y = r.iy + 68;
+    y += stycke(T(['"I\'ll give you {0} coins for {1}!"', '«Jag ger dig {0} mynt för {1}!»'], tal(b.summa), c.namn), r.ix, y, r.iw, { color: ink, align: 'c' }) + 2;
+    const over = b.summa > c.varde * 1.15, under = b.summa < c.varde * 0.95;
+    skriv(T(['Usual value: about {0}', 'Brukar vara värt runt {0}'], tal(c.varde)), V.W / 2, y, { align: 'c', color: over ? PAL.filt3 : under ? PAL.ora3 : ink2 });
+    if (d.krok) stycke(T(['Sell it, or keep it for your album and your deck?', 'Sälja det, eller behålla det till albumet och leken?']), r.ix, y + 12, r.iw, { color: ink2, align: 'c' });
+    const bw = Math.floor(r.iw / 2) - 2;
+    knapp('bud_salj', r.ix, r.y + r.h - 34, bw, 24, T(['Sell', 'Sälj']), () => { stang(); H.budSvar?.(k, true); }, { farg: 'gul', ljud: null });
+    knapp('bud_nej', r.ix + bw + 4, r.y + r.h - 34, bw, 24, T(['Keep', 'Behåll']), () => { stang(); H.budSvar?.(k, false); }, { farg: 'papp' });
+  },
+
+  // ===== duellerna =====
+  duell() {
+    const r = ram(236, 306, T(['Duels', 'Dueller']), { bandFarg: PAL.filt3 });
+    let y = r.iy;
+    const val = H.duellVal?.() || {};
+    const st = val.stamkund;
+    rad(r.ix - 2, y, r.iw + 4, 52);
+    if (st) {
+      bild(st.figur, r.ix + 1, y + 2);
+      skriv(T(['{0} at the table', '{0} vid bordet'], st.namn), r.ix + 22, y + 4, { color: ink });
+      skriv(T(['Plays {0}', 'Spelar {0}'], T(ELEMENT[st.e].namn)), r.ix + 22, y + 15, { color: ink2 });
+      skriv(st.beloning, r.ix + 22, y + 26, { color: PAL.gul4 });
+    }
+    knapp('duell_stam', r.ix + r.iw - 70, y + 29, 70, 20, T(['Challenge', 'Utmana']), () => { stang(); H.duell?.('stamkund'); }, { farg: 'gul', ljud: 'shuffle' });
+    y += 56;
+    const ut = val.utmanare;
+    rad(r.ix - 2, y, r.iw + 4, 52);
+    if (!ut || ut.las) {
+      bild(GR.ikon('las'), r.ix + 4, y + 8);
+      skriv(T(['Daily challenger', 'Dagens utmanare']), r.ix + 22, y + 4, { color: PAL.ink3 });
+      skriv(T(['Unlocks at reputation {0}', 'Låses upp vid rykte {0}'], 2), r.ix + 22, y + 15, { color: PAL.ora3 });
+    } else {
+      bild(ut.figur, r.ix + 1, y + 2);
+      skriv(T(['Challenger: {0}', 'Utmanare: {0}'], ut.namn), r.ix + 22, y + 4, { color: ink });
+      skriv(ut.tema, r.ix + 22, y + 15, { color: ink2 });
+      skriv(T(['Prize: pack + {0}', 'Pris: paket + {0}'], tal(ut.mynt)), r.ix + 22, y + 26, { color: PAL.gul4 });
+      const klar = utmanareKlar();
+      knapp('duell_utm', r.ix + r.iw - 70, y + 29, 70, 20, klar ? T(['Done ✓', 'Klar ✓']) : T(['Duel', 'Duellera']), () => { stang(); H.duell?.('utmanare'); }, { farg: klar ? 'gra' : 'bla', av: klar, ljud: 'shuffle' });
+    }
+    y += 56;
+    const kv = val.kvall || {};
+    rad(r.ix - 2, y, r.iw + 4, 52, kv.oppen);
+    bild(GR.ikon('topp'), r.ix + 4, y + 8);
+    skriv(T(['Friday Duel Night', 'Fredagens duellkväll']), r.ix + 22, y + 4, { color: ink });
+    skriv(kv.oppen ? T(['Open! Win 3 duels in a row.', 'Öppen! Vinn 3 dueller i rad.']) : T(['Opens in {0}', 'Öppnar om {0}'], kv.om || ''), r.ix + 22, y + 15, { color: kv.oppen ? PAL.filt3 : ink2 });
+    skriv(T(['Prize: a box + {0}', 'Pris: en låda + {0}'], tal(kv.mynt || 0)), r.ix + 22, y + 26, { color: PAL.gul4 });
+    if (kv.oppen) knapp('duell_kvall', r.ix + r.iw - 70, y + 29, 70, 20, kv.klar ? T(['Done ✓', 'Klar ✓']) : T(['Duel {0}/3', 'Duell {0}/3'], (kv.steg || 0) + 1), () => { stang(); H.duell?.('kvall'); }, { farg: kv.klar ? 'gra' : 'ora', av: kv.klar, ljud: 'shuffle' });
+    y += 58;
+    const hw = Math.floor(r.iw / 2) - 2;
+    knapp('duell_lek', r.ix, y, hw, 22, T(['Deck ({0})', 'Lek ({0})'], S.lek.length), () => ovanpa('lek'), { farg: 'papp', ikon: GR.ikon('lek') });
+    knapp('duell_hur', r.ix + hw + 4, y, hw, 22, T(['How to duel', 'Så duellerar man']), () => ovanpa('regler'), { farg: 'papp' });
+    y += 26;
+    stycke(T(['Opponents match your reputation. Money never makes a card stronger.', 'Motståndarna matchar ditt rykte. Pengar gör aldrig ett kort starkare.']), r.ix, y, r.iw, { color: PAL.gr4, align: 'c' });
+  },
+  lek() {
+    const r = ram(Math.min(V.W - 8, 250), V.H - V.top - V.bot - 30, T(['Deck {0}/{1}', 'Lek {0}/{1}'], S.lek.length, LEK_STORLEK), { bandFarg: PAL.filt3 });
+    knapp('basta_lek', r.ix, r.iy - 4, r.iw, 20, T(['Build the best deck for me', 'Bygg den bästa leken åt mig']), () => { bastaLeken(); H.ljud?.('shuffle'); }, { farg: 'gul' });
+    const y = r.iy + 20;
+    const hy = stycke(T(['Tap a card to add or remove it. Gold border = in the deck.', 'Tryck på ett kort för att lägga till eller ta bort. Guldkant = i leken.']), r.ix, y, r.iw, { color: ink2, align: 'c' });
+    const lista = Object.keys(S.kort).map(Number).filter((id) => antalAv(id) > 0).sort((a, b) => (S.lek.includes(b) - S.lek.includes(a)) || KORT[b].kraft - KORT[a].kraft);
+    kortNat(r, y + hy + 4, r.y + r.h - y - hy - 14, lista, {
+      rita: (id, x, yy) => { bild(GR.kortBild(id), x, yy); if (S.lek.includes(id)) guldRam(x, yy, 48, 64); },
+      tryck: (id) => { if (S.lek.includes(id)) S.lek = S.lek.filter((x) => x !== id); else if (S.lek.length < LEK_STORLEK) S.lek.push(id); else H.saknas?.(T(['The deck is full (8 cards).', 'Leken är full (8 kort).'])); H.ljud?.('place'); spara(); },
+    });
+  },
+  regler() {
+    const r = ram(236, 304, T(['How to duel', 'Så duellerar man']), { bandFarg: PAL.filt3 });
+    const rader = [
+      T(['Three rounds. Round 1 gives 1 energy, round 2 gives 2 and round 3 gives 3. A card costs its number in energy.', 'Tre rundor. Runda 1 ger 1 energi, runda 2 ger 2 och runda 3 ger 3. Ett kort kostar sin siffra i energi.']),
+      T(['Tap a card in your hand, then a lane. Up to two cards per lane. Tap Done.', 'Tryck på ett kort på handen och sedan på en bana. Högst två kort per bana. Tryck på Klar.']),
+      T(['Both sides play at the same time. After round 3, the most power wins each lane. Win two lanes to win.', 'Båda sidor lägger samtidigt. Efter runda 3 vinner mest kraft varje bana. Vinn två banor så vinner du.']),
+      T(['Fire beats Moss, Moss beats Storm, Storm beats Tide, Tide beats Shadow, Shadow beats Fire: +2 power.', 'Eld slår Mossa, Mossa slår Storm, Storm slår Tidvatten, Tidvatten slår Skugga, Skugga slår Eld: +2 kraft.']),
+      T(['Every lane has a bonus, shown above it.', 'Varje bana har en bonus, som står ovanför den.']),
+    ];
+    let y = r.iy;
+    for (const s of rader) { rect(r.ix, y + 2, 3, 3, PAL.gul2); y += stycke(s, r.ix + 8, y, r.iw - 8, { color: ink }) + 5; }
+  },
+  duellslut(d) {
+    const res = d.res || {};
+    const r = ram(226, 142 + (d.text ? wrap(d.text, 206).length * LINE : 0), res.vann ? T(['You won!', 'Du vann!']) : res.oavgjort ? T(['A draw', 'Oavgjort']) : T(['You lost', 'Du förlorade']), { stang: false, bandFarg: res.vann ? PAL.gul3 : PAL.plo2 });
+    let y = r.iy;
+    const bw = Math.floor(r.iw / 3);
+    for (let b = 0; b < 3; b++) {
+      const k = res.banor?.[b] || {}, v = res.vinn?.[b] || 0;
+      const x = r.ix + b * bw, w = bw - 4;
+      rect(x, y, w, 30, PAL.kontur); rect(x + 1, y + 1, w - 2, 28, v > 0 ? PAL.filt0 : v < 0 ? PAL.ora0 : PAL.gr2);
+      skriv(T(['Lane {0}', 'Bana {0}'], b + 1), x + w / 2, y + 4, { align: 'c', color: ink2 });
+      skriv(`${k.sj ?? 0} – ${k.sm ?? 0}`, x + w / 2, y + 16, { align: 'c', color: ink });
+    }
+    y += 38;
+    for (const [a, b] of d.rader || []) { skriv(a, r.ix, y, { color: ink2 }); skriv(b, r.ix + r.iw, y, { align: 'r', color: ink }); y += 12; }
+    if (d.text) y += stycke(d.text, r.ix, y + 2, r.iw, { color: ink, align: 'c' });
+    const hw = Math.floor(r.iw / 2) - 2;
+    if (d.igen) knapp('duell_igen', r.ix, r.y + r.h - 34, hw, 24, d.igenText || T(['Again', 'Igen']), () => { stang(); H.duellIgen?.(d); }, { farg: 'gul', ljud: 'shuffle' });
+    knapp('duell_hem', d.igen ? r.ix + hw + 4 : r.ix, r.y + r.h - 34, d.igen ? hw : r.iw, 24, T(['To the shop', 'Till butiken']), () => { stang(); H.tillButiken?.(); }, { farg: d.igen ? 'papp' : 'gul' });
+  },
+
+  // ===== utbyggnader =====
+  bygg() {
+    const r = ram(240, V.H - V.top - V.bot - 34, T(['Build out the shop', 'Bygg ut butiken']), { bandFarg: PAL.tra3 });
+    const radH = 44, total = BYGGORDNING.length * radH;
+    const RR = rulla(r.ix - 2, r.iy, r.iw + 4, r.h - 30, total);
+    let y = r.iy + RR.dy;
+    for (const k of BYGGORDNING) {
+      const b = BYGG[k], klar = byggt(k), oppnad = niva() >= b.rykte;
+      rad(r.ix - 2, y, r.iw + 4, radH - 4, klar);
+      skriv(T(b.namn), r.ix + 2, y + 4, { color: oppnad ? ink : PAL.ink3 });
+      stycke(T(b.text), r.ix + 2, y + 15, r.iw - 78, { color: ink2 });
+      if (klar) skriv('✓', r.ix + r.iw - 10, y + 14, { color: PAL.filt3 });
+      else if (!oppnad) { bild(GR.ikon('las'), r.ix + r.iw - 70, y + 13); skriv(T(['Rep. {0}', 'Rykte {0}'], b.rykte), r.ix + r.iw - 54, y + 15, { color: PAL.ora3 }); }
+      else knapp('bygg_' + k, r.ix + r.iw - 70, y + 10, 70, 20, tal(b.kost), () => { if (bygg(k)) H.byggt?.(k); else H.saknas?.(); }, { farg: kanKopa(b.kost) && kanBygga(k) ? 'gron' : 'gra', ikon: mynt(), ljud: null });
+      y += radH;
+    }
+    rullaSlut(RR);
+  },
+
+  // ===== butiken (köp i appen) =====
+  butik() {
+    const maxH = V.H - V.top - V.bot - 30;
+    const r0w = Math.min(244, V.W - 10), iw = r0w - 20, textB = iw - 84;
+    const hojd = (k) => Math.max(42, 18 + wrap(T(KOP[k].text), textB).length * LINE + 4);
+    const not = T(['No subscriptions and no ads. Packs are only bought with coins, and every card can be found by playing. Purchases never make a card stronger.', 'Inga prenumerationer och ingen reklam. Paket köps bara med mynt, och alla kort går att få genom att spela. Köp gör aldrig ett kort starkare.']);
+    const total = KOPORDNING.reduce((a, k) => a + hojd(k) + 4, 0) + 26 + wrap(not, iw).length * LINE + 4;
+    const r = ram(r0w, Math.min(maxH, total + 34), T(['Shop', 'Butik']), { bandFarg: PAL.ora3 });
+    const RR = rulla(r.ix - 2, r.iy + 4, r.iw + 4, r.h - 28, total);
+    let y = r.iy + 4 + RR.dy;
+    for (const k of KOPORDNING) {
+      const p = KOP[k], ag = ager(k), h = hojd(k);
+      rect(r.ix - 2, y, r.iw + 4, h, PAL.kontur); rect(r.ix - 1, y + 1, r.iw + 2, h - 2, p.basta ? PAL.gul0 : PAL.gr0); rect(r.ix - 1, y + 1, r.iw + 2, 1, PAL.vit);
+      bild(kopIkon(k), r.ix + 2, y + 4);
+      skriv(T(p.namn), r.ix + 18, y + 4, { color: ink });
+      const tagg = p.basta ? T(['Best value', 'Bäst värde']) : p.popular ? T(['Popular', 'Populärast']) : null;
+      if (tagg && !ag) { const w = textW(tagg) + 6; rect(r.ix + r.iw - w, y + 3, w, 10, PAL.ora2); skriv(tagg, r.ix + r.iw - w / 2, y + 4, { align: 'c', color: PAL.vit }); }
+      stycke(T(p.text), r.ix + 18, y + 16, textB, { color: ink2 });
+      const pris = ag ? T(['Owned', 'Köpt']) : H.pris?.(k) || p.usd;
+      knapp('kop_' + k, r.ix + r.iw - 62, y + h - 24, 62, 20, pris, () => H.kop?.(k), { farg: ag ? 'gra' : 'gron', av: ag, ljud: null });
+      y += h + 4;
+    }
+    knapp('aterstall', r.ix, y + 2, r.iw, 20, T(['Restore purchases', 'Återställ köp']), () => H.aterstall?.(), { farg: 'papp' });
+    stycke(not, r.ix, y + 26, r.iw, { color: PAL.gr4, align: 'c' });
+    rullaSlut(RR);
+  },
+
+  // ===== dagens gratispaket och svit =====
+  gava(d, t) {
+    const r = ram(232, 250, T(['Free pack on the counter', 'Gratispaket på disken']), { bandFarg: PAL.ora3 });
+    const dagIdx = S.gava.i % 7, klar = gavaKlar(), e = nyasteSerie();
+    const cw = Math.floor((r.iw - 6) / 4), ch = 48;
+    GAVOR.forEach((gv, i) => {
+      const x = r.ix + (i % 4) * (cw + 2) + (i >= 4 ? Math.floor(cw / 2) : 0), y = r.iy + Math.floor(i / 4) * (ch + 4);
+      const nu = i === dagIdx;
+      rect(x, y, cw, ch, PAL.kontur); rect(x + 1, y + 1, cw - 2, ch - 2, nu && klar ? PAL.gul0 : i < dagIdx ? PAL.gr2 : PAL.gr0);
+      skriv(T(['Day {0}', 'Dag {0}'], i + 1), x + cw / 2, y + 3, { align: 'c', color: ink2 });
+      const ik = gv.paket > 1 ? GR.lada(e) : GR.ikon('oppna');
+      bild(ik, x + Math.floor((cw - ik.width) / 2), y + 13 + Math.floor((22 - ik.height) / 2));
+      skriv(gv.mynt ? `${gv.paket}+${tal(gv.mynt)}` : '×' + gv.paket, x + cw / 2, y + 37, { align: 'c', color: ink });
+      if (i < dagIdx) bild(GR.ikon('bock'), x + cw - 13, y + 1);
+      if (nu && klar && Math.floor(t * 3) % 2) guldRam(x + 1, y + 1, cw - 2, ch - 2, PAL.ora2);
+    });
+    let y = r.iy + 2 * (ch + 4) + 4;
+    const sv = svitNu();
+    skriv(T(['Streak: {0} · +{1}% coins', 'Svit: {0} · +{1} % mynt'], sv, Math.min(100, Math.max(0, sv - 1) * 10)), r.ix, y, { color: ink });
+    y += 12;
+    stycke(T(['A new free pack waits on the counter every day. One missed day is forgiven.', 'Ett nytt gratispaket väntar på disken varje dag. En missad dag förlåts.']), r.ix, y, r.iw, { color: ink2 });
+    knapp('ta_gava', r.ix, r.y + r.h - 36, r.iw, 26, klar ? T(['Take it', 'Ta den']) : T(['Come back tomorrow', 'Kom tillbaka i morgon']), () => { if (klar) { stang(); H.gava?.(); } }, { farg: klar ? 'ora' : 'gra', av: !klar, ljud: null });
+  },
+  // medan du var borta
+  bort(d) {
+    const res = d.res;
+    const r = ram(220, 140, T(['While you were away', 'Medan du var borta']), { stang: false, bandFarg: PAL.tra3 });
+    const tim = Math.floor(res.sek / 3600), min = Math.floor(res.sek / 60) % 60;
+    let y = r.iy + 2;
+    y += stycke(res.antal ? T(['The shop stayed open for {0} h {1} min. Customers bought {2} packs.', 'Butiken höll öppet i {0} h {1} min. Kunderna köpte {2} paket.'], tim, min, res.antal) : T(['The shelves were empty, so nobody could buy anything. Order a box and fill them!', 'Hyllorna var tomma, så ingen kunde köpa något. Beställ en låda och fyll dem!']), r.ix, y, r.iw, { color: ink, align: 'c' }) + 6;
+    if (res.antal) { const s = '+' + tal(res.summa), w = textW(s, 2) + 16, x0 = Math.round(V.W / 2 - w / 2); bild(mynt(), x0, y + 1); skriv(s, x0 + 16, y, { color: PAL.gul4, scale: 2 }); }
+    knapp('bort_ok', r.ix + 30, r.y + r.h - 32, r.iw - 60, 22, T(['Great!', 'Toppen!']), () => stang(), { farg: 'gul' });
+  },
+  kassa() {
+    const r = ram(220, 168, T(['The till', 'Kassan']), { bandFarg: PAL.plo2 });
+    const rader = [
+      [T(['Packs sold', 'Sålda paket']), tal(S.sald)], [T(['Total income', 'Total intäkt']), tal(S.intakt)], [T(['Packs opened', 'Öppnade paket']), tal(S.oppnade)],
+      [T(['Duels won', 'Vunna dueller']), tal(S.duell.vinster)], [T(['Album', 'Album']), `${albumAntal()}/${ANTAL}`], [T(['Packs in stock', 'Paket i lager']), tal(totaltLager())],
+    ];
+    let y = r.iy;
+    for (const [a, b] of rader) { skriv(a, r.ix, y, { color: ink2 }); skriv(b, r.ix + r.iw, y, { align: 'r', color: ink }); y += 13; }
+    knapp('kassa_lager', r.ix, r.y + r.h - 34, r.iw, 22, T(['Wholesaler', 'Grossisten']), () => { stang(); visa('lager'); }, { farg: 'gron' });
+  },
+  rykte() {
+    const rk = rykte();
+    const r = ram(226, 248, T(['Reputation {0}', 'Rykte {0}'], rk.niva), { bandFarg: PAL.gul3 });
+    let y = r.iy;
+    stapel(r.ix, y, r.iw, 10, rk.del, PAL.gul2); skriv(`${tal(rk.i)} / ${tal(rk.steg)}`, V.W / 2, y + 2, { align: 'c', color: PAL.vit }); y += 16;
+    y += stycke(T(['Sell packs, win duels and fill your album to grow your reputation.', 'Sälj paket, vinn dueller och fyll albumet så växer ryktet.']), r.ix, y, r.iw, { color: ink2 }) + 6;
+    const nasta = UPPLAS.find((x) => x.niva > rk.niva);
+    for (const u of UPPLAS) {
+      const klar = rk.niva >= u.niva;
+      rad(r.ix - 2, y, r.iw + 4, 18, u === nasta);
+      skriv(T(['Rep. {0}', 'Rykte {0}'], u.niva), r.ix + 2, y + 5, { color: ink2 });
+      skriv(u.typ === 'serie' ? T(ELEMENT[u.e].serie) : T(u.namn), r.ix + 58, y + 5, { color: klar ? PAL.filt3 : ink });
+      if (klar) skriv('✓', r.ix + r.iw - 6, y + 5, { color: PAL.filt3 });
+      y += 20;
+    }
+  },
+
+  // ===== kompisar =====
+  vanner(d) {
+    const r = ram(236, 290, T(['Friends', 'Kompisar']), { bandFarg: PAL.bla3 });
+    const kod = H.minKod?.() || '······';
+    skriv(T(['Your friend code', 'Din kompiskod']), V.W / 2, r.iy, { align: 'c', color: ink2 });
+    skriv(String(kod).replace(/(\d{3})(\d{3})/, '$1 $2'), V.W / 2, r.iy + 11, { align: 'c', color: PAL.ora3, scale: 2 });
+    const bw = Math.floor(r.iw / 2) - 2;
+    knapp('bjud', r.ix, r.iy + 32, bw, 22, T(['Invite', 'Bjud in']), () => H.bjudIn?.(), { farg: 'gron', ikon: GR.ikon('dela') });
+    knapp('laggtill', r.ix + bw + 4, r.iy + 32, bw, 22, T(['Add code', 'Lägg till']), () => ovanpa('kod', { s: '' }), { farg: 'papp' });
+    let y = r.iy + 62;
+    const lista = H.vanLista?.() || [];
+    if (!lista.length) y += stycke(T(['No friends yet. Share your code and see how your friends do against the daily challenger.', 'Inga kompisar än. Dela din kod, så ser du hur det går för kompisarna mot dagens utmanare.']), r.ix, y, r.iw, { color: ink2, align: 'c' });
+    for (const v of lista.slice(0, 8)) {
+      rad(r.ix - 2, y, r.iw + 4, 20);
+      if (v.inne) rect(r.ix + 2, y + 7, 5, 5, PAL.filt2);
+      skriv(v.namn, r.ix + 10, y + 6, { color: ink });
+      skriv(T(['Rep. {0}', 'Rykte {0}'], v.rang || 1), r.ix + r.iw - 2, y + 6, { align: 'r', color: v.idag ? PAL.filt3 : PAL.gr4 });
+      y += 22;
+    }
+    knapp('nollstall', r.ix + 30, r.y + r.h - 54, r.iw - 60, 16, d.bek ? T(['Tap again to erase', 'Tryck igen för att radera']) : T(['Reset my friend code', 'Nollställ min kompiskod']), () => { if (!d.bek) { d.bek = true; return; } d.bek = false; H.nollstall?.(); }, { farg: d.bek ? 'ora' : 'gra' });
+    knapp('fler_v', r.ix, r.y + r.h - 32, r.iw, 22, T(['More games from 8bitcat', 'Fler spel från 8bitcat']), () => ovanpa('fler'), { farg: 'bla', ikon: GR.ikon('fler') });
+  },
+  kod(d) {
+    const r = ram(200, 240, T(['Friend code', 'Kompiskod']));
+    const s = d.s || '';
+    rect(r.ix, r.iy, r.iw, 22, PAL.gr2);
+    skriv((s + '······'.slice(s.length)).replace(/(.{3})(.{3})/, '$1 $2'), V.W / 2, r.iy + 4, { align: 'c', color: ink, scale: 2 });
+    const kw = Math.floor((r.iw - 8) / 3);
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '<', '0', 'OK'].forEach((tk, i) => {
+      const x = r.ix + (i % 3) * (kw + 4), y = r.iy + 28 + Math.floor(i / 3) * 26;
+      knapp('tk' + tk, x, y, kw, 22, tk, () => {
+        if (tk === '<') d.s = s.slice(0, -1);
+        else if (tk === 'OK') { if (s.length === 6) { H.laggTill?.(s); stang(); } }
+        else if (s.length < 6) d.s = s + tk;
+      }, { farg: tk === 'OK' ? (s.length === 6 ? 'gron' : 'gra') : 'papp' });
+    });
+  },
+  topp() {
+    const r = ram(236, 290, T(['Weekly top list', 'Veckans topplista']), { bandFarg: PAL.gul3 });
+    const tp = H.topp?.();
+    let y = r.iy;
+    y += stycke(T(['Most duel wins this week.', 'Flest vunna dueller den här veckan.']), r.ix + 4, y, r.iw - 26, { color: ink2, align: 'c' }) + 4;
+    if (!tp) skriv(T(['Loading…', 'Hämtar …']), V.W / 2, y + 10, { align: 'c', color: PAL.gr4 });
+    else {
+      for (const e of (tp.topp || []).slice(0, 10)) {
+        rad(r.ix - 2, y, r.iw + 4, 17, e.jag);
+        skriv(`${e.plats}.`, r.ix + 2, y + 5, { color: ink2 });
+        skriv(e.namn, r.ix + 18, y + 5, { color: ink });
+        skriv(T(['{0} wins', '{0} vinster'], e.lager), r.ix + r.iw - 2, y + 5, { align: 'r', color: PAL.filt3 });
+        y += 18;
+      }
+      if (!(tp.topp || []).length) y += stycke(T(['Nobody is on the list this week yet. Win a duel and be first!', 'Ingen står på listan den här veckan än. Vinn en duell och bli först!']), r.ix, y, r.iw, { color: ink2, align: 'c' });
+      if (tp.min) { y += 4; skriv(T(['You: place {0} of {1}', 'Du: plats {0} av {1}'], tp.min.plats, tp.antal), V.W / 2, y, { align: 'c', color: PAL.ora3 }); }
+      if (tp.cachad) skriv(T(['(offline)', '(utan nät)']), V.W / 2, r.y + r.h - 46, { align: 'c', color: PAL.gr4 });
+    }
+    knapp('topp_duell', r.ix, r.y + r.h - 34, r.iw, 24, T(['To the duels', 'Till duellerna']), () => { stang(); visa('duell'); }, { farg: 'bla' });
+  },
+
+  // ===== inställningar =====
+  install() {
+    const r = ram(232, 262, T(['Settings', 'Inställningar']));
+    let y = r.iy;
+    const bw = Math.floor(r.iw / 2) - 2;
+    const rader = [
+      [['m', T(['Music', 'Musik']) + (S.ljud.musik > 0 ? ' ✓' : ' ✗'), () => H.vaxlaMusik?.()], ['l', T(['Sound', 'Ljud']) + (S.ljud.ljud > 0 ? ' ✓' : ' ✗'), () => H.vaxlaLjud?.()]],
+      [['n', T(['Notifications', 'Notiser']) + (H.notisPa?.() ? ' ✓' : ' ✗'), () => H.vaxlaNotis?.()], ['s', sprakNamn(), () => ovanpa('sprak')]],
+      [['g', T(['How to play', 'Så spelar man']), () => { stang(); H.guide?.(); }], ['a', T(['Restore', 'Återställ köp']), () => H.aterstall?.()]],
+      [['b', T(['Rate the game', 'Betygsätt']), () => H.betyg?.()], ['f', T(['More games', 'Fler spel']), () => ovanpa('fler')]],
+      [['i', T(['Privacy', 'Integritet']), () => H.lank?.('privacy')], ['h', T(['Support', 'Hjälp']), () => H.lank?.('support')]],
+    ];
+    for (const par of rader) { par.forEach(([id, s, f], i) => knapp('in_' + id, r.ix + i * (bw + 4), y, bw, 22, s, f, { farg: id === 'f' ? 'bla' : 'papp' })); y += 26; }
+    knapp('in_kompisar', r.ix, y, r.iw, 22, T(['Friends', 'Kompisar']), () => ovanpa('vanner'), { farg: 'papp', ikon: GR.ikon('vanner') });
+    y += 30;
+    stycke(T(['TCG Card Shop collects anonymous statistics (no name, no tracking) to make the game better.', 'TCG Card Shop samlar anonym statistik (inget namn, ingen spårning) för att göra spelet bättre.']), r.ix, y, r.iw, { color: PAL.gr4, align: 'c' });
+    skriv(H.versionsrad?.() || '', V.W / 2, r.y + r.h - 18, { align: 'c', color: PAL.gr4 });
+  },
+  sprak() {
+    const r = ram(232, 48 + Math.ceil(SPRAKLISTA.length / 2) * 22, T(['Language', 'Språk']));
+    const bw = Math.floor(r.iw / 2) - 2;
+    SPRAKLISTA.forEach(([k, n], i) => knapp('sp_' + k, r.ix + (i % 2) * (bw + 4), r.iy + Math.floor(i / 2) * 22, bw, 20, n, () => bytSprak(k), { farg: k === SPRAK ? 'gul' : 'papp' }));
+  },
+  fler() {
+    const r = ram(236, 300, T(['More games', 'Fler spel']), { bandFarg: PAL.bla3 });
+    const lista = H.flerLista?.() || [];
+    if (!lista.length) { skriv(T(['Loading…', 'Hämtar …']), V.W / 2, r.iy + 10, { align: 'c', color: PAL.gr4 }); return; }
+    const RR = rulla(r.ix - 2, r.iy, r.iw + 4, r.h - 28, lista.length * 26);
+    lista.forEach((a, i) => {
+      const y = r.iy + i * 26 + RR.dy;
+      rad(r.ix - 2, y, r.iw + 4, 24);
+      if (a.bild?.complete && a.bild.naturalWidth) g.drawImage(a.bild, r.ix, y + 2, 20, 20); else rect(r.ix, y + 2, 20, 20, PAL.gr3);
+      skriv(a.namn.length > 28 ? a.namn.slice(0, 27) + '…' : a.namn, r.ix + 26, y + 8, { color: ink });
+      zon('fler_' + i, r.ix - 2, y, r.iw + 4, 24, () => H.oppnaApp?.(a));
+    });
+    rullaSlut(RR);
+  },
+
+  // ===== erbjudanden, notiser och belöningar =====
+  erbjudande(d) {
+    const k = d.k, p = KOP[k];
+    const r = ram(226, 212, T(['Special offer', 'Erbjudande']), { bandFarg: PAL.ora3 });
+    bild(kopIkon(k), V.W / 2 - 6, r.iy);
+    skriv(T(p.namn), V.W / 2, r.iy + 16, { align: 'c', color: ink });
+    let y = r.iy + 29;
+    if (d.skal) y += stycke(d.skal, r.ix, y, r.iw, { color: PAL.ora3, align: 'c' }) + 3;
+    stycke(T(p.text), r.ix, y, r.iw, { color: ink2, align: 'c' });
+    if (d.kvar) skriv(T(['Offer ends in {0}', 'Erbjudandet slutar om {0}'], timmar(d.kvar())), V.W / 2, r.y + r.h - 70, { align: 'c', color: PAL.ora3 });
+    knapp('erbj_kop', r.ix, r.y + r.h - 58, r.iw, 24, H.pris?.(k) || p.usd, () => H.kop?.(k), { farg: 'gron', ljud: null });
+    knapp('erbj_nej', r.ix, r.y + r.h - 30, r.iw, 20, T(['Not now', 'Inte nu']), () => stang(), { farg: 'papp' });
+  },
+  notis() {
+    const r = ram(224, 150, T(['Notifications?', 'Notiser?']), { stang: false });
+    stycke(T(['Want a note when the free pack is on the counter and Duel Night starts? Your friends can also challenge you.', 'Vill du få veta när gratispaketet ligger på disken och duellkvällen börjar? Dina kompisar kan också utmana dig.']), r.ix, r.iy + 2, r.iw, { color: ink2, align: 'c' });
+    knapp('notis_ja', r.ix, r.y + r.h - 58, r.iw, 24, T(['Yes please', 'Ja tack']), () => { stang(); H.notisJa?.(); }, { farg: 'gron' });
+    knapp('notis_nej', r.ix, r.y + r.h - 30, r.iw, 20, T(['Not now', 'Inte nu']), () => { stang(); H.notisNej?.(); }, { farg: 'papp' });
+  },
+  beloning(d, t) {
+    const ik = d.bild || GR.ikon(d.ikon || 'mynt');
+    const tx = d.text || '', rader = wrap(tx, 190).length;
+    const r = ram(214, 78 + ik.height + rader * LINE, d.titel || T(['Reward!', 'Belöning!']), { stang: false, bandFarg: PAL.gul3 });
+    bild(ik, V.W / 2 - Math.floor(ik.width / 2), r.iy + 2);
+    stycke(tx, r.ix, r.iy + ik.height + 8, r.iw, { color: ink, align: 'c' });
+    const F = [PAL.gul1, PAL.ora2, PAL.bla1, PAL.filt0];
+    for (let i = 0; i < 24; i++) { const a = ((t * 0.5 + i * 0.37) % 1), x = Math.round(V.W / 2 + Math.sin(i * 2.3) * (40 + a * 70)), y = Math.round(r.y + a * 90 - 20); rect(x, y, 2, 1, F[i % 4]); }
+    knapp('ok_bel', r.ix + 30, r.y + r.h - 30, r.iw - 60, 20, d.knapp || T(['Nice!', 'Toppen!']), () => { stang(); d.sedan?.(); }, { farg: 'gul' });
+  },
+  info(d) {
+    const rader = wrap(d.text || '', 190).length;
+    const r = ram(214, 68 + rader * LINE, d.titel || '', { stang: false });
+    stycke(d.text || '', r.ix, r.iy + 2, r.iw, { color: ink, align: 'c' });
+    knapp('ok_info', r.ix + 30, r.y + r.h - 30, r.iw - 60, 20, d.knapp || 'OK', () => { stang(); d.sedan?.(); }, { farg: 'gul' });
+  },
+};
+
+// köpens ikoner
+function kopIkon(k) {
+  return GR.ikon({ startlada: 'gava', myntficka: 'mynt', myntpase: 'mynt', glanshylla: 'butik', samlarparm: 'album', butiksagare: 'topp', myntkista: 'kassa' }[k] || 'mynt');
+}

@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><title>kortark</title>
+<style>body{margin:0;background:#4c8a36}canvas{image-rendering:pixelated;display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script src="../js/kit.js"></script>
+<script type="module">
+import * as G from '../js/grafik.js';
+import { text } from '../js/font.js';
+const S = +(new URLSearchParams(location.search).get('s') || 3);
+const W = 15 * 50 + 8, Hh = 5 * 66 + 66 + 50 + 30 + 20 + 80 + 40;
+const c = document.getElementById('c'); c.width = W; c.height = Hh; c.style.width = W * S + 'px'; c.style.height = Hh * S + 'px';
+const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+g.fillStyle = '#4c8a36'; g.fillRect(0, 0, W, Hh);
+let y = 4;
+for (let e = 0; e < 5; e++) { for (let i = 0; i < 15; i++) g.drawImage(G.kortBild(e * 15 + i), 4 + i * 50, y); y += 66; }
+// baksidor, silhuetter, svep
+let x = 4;
+g.drawImage(G.baksida(false), x, y); x += 50; g.drawImage(G.baksida(true), x, y); x += 50;
+for (const id of [0, 20, 38, 53, 74]) { g.drawImage(G.silhuett(id), x, y); x += 50; }
+for (const [id, t] of [[8, 0.25], [8, 0.5], [2, 0.8], [17, 1.1]]) { g.drawImage(G.kortBild(id), x, y); G.svep(g, x, y, t); x += 50; }
+y += 66; x = 4;
+for (let e = 0; e < 5; e++) for (const r of [0, 0.5, 1]) { g.drawImage(G.paket(e, r), x, y); x += 34; }
+y += 48; x = 4;
+for (let e = 0; e < 5; e++) { g.drawImage(G.lada(e), x, y); x += 40; }
+for (let e = 0; e < 5; e++) { g.drawImage(G.elementIkon(e), x, y + 4); x += 12; }
+y += 28; x = 4;
+for (const n of ['mynt','rykte','album','lager','oppna','duell','butik','install','gava','vanner','fler','las','bock','dela','kalender','kassa','topp','lek','paus','hjarta','pil','xyz']) { g.drawImage(G.ikon(n), x, y); x += 15; }
+y += 18; x = 4;
+for (let id = 0; id < 75; id++) { const v = G.varelse(id); g.drawImage(v, x, y + 30 - v.height); x += 42; if (x > W - 44) { x = 4; y += 32; } }
+window.klar = true;
+</script></body></html>

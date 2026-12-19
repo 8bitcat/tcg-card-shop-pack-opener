@@ -1,0 +1,94 @@
+// Röktest och skärmbilder med Playwright: node tools/prov.mjs [sv|en] [bredd höjd dpr]
+// Spelar som en ny spelare genom guiden (gratispaketet, öppna, samlarens bud, grossisten, en låda, duellerna), spelar en
+// duell, öppnar alla rutor och tar en skärmbild av varje. Avslutar med fel om konsolen visar fel.
+import { chromium } from 'playwright';
+import { startServer } from './serve.mjs';
+import fs from 'node:fs';
+const lang = process.argv[2] || 'sv', W = +(process.argv[3] || 390), H = +(process.argv[4] || 844), D = +(process.argv[5] || 3);
+const PORT = 8981 + Math.floor(Math.random() * 500);
+const srv = await startServer(PORT);
+const br = await chromium.launch({ args: ['--use-angle=d3d11'] });
+const pg = await br.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: D });
+const errs = [];
+pg.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
+pg.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));
+await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
+await pg.route('**/appar.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
+await pg.route('**/tcgcardshop.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"kod":"123456","vanner":[{"kod":"222333","namn":"Lucky Trader 42","rang":3,"streak":4,"idag":null,"inne":true}],"topp":[{"plats":1,"namn":"Lucky Trader 42","lager":7,"poang":30}],"antal":1}' }));
+fs.mkdirSync('shots', { recursive: true });
+await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&notch=1&testkop=1`);
+await pg.waitForFunction(() => window.__G && window.__zon, null, { timeout: 20000 });
+const n = { i: 0 };
+const shot = async (name) => { await pg.waitForTimeout(400); await pg.screenshot({ path: `shots/${lang}-${String(++n.i).padStart(2, '0')}-${name}.png` }); };
+const ev = (f, a) => pg.evaluate(f, a);
+// tryck mitt på en tryckyta (id) från förra bildrutan
+async function tryck(id, vanta = 250) {
+  for (let f = 0; f < 40; f++) {
+    const p = await ev((id) => { const z = window.__zon(id); if (!z) return null; const v = window.__V, r = document.getElementById('spel').getBoundingClientRect(); return [(z.x + z.w / 2) * r.width / v.W, (z.y + z.h / 2) * r.height / v.H]; }, id);
+    if (p) { await pg.mouse.click(p[0], p[1]); await pg.waitForTimeout(vanta); return true; }
+    await pg.waitForTimeout(100);
+  }
+  throw new Error('hittar inte ' + id);
+}
+const steg = () => ev(() => window.__S.guide);
+
+await shot('start');
+await tryck('gratispaket');
+await shot('paket');
+await tryck('paket', 800);
+await shot('rivet');
+for (let i = 0; i < 4; i++) await tryck('hog', 350);
+await tryck('hog', 300);
+await shot('sista-laddar');
+await pg.waitForTimeout(1600);
+await shot('glans');
+await pg.waitForTimeout(2500);
+await shot('tillbaka');
+// samlaren går in och bjuder
+await pg.waitForFunction(() => window.__R.namn === 'bud', null, { timeout: 30000 });
+await shot('bud');
+await tryck('bud_salj');
+await shot('efter-bud');
+await tryck('nav_lager');
+await shot('grossist');
+await tryck('lada_0');
+await shot('lada-kopt');
+await tryck('nav_duell');
+await shot('duellval');
+console.log('guiden:', JSON.stringify(await steg()));
+await tryck('duell_stam', 500);
+await shot('regler');
+await tryck('stang');
+await shot('duell');
+// spela tre rundor: lägg det första kort som går, sedan Klar
+for (let r = 0; r < 3; r++) {
+  for (let k = 0; k < 3; k++) {
+    const ok = await ev(() => { const D = window.__DV.D; return D && D.laget === 'spel'; });
+    if (!ok) break;
+    const hand = await ev(() => window.__DV.D.jag.hand.length);
+    let lagt = false;
+    for (let i = 0; i < hand && !lagt; i++) {
+      await tryck('hand' + i, 150);
+      for (let b = 0; b < 3; b++) { const z = await ev((b) => !!window.__zon('bana' + b), b); if (z) { const fore = await ev(() => window.__DV.D.lagda.length); await tryck('bana' + b, 150); if (await ev(() => window.__DV.D.lagda.length) > fore) { lagt = true; break; } } }
+      if (!lagt) await ev(() => { window.__DV.vald = null; });
+    }
+    if (!lagt) break;
+  }
+  if (r === 1) await shot('duell-runda2');
+  await tryck('duell_klar', 600);
+}
+await pg.waitForTimeout(2200);
+await shot('duellslut');
+await tryck('duell_hem');
+await pg.waitForTimeout(500);
+await shot('butik-efter');
+// alla rutor
+for (const [namn, d] of [['hylla', { i: 0 }], ['vitrin', {}], ['album', { e: 0 }], ['kort', { id: 8 }], ['lek', {}], ['bygg', {}], ['butik', {}], ['gava', {}], ['kassa', {}], ['rykte', {}], ['vanner', {}], ['topp', {}], ['install', {}], ['sprak', {}], ['fler', {}], ['erbjudande', { k: 'startlada', kvar: 1 }], ['notis', {}], ['bort', { res: { sek: 9000, antal: 14, summa: 1210 } }], ['oppnaVal', {}]]) {
+  await ev(([namn, d]) => { while (window.__R.namn) window.__stang(); const x = { ...d }; if (x.kvar) x.kvar = () => 50 * 3600e3; window.__visa(namn, x); }, [namn, d]);
+  await pg.waitForTimeout(namn === 'fler' || namn === 'topp' ? 900 : 200);
+  await shot('ruta-' + namn);
+}
+console.log('fel i konsolen:', errs.length ? errs : 'inga');
+console.log('läget:', JSON.stringify(await ev(() => ({ mynt: window.__S.mynt, xp: window.__S.xp, lager: window.__S.lager, album: window.__S.album.length, guide: window.__S.guide, vinster: window.__S.duell.vinster, forl: window.__S.duell.forluster }))));
+await br.close(); srv.close();
+process.exit(errs.length ? 1 : 0);

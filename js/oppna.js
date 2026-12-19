@@ -1,0 +1,166 @@
+// TCG Card Shop – att öppna ett paket: tryck på paketet så rivs det upp, tryck på högen så vänds korten ett i taget.
+// Det femte kortet (den sällsynta platsen) bygger upp spänning och glänser om det är Glans eller Legendariskt.
+// Det stora paketet (64×88) ritas här i samma pixelstorlek som allt annat; varelsen i fönstret är seriens legend.
+import { g, V, PAL, rect, px, bild, skriv, stycke, knapp, zon, textW } from './skarm.js';
+import * as GR from './grafik.js';
+import { KORT, ELEMENT, SALLSYNT, GLANSER, ODDS, oppnaPaket } from './kort.js';
+import { S, laggTillKort, geXp, spara } from './lager.js';
+import { XP } from './data.js';
+import { T, tal } from './sprak.js';
+
+export const O = { aktiv: false, e: 0, kort: [], fas: 'paket', rivT: 0, vandT: 0, i: 0, nya: [], t0: 0, gnistor: [], upp: 0 };
+let H = {};
+export const oppnaHandelser = (h) => { H = h; };
+
+const hexi = (c) => parseInt(c.slice(1), 16);
+const storCache = new Map();
+// det stora paketet; rivet 0 = helt, 1 = toppen avriven
+function storPaket(e, rivet) {
+  const steg = Math.round(rivet * 4), k = e + ':' + steg;
+  if (storCache.has(k)) return storCache.get(k);
+  const P = window.ARK.Pix(64, 92), r = ELEMENT[e].ramp.map(hexi);
+  const topp = 6 + steg * 3;   // var toppen slutar (rivs av uppifrån)
+  for (let y = topp; y < 90; y++) for (let x = 2; x < 62; x++) {
+    const band = (x + Math.floor(y / 3)) % 14;
+    let c = x < 6 ? r[0] : x > 57 ? r[3] : band < 2 ? r[0] : band < 9 ? r[1] : r[2];
+    if (y > 82) c = r[3];
+    P.px(x, y, c);
+  }
+  // svetsfogar med tandning
+  const fog = (y0, f) => { for (let x = 2; x < 62; x++) { P.rect(x, y0, 1, 5, f[1]); P.px(x, y0 + (x % 2 ? 0 : 4), -1); P.px(x, y0 + 1, f[0]); } };
+  if (steg === 0) fog(2, [r[0], r[2]]); else { for (let x = 2; x < 62; x++) if ((x + steg) % 3) P.px(x, topp, r[0]); }
+  fog(86, [r[1], r[3]]);
+  // fönster med seriens legend
+  P.rect(10, 22, 44, 36, 0x2c1d2e); P.rect(11, 23, 42, 34, 0xfff8ec); P.rect(12, 24, 40, 32, r[0]);
+  // stjärnor och etikett
+  P.rect(10, 62, 44, 9, 0x2c1d2e); P.rect(11, 63, 42, 7, 0xf2b33d); P.rect(11, 63, 42, 1, 0xfff0a0);
+  for (let i = 0; i < 5; i++) { const sx = 16 + i * 8; P.px(sx, 66, 0xfff8ec); P.px(sx - 1, 66, 0xfff0a0); P.px(sx + 1, 66, 0xfff0a0); P.px(sx, 65, 0xfff0a0); P.px(sx, 67, 0xfff0a0); }
+  P.rect(14, 75, 36, 2, r[0]); P.rect(18, 79, 28, 1, r[0]);
+  if (steg > 0) for (let i = 0; i < 4; i++) P.rect(8 + i * 13, topp - 2, 10, 3, 0xfff8ec);   // kortkanter sticker upp
+  P.kontur();
+  const c = P.canvas();
+  const v = GR.varelse(e * 15 + e * 3 + 2);
+  if (v) c.getContext('2d').drawImage(v, Math.round(32 - v.width / 2), Math.round(40 - v.height / 2));
+  storCache.set(k, c);
+  return c;
+}
+
+// starta: e = serie, kort = fasta kort (guidens första paket) eller null
+export function startaOppning(e, kort = null) {
+  Object.assign(O, { aktiv: true, e, kort: kort || oppnaPaket(e), fas: 'paket', rivT: 0, vandT: 0, i: 0, nya: [], t0: performance.now() / 1000, gnistor: [], upp: 0 });
+  S.oppnade++; spara();
+  H.st8?.('paket_oppnat');
+}
+const sist = () => O.kort[O.kort.length - 1];
+
+function tryck(t) {
+  if (O.fas === 'paket') { O.fas = 'riv'; O.rivT = t; H.ljud?.('rip'); return; }
+  if (O.fas === 'vand' && O.i < O.kort.length && t - O.vandT > 0.22) {
+    if (O.i === O.kort.length - 1 && !O.laddar) { O.laddar = t; H.ljud?.('shuffle'); return; }   // sista kortet: spänningen
+    vand(t);
+  }
+}
+function vand(t) {
+  const id = O.kort[O.i];
+  O.i++; O.vandT = t; O.laddar = 0;
+  const nya = laggTillKort([id]);
+  if (nya.length) { O.nya.push(id); const upp = geXp(XP.nyttKort); if (upp) O.upp = upp; }
+  const s = KORT[id].sallsynt;
+  H.ljud?.(s === 'legend' ? 'holo' : s === 'glans' ? 'shine' : 'flip');
+  if (GLANSER(s)) for (let i = 0; i < 40; i++) O.gnistor.push({ x: 0, y: 0, vx: (Math.random() - 0.5) * 140, vy: -Math.random() * 120 - 20, t: 0, f: [PAL.gul0, PAL.gul2, PAL.vit, PAL.plo0][i % 4] });
+  if (O.i >= O.kort.length) { O.fas = 'klar'; H.klar?.(O); }
+}
+
+export function ritaOppning(t, dt) {
+  const W = V.W, top = V.top, bot = V.H - V.bot;
+  // bakgrund: plommon med ett varmt spotljus
+  rect(0, 0, W, V.H, PAL.plo4);
+  for (let r = 6; r > 0; r--) { const rr = r * 24; g.globalAlpha = 0.07; g.fillStyle = PAL.plo1; g.beginPath(); g.arc(Math.round(W / 2), Math.round(V.H * 0.42), rr, 0, Math.PI * 2); g.fill(); }
+  g.globalAlpha = 1;
+  // rutmönster i mattan
+  for (let y = bot - 40; y < bot; y += 4) for (let x = (y / 4) % 2 ? 0 : 4; x < W; x += 8) px(x, y, PAL.plo3);
+  skriv(T(ELEMENT[O.e].serie), W / 2, top + 10, { align: 'c', color: PAL.gul1, shadow: PAL.kontur });
+  const cx = Math.round(W / 2), cy = Math.round(V.H * 0.42);
+
+  if (O.fas === 'paket' || O.fas === 'riv') {
+    const rivet = O.fas === 'riv' ? Math.min(1, (t - O.rivT) / 0.5) : 0;
+    const studs = O.fas === 'paket' ? Math.round(Math.sin(t * 4) * 1.5) : 0;
+    const p = storPaket(O.e, rivet);
+    bild(p, cx - 32, cy - 46 + studs);
+    if (O.fas === 'paket') {
+      skriv(T(['Tap the pack to tear it open', 'Tryck på paketet för att riva upp det']), cx, cy + 56, { align: 'c', color: PAL.vit1 });
+      // oddsen syns på paketet (3.1.1)
+      stycke(T(['Last card: Rare {0}% · Shiny {1}% · Legendary {2}%', 'Sista kortet: Sällsynt {0} % · Glans {1} % · Legendarisk {2} %'], Math.round(ODDS.sallsynt * 100), Math.round(ODDS.glans * 100), Math.round(ODDS.legend * 100)), 10, bot - 36, W - 20, { align: 'c', color: PAL.plo0 });
+      zon('paket', cx - 40, cy - 54, 80, 108, () => tryck(t), { ljud: null });
+    }
+    if (rivet >= 1) { O.fas = 'vand'; O.vandT = t; }
+    return;
+  }
+
+  // de vända korten i en solfjäder nedtill, det senaste stort i mitten
+  const n = O.kort.length, rad = bot - 104, steg = Math.min(40, Math.floor((W - 56) / Math.max(1, n - 1)));
+  const x0 = Math.round(cx - ((n - 1) * steg + 48) / 2);
+  for (let i = 0; i < O.i - (O.fas === 'vand' ? 1 : 0); i++) {
+    const id = O.kort[i];
+    bild(GR.kortBild(id), x0 + i * steg, rad);
+    if (GLANSER(KORT[id].sallsynt)) GR.svep(g, x0 + i * steg, rad, t + i * 0.3);
+    if (O.nya.includes(id)) nyMarke(x0 + i * steg + 24, rad - 4);
+  }
+  if (O.fas === 'vand') {
+    // högen med kortryggar
+    const kvar = n - O.i;
+    for (let i = kvar - 1; i >= 0; i--) bild(GR.baksida(S.kop.own.samlarparm || S.kop.own.butiksagare ? true : false), cx - 24 + i * 2, cy - 40 - i * 2);
+    // senast vända kortet ovanpå, i mitten
+    if (O.i > 0) {
+      const id = O.kort[O.i - 1], s = KORT[id].sallsynt, a = Math.min(1, (t - O.vandT) / 0.18);
+      const bredd = Math.max(2, Math.round(48 * a));
+      if (GLANSER(s)) glod(cx, cy - 8, t, s);
+      g.drawImage(GR.kortBild(id), 0, 0, 48, 64, cx - Math.round(bredd / 2), cy - 40, bredd, 64);
+      if (a >= 1 && GLANSER(s)) GR.svep(g, cx - 24, cy - 40, t);
+      if (a >= 1) kortText(id, cx, cy + 30);
+    }
+    // sista kortet: högen skakar och lyser innan det vänds
+    if (O.laddar) {
+      const d = t - O.laddar, s = KORT[sist()].sallsynt;
+      const skak = Math.round(Math.sin(t * 40) * Math.min(2, d * 3));
+      g.globalAlpha = Math.min(0.7, d * 0.8); rect(cx - 27 + skak, cy - 43, 54, 70, GLANSER(s) ? PAL.gul1 : PAL.bla1); g.globalAlpha = 1;
+      bild(GR.baksida(false), cx - 24 + skak, cy - 40);
+      if (d > (GLANSER(s) ? 1.1 : 0.5)) vand(t);
+    } else skriv(O.i === n - 1 ? T(['The last card… tap!', 'Sista kortet … tryck!']) : T(['Tap to flip', 'Tryck för att vända']), cx, cy + 56 + (O.i > 0 ? 18 : 0), { align: 'c', color: PAL.vit1 });
+    zon('hog', cx - 40, cy - 50, 80, 90, () => tryck(t), { ljud: null });
+  }
+  if (O.fas === 'klar') {
+    const id = sist(), s = KORT[id].sallsynt;
+    if (GLANSER(s)) glod(cx, cy - 8, t, s);
+    bild(GR.kortBild(id), cx - 24, cy - 40);
+    if (GLANSER(s)) GR.svep(g, cx - 24, cy - 40, t);
+    kortText(id, cx, cy + 30);
+    const kvar = S.lager[O.e];
+    const by = bot - 34;
+    if (!H.lasta?.()) {
+      if (kvar > 0) knapp('oppna_igen', 10, by, Math.floor(W / 2) - 14, 26, T(['Open another ({0})', 'Öppna ett till ({0})'], kvar), () => H.igen?.(), { farg: 'gul', ljud: null });
+      knapp('oppna_klar', kvar > 0 ? Math.floor(W / 2) + 4 : 10, by, kvar > 0 ? Math.floor(W / 2) - 14 : W - 20, 26, T(['Back to the shop', 'Till butiken']), () => H.tillbaka?.(), { farg: kvar > 0 ? 'papp' : 'gul' });
+    }
+  }
+  // gnistor
+  for (const p of O.gnistor) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 160 * dt; if (p.t < 1.4) rect(cx + p.x, cy - 10 + p.y, 1, 1, p.f); }
+  O.gnistor = O.gnistor.filter((p) => p.t < 1.4);
+}
+function glod(cx, cy, t, s) {
+  const f = s === 'legend' ? PAL.gul1 : PAL.plo0;
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * Math.PI * 2 + t * 0.6, r1 = 34, r2 = 52 + Math.sin(t * 3 + i) * 4;
+    for (let r = r1; r < r2; r += 2) px(cx + Math.cos(a) * r, cy + Math.sin(a) * r, f);
+  }
+}
+function nyMarke(x, y) {
+  const s = T(['NEW', 'NY']), w = textW(s) + 6;
+  rect(x - w / 2, y - 3, w, 10, PAL.kontur); rect(x - w / 2 + 1, y - 2, w - 2, 8, PAL.ora2);
+  skriv(s, x, y - 2, { align: 'c', color: PAL.vit });
+}
+function kortText(id, cx, y) {
+  const c = KORT[id], sa = SALLSYNT[c.sallsynt];
+  skriv(c.namn, cx, y + 4, { align: 'c', color: PAL.vit, shadow: PAL.kontur });
+  skriv(T(sa.namn) + ' · ' + T(ELEMENT[c.e].namn), cx, y + 15, { align: 'c', color: sa.farg });
+  if (O.nya.includes(id)) nyMarke(cx, y - 8);
+}

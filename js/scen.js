@@ -1,0 +1,288 @@
+// TCG Card Shop – butiken i Wickport som scen: väggen med hyllorna och dörren, vitrinen, kassadisken med ägaren och
+// spelborden med grön filt. Bakgrunden (vägg, golv, möbler som inte ändras) ritas en gång per storlek och
+// utbyggnadsläge i en egen canvas med window.ARK.Pix; det som rör sig ritas ovanpå varje bildruta.
+// LAYOUT ger platserna som butik.js (kunderna) och main.js (tryckytorna) använder.
+import { g, PAL, rect, px, skugga, bild, skriv, zon, prick, textW } from './skarm.js';
+import { figur, AGARE } from './figurer.js';
+import * as GR from './grafik.js';
+import { S, harHylla, byggt, vitrinPlatser, ager } from './lager.js';
+import { T } from './sprak.js';
+import { text } from './font.js';
+import { KORT, ELEMENT, SALLSYNT, GLANSER } from './kort.js';
+
+const A = () => window.ARK;
+const hex = (c) => parseInt(c.slice(1), 16);
+
+// små paket och kort för hyllan, vitrinen och pratbubblan, ritade i sin egen storlek (ingen nedskalning, pixelstil.md)
+const sma = new Map();
+function miniPaket(e, w = 9, h = 13) {
+  const k = 'p' + e + w + 'x' + h;
+  if (sma.has(k)) return sma.get(k);
+  const P = A().Pix(w + 2, h + 2), r = ELEMENT[e].ramp.map(hex);
+  P.rect(1, 1, w, h, r[1]); P.rect(1, 1, 1, h, r[0]); P.rect(w, 1, 1, h, r[2]);
+  for (let x = 1; x <= w; x++) P.px(x, 1, x % 2 ? r[3] : r[2]);
+  P.rect(1, h, w, 1, r[3]);
+  if (h >= 11) { P.rect(3, 4, w - 4, Math.max(2, h - 9), 0xfff8ec); P.px(Math.floor(w / 2) + 1, 5, r[2]); }
+  P.rect(2, h - 2, w - 2, 1, 0xf2b33d);
+  P.kontur();
+  const c = P.canvas(); sma.set(k, c); return c;
+}
+function miniKort(id) {
+  const k = 'k' + id;
+  if (sma.has(k)) return sma.get(k);
+  const c0 = KORT[id], r = ELEMENT[c0.e].ramp.map(hex), glans = GLANSER(c0.sallsynt);
+  const P = A().Pix(10, 13);
+  P.rect(1, 1, 8, 11, glans ? (c0.sallsynt === 'legend' ? 0xf2b33d : 0xd8d0c0) : r[2]);
+  P.rect(2, 2, 6, 5, r[4]); P.rect(3, 4, 4, 2, r[1]); P.px(4, 3, r[0]);
+  P.rect(2, 8, 6, 2, 0xf6e6cf); P.px(8, 10, hex(SALLSYNT[c0.sallsynt].farg));
+  P.kontur();
+  const c = P.canvas(); sma.set(k, c); return c;
+}
+
+// ---------- platserna ----------
+// scenen: x 0..w, y 0..h (relativt sy). Väggen är 96–150 bildpunkter hög, golvet tar resten (minst 150).
+export const L = { sy: 0, w: 216, h: 260, fy: 110 };
+export function layout(sy, w, h) {
+  L.sy = sy; L.w = w; L.h = h; L.fy = Math.max(96, Math.min(150, h - 150));
+  const F = h - L.fy;
+  const hw = 40, gap = 4;
+  L.hylla = [0, 1, 2, 3].map((i) => ({ x: 6 + i * (hw + gap), y: L.fy - 58, w: hw, h: 64 }));
+  L.dorr = { x: w - 34, y: L.fy - 50, w: 26, h: 52 };
+  L.vitrin = { x: 8, y: L.fy + 46, w: Math.min(104, w - 120), h: 30 };
+  L.disk = { x: w - 92, y: L.fy + 44, w: 84, h: 34 };
+  L.agare = { x: w - 44, y: L.fy + 46 };
+  L.bord = [{ x: 12, y: L.fy + Math.max(106, F - 44), w: 72, h: 24 }, { x: 104, y: L.fy + Math.max(106, F - 44), w: 72, h: 24 }];
+  L.ko = { x: w - 58, y: L.fy + 96 };
+  L.gang = L.fy + 26;     // där kunderna går framför hyllorna
+  return L;
+}
+
+// ---------- bakgrunden ----------
+let bakgrund = null, bakNyckel = '';
+function ritaBakgrund() {
+  const { w, h, fy } = L, P = A().Pix(w, h), PALA = A().PAL;
+  // tapet: malva ränder med en panel av trä nedtill
+  for (let y = 0; y < fy; y++) for (let x = 0; x < w; x++) {
+    const rand = (x % 12) < 6;
+    P.px(x, y, rand ? 0x8a5a78 : 0x7a4f6a);
+  }
+  for (let x = 0; x < w; x += 12) for (let y = 4; y < fy - 30; y += 10) { P.px(x + 9, y, 0xa77a98); P.px(x + 3, y + 5, 0x6a4460); }
+  P.rect(0, 0, w, 3, 0x5c3a52); P.rect(0, 3, w, 1, 0x43293e);
+  // panelen
+  P.rect(0, fy - 28, w, 28, 0xa46a3a);
+  for (let x = 0; x < w; x += 9) { P.rect(x, fy - 28, 1, 28, 0x7c4a2a); P.rect(x + 1, fy - 28, 1, 28, 0xc98e52); }
+  P.rect(0, fy - 30, w, 2, 0xe8b878); P.rect(0, fy - 28, w, 1, 0x7c4a2a); P.rect(0, fy - 2, w, 2, 0x56321e);
+  // golv: trägolv i plankor med fogar (ingen kontur på golvet)
+  for (let y = fy; y < h; y++) for (let x = 0; x < w; x++) {
+    const rad = Math.floor((y - fy) / 7), forsk = (rad * 23) % 31, fog = ((x + forsk) % 31) === 0, kant = (y - fy) % 7 === 0;
+    let c = rad % 2 ? 0xc98e52 : 0xd09656;
+    if (kant) c = 0xa46a3a; else if (fog) c = 0xa46a3a; else if ((y - fy) % 7 === 1) c = 0xe0a868;
+    P.px(x, y, c);
+  }
+  // matta framför disken
+  P.rect(w - 106, fy + 84, 96, 16, 0xa8442c); P.rect(w - 104, fy + 86, 92, 12, 0xd9643a); P.rect(w - 100, fy + 89, 84, 6, 0xf2b33d); P.rect(w - 98, fy + 90, 80, 4, 0xd9643a);
+  // skylten på väggen (namnet på butiken)
+  const sx = Math.round(w / 2 - 44);
+  P.rect(sx, 8, 88, 16, 0x56321e); P.rect(sx + 1, 9, 86, 14, 0x2c1d2e); P.rect(sx + 1, 9, 86, 1, 0xf2b33d); P.rect(sx + 1, 22, 86, 1, 0xc8862a);
+  P.rect(sx + 10, 4, 1, 5, 0x56321e); P.rect(sx + 77, 4, 1, 5, 0x56321e);
+  // dörren med fönster och klocka
+  const d = L.dorr;
+  P.rect(d.x - 2, d.y - 2, d.w + 4, d.h + 2, 0x56321e);
+  P.rect(d.x, d.y, d.w, d.h, 0xa46a3a); P.rect(d.x, d.y, 1, d.h, 0xc98e52); P.rect(d.x + d.w - 1, d.y, 1, d.h, 0x7c4a2a);
+  P.rect(d.x + 4, d.y + 5, d.w - 8, 18, 0x6cc4e4); P.rect(d.x + 4, d.y + 5, d.w - 8, 1, 0xb8ecf4); P.rect(d.x + 12, d.y + 5, 1, 18, 0x56321e);
+  P.px(d.x + 6, d.y + 8, 0xfff8ec); P.px(d.x + 7, d.y + 7, 0xfff8ec);
+  P.rect(d.x + 4, d.y + 28, d.w - 8, 16, 0x7c4a2a); P.rect(d.x + 5, d.y + 29, d.w - 10, 14, 0x8c5a34);
+  P.rect(d.x + d.w - 6, d.y + 26, 2, 3, 0xf2b33d);
+  P.rect(d.x + d.w / 2 - 2, d.y - 6, 4, 4, 0xf2b33d); P.px(d.x + d.w / 2 - 1, d.y - 6, 0xfff0a0);
+  // fönster på väggen (Wickports hamn utanför)
+  if (w > 200) {
+    const fx = L.hylla[3].x + 6, fyy = 30, fw = Math.min(34, L.dorr.x - fx - 8);
+    if (fw > 18) {
+      P.rect(fx - 2, fyy - 2, fw + 4, 26, 0x56321e); P.rect(fx, fyy, fw, 22, 0x6cc4e4); P.rect(fx, fyy + 14, fw, 8, 0x3e92c8);
+      for (let x = 0; x < fw; x += 5) P.px(fx + x + 1, fyy + 16, 0xb8ecf4);
+      P.rect(fx + 4, fyy + 8, 6, 6, 0xfff8ec); P.rect(fx + 6, fyy + 4, 1, 4, 0x56321e); P.rect(fx + 5, fyy + 5, 4, 3, 0xf6e6cf);
+      P.rect(fx + Math.floor(fw / 2), fyy, 1, 22, 0x56321e); P.rect(fx, fyy + 11, fw, 1, 0x56321e);
+    }
+  }
+  // dekor: affischer och växter
+  if (byggt('dekor')) {
+    for (const [x, f] of [[8, 0xd9643a], [w - 64, 0x3e92c8]]) { P.rect(x, 30, 16, 20, 0xfff8ec); P.rect(x + 1, 31, 14, 18, f); P.ellips(x + 8, 39, 4, 4, 0xf2b33d); P.rect(x + 3, 45, 10, 2, 0xfff8ec); }
+    for (const x of [w - 104, 2]) { P.rect(x, fy + 30, 10, 8, 0xa8442c); P.rect(x, fy + 30, 10, 1, 0xd9643a); P.ellips(x + 5, fy + 24, 6, 6, 0x62ac5e); P.ellips(x + 3, fy + 22, 3, 3, 0x9ad67e); P.px(x + 7, fy + 20, 0x448a4c); }
+  }
+  // lampor i taket
+  if (byggt('lampor')) for (const x of [Math.round(w * 0.25), Math.round(w * 0.6)]) { P.rect(x, 0, 1, 6, 0x56321e); P.rect(x - 4, 6, 9, 4, 0xf2b33d); P.rect(x - 4, 6, 9, 1, 0xfff0a0); P.rect(x - 2, 10, 5, 1, 0xfff8ec); }
+  // turneringshallen: vimplar över borden och en pokalhylla
+  if (byggt('hall')) {
+    const vy = L.bord[0].y - 10;
+    for (let x = 4; x < w - 4; x += 8) { P.px(x, vy, 0x56321e); P.rect(x + 1, vy, 7, 1, 0x56321e); const f = [0xd9643a, 0xf2b33d, 0x3e92c8, 0x62ac5e][(x / 8) % 4 | 0]; P.rect(x + 2, vy + 1, 4, 2, f); P.rect(x + 3, vy + 3, 2, 2, f); }
+  }
+  bakgrund = P.canvas();
+  // skylten: butikens namn i guld (typsnittet ritar på canvasen)
+  const gg = bakgrund.getContext('2d');
+  text(gg, 'WICKPORT CARDS', Math.round(w / 2), 12, { align: 'c', color: '#f6d050' });
+}
+
+// ---------- möblerna ----------
+const mobler = new Map();
+function hyllaBild(guld) {
+  const k = 'hylla' + guld;
+  if (mobler.has(k)) return mobler.get(k);
+  const P = A().Pix(40, 64), t = guld ? [0xfff0a0, 0xf6d050, 0xc8862a, 0x8a5a20] : [0xe8b878, 0xc98e52, 0xa46a3a, 0x7c4a2a];
+  P.rect(0, 0, 40, 62, t[2]); P.rect(0, 0, 40, 2, t[0]); P.rect(0, 0, 2, 62, t[1]); P.rect(38, 0, 2, 62, t[3]);
+  P.rect(3, 4, 34, 54, guld ? 0x5c3a52 : 0x56321e);
+  for (const y of [20, 38, 56]) { P.rect(2, y, 36, 3, t[1]); P.rect(2, y, 36, 1, t[0]); P.rect(2, y + 2, 36, 1, t[3]); }
+  P.rect(0, 59, 40, 3, t[3]);
+  P.kontur();
+  const c = P.canvas(); mobler.set(k, c); return c;
+}
+function vitrinBild(n) {
+  const k = 'vitrin' + n;
+  if (mobler.has(k)) return mobler.get(k);
+  const w = L.vitrin.w, P = A().Pix(w, 30);
+  P.rect(0, 10, w, 20, 0xa46a3a); P.rect(0, 10, w, 2, 0xe8b878); P.rect(0, 28, w, 2, 0x56321e);
+  for (let x = 6; x < w - 4; x += 16) { P.rect(x, 15, 10, 9, 0x7c4a2a); P.rect(x, 15, 10, 1, 0x56321e); P.rect(x + 1, 23, 9, 1, 0xc98e52); }
+  // glasskivan
+  P.rect(0, 0, w, 11, 0xb8e4f4); P.rect(1, 1, w - 2, 9, 0x8fd0ea); P.rect(1, 1, w - 2, 1, 0xe8f8fc);
+  for (let i = 0; i < 3; i++) P.px(4 + i, 3 + i, 0xfff8ec);
+  P.kontur();
+  const c = P.canvas(); mobler.set(k, c); return c;
+}
+function diskBild() {
+  const k = 'disk' + L.disk.w;
+  if (mobler.has(k)) return mobler.get(k);
+  const w = L.disk.w, P = A().Pix(w, 34);
+  P.rect(0, 8, w, 26, 0x7a4f6a); P.rect(0, 8, w, 1, 0xb98aa6); P.rect(0, 32, w, 2, 0x43293e);
+  for (let x = 4; x < w - 4; x += 12) { P.rect(x, 13, 8, 15, 0x5c3a52); P.rect(x, 13, 8, 1, 0x43293e); }
+  P.rect(0, 4, w, 5, 0xc98e52); P.rect(0, 4, w, 1, 0xe8b878); P.rect(0, 8, w, 1, 0x7c4a2a);
+  // kassaapparaten
+  P.rect(6, -0 + 0, 20, 5, 0xd8d0c0);
+  P.rect(5, 0, 22, 5, 0x8a8278); P.rect(6, 0, 20, 4, 0xd8d0c0); P.rect(8, 1, 8, 2, 0x62ac5e); P.rect(18, 1, 6, 1, 0xf2b33d);
+  P.kontur();
+  const c = P.canvas(); mobler.set(k, c); return c;
+}
+function bordBild(n, las) {
+  const k = 'bord' + n + las;
+  if (mobler.has(k)) return mobler.get(k);
+  const P = A().Pix(72, 28);
+  if (las) {
+    P.rect(4, 8, 64, 14, 0xc98e52); for (let x = 6; x < 66; x += 6) P.px(x, 14, 0x7c4a2a);
+  } else {
+    P.rect(2, 4, 68, 16, 0x7c4a2a); P.rect(4, 5, 64, 13, 0x448a4c); P.rect(4, 5, 64, 1, 0x62ac5e); P.rect(4, 17, 64, 1, 0x2e6a3c);
+    for (const x of [10, 30, 42, 58]) { P.rect(x - 2, 9, 5, 7, 0xfff8ec); P.rect(x - 1, 10, 3, 5, x < 36 ? 0xd9643a : 0x3e92c8); }
+    P.rect(6, 20, 3, 7, 0x56321e); P.rect(63, 20, 3, 7, 0x56321e);
+  }
+  P.kontur();
+  const c = P.canvas(); mobler.set(k, c); return c;
+}
+
+// ---------- ritningen ----------
+// kunder: lista från butik.js med { x, y, dir, bild, look, bubbla, kat }
+export function ritaScen(t, kunder, H = {}) {
+  const nyckel = [L.w, L.h, byggt('dekor'), byggt('lampor'), byggt('hall')].join();
+  if (nyckel !== bakNyckel) { bakNyckel = nyckel; mobler.clear(); ritaBakgrund(); }
+  const sy = L.sy, fy = L.fy;
+  bild(bakgrund, 0, sy);
+  // hyllorna med paket
+  for (let i = 0; i < 4; i++) {
+    const hy = L.hylla[i], har = harHylla(i), x = hy.x, y = sy + hy.y;
+    if (!har) {
+      if (i < 3 && i === [0, 1, 2].findIndex((j) => !harHylla(j))) {
+        rect(x + 4, y + 16, hy.w - 8, 34, 'rgba(44,29,46,0.25)');
+        skriv('+', x + hy.w / 2, y + 28, { align: 'c', color: PAL.gul1 });
+        zon('bygg_hylla', x, y, hy.w, hy.h, () => H.oppna?.('bygg'));
+      }
+      continue;
+    }
+    skugga(x + hy.w / 2, y + hy.h - 2, hy.w / 2 + 2, 3);
+    bild(hyllaBild(i === 3), x, y);
+    const e = S.hyllor[i];
+    if (e >= 0) {
+      const n = S.lager[e], visa = Math.min(n, 9);
+      for (let k = 0; k < visa; k++) {
+        const r = Math.floor(k / 3), c = k % 3;
+        bild(miniPaket(e), x + 3 + c * 11, y + 6 + r * 18);
+      }
+      if (n === 0) { skriv(T(['Empty', 'Tom']), x + hy.w / 2, y + 26, { align: 'c', color: PAL.ora0 }); }
+      // prislapp
+      rect(x + 6, y + hy.h + 2, hy.w - 12, 9, PAL.gr0); rect(x + 6, y + hy.h + 2, hy.w - 12, 1, PAL.vit);
+      rect(x + 6, y + hy.h + 10, hy.w - 12, 1, PAL.gr3);
+      skriv(String(n), x + hy.w / 2, y + hy.h + 3, { align: 'c', color: n ? PAL.ink : PAL.ora3 });
+      if (n === 0 && Math.floor(t * 2) % 2) prick(x + hy.w - 4, y + 4);
+    } else skriv(T(['Empty', 'Tom']), x + hy.w / 2, y + 26, { align: 'c', color: PAL.gr2 });
+    zon('hylla' + i, x, y, hy.w, hy.h + 10, () => H.oppna?.('hylla', { i }));
+  }
+  // det som står på golvet ritas bakifrån och fram (y)
+  const saker = [];
+  saker.push({ y: fy + 76, rita: () => ritaVitrin(t, H) });
+  saker.push({ y: fy + 78, rita: () => ritaDisk(t, H) });
+  for (let i = 0; i < 2; i++) saker.push({ y: L.bord[i].y + 26, rita: () => ritaBord(i, t, H) });
+  for (const k of kunder) saker.push({ y: k.y, rita: () => ritaKund(k, t, H) });
+  saker.sort((a, b) => a.y - b.y);
+  for (const s of saker) s.rita();
+  // pratbubblorna sist, så att ingen figur framför täcker dem
+  for (const k of kunder) if (k.bubbla && k.topp != null) ritaBubbla(k.x, k.topp - 2, k.bubbla, t, k, H);
+}
+function ritaKund(k, t, H) {
+  const c = figur(k.look, k.dir === 3 ? 2 : k.dir, k.bild);
+  const x = Math.round(k.x - c.width / 2), y = Math.round(L.sy + k.y - c.height + 1);
+  skugga(k.x, L.sy + k.y, 6, 2);
+  bild(c, x, y, k.dir === 3);
+  k.topp = y;
+}
+// pratbubbla: 'paket' (vill köpa e), 'glad', 'arg' (tom hylla), 'bud' (samlaren vill köpa ett kort, tryck)
+function ritaBubbla(cx, by, b, t, k, H) {
+  const w = 16, h = 13, x = Math.round(cx - w / 2), y = Math.round(by - h - (b.typ === 'bud' ? Math.floor(t * 3) % 2 : 0));
+  rect(x + 1, y, w - 2, h, PAL.kontur); rect(x, y + 1, w, h - 2, PAL.kontur); rect(x + 1, y + 1, w - 2, h - 2, b.typ === 'bud' ? PAL.gul0 : PAL.vit);
+  rect(x + 6, y + h, 3, 1, PAL.kontur); px(x + 7, y + h + 1, PAL.kontur); px(x + 7, y + h - 1, b.typ === 'bud' ? PAL.gul0 : PAL.vit);
+  if (b.typ === 'paket') bild(miniPaket(b.e, 6, 8), x + 4, y + 1);
+  else if (b.typ === 'glad') { rect(x + 5, y + 4, 1, 2, PAL.ink); rect(x + 10, y + 4, 1, 2, PAL.ink); rect(x + 5, y + 8, 6, 1, PAL.ink); px(x + 4, y + 7, PAL.ink); px(x + 11, y + 7, PAL.ink); }
+  else if (b.typ === 'arg') { rect(x + 5, y + 4, 2, 1, PAL.ora3); rect(x + 9, y + 4, 2, 1, PAL.ora3); rect(x + 5, y + 9, 6, 1, PAL.ora3); px(x + 4, y + 10, PAL.ora3); px(x + 11, y + 10, PAL.ora3); }
+  else if (b.typ === 'bud') { rect(x + 7, y + 2, 2, 6, PAL.ora2); rect(x + 7, y + 9, 2, 2, PAL.ora2); zon('bud' + k.id, x - 6, y - 6, w + 12, h + 20, () => H.bud?.(k), { ljud: 'open', nyp: 6 }); }
+  else if (b.typ === 'mynt') { const ik = GR.ikon('mynt'); g.drawImage(ik, x + 2, y + 1); }
+}
+function ritaVitrin(t, H) {
+  const v = L.vitrin, x = v.x, y = L.sy + v.y, n = vitrinPlatser();
+  skugga(x + v.w / 2, y + v.h, v.w / 2 + 2, 3);
+  bild(vitrinBild(n), x, y);
+  // korten under glaset: små kort (6×8) i elementets färg, glänsande blinkar
+  const plats = Math.floor((v.w - 8) / 5);
+  for (let i = 0; i < 5; i++) {
+    const cx = x + 6 + i * plats, cy = y + 2;
+    if (i >= n) { if (i === n && n < 5) { px(cx + 3, cy + 3, PAL.bla2); } continue; }
+    const vk = S.vitrin[i];
+    if (!vk) { rect(cx, cy, 10, 7, 'rgba(255,248,236,0.35)'); continue; }
+    bild(miniKort(vk.id), cx - 1, cy - 2);
+    if (ager('glanshylla') && i === 0) { rect(cx - 1, cy + 10, 11, 2, PAL.gul2); }
+    if (Math.floor(t * 2 + i) % 5 === 0) px(cx + 6, cy + 1, PAL.vit);
+  }
+  zon('vitrin', x, y - 4, v.w, v.h + 6, () => H.oppna?.('vitrin'));
+}
+function ritaDisk(t, H) {
+  const d = L.disk, x = d.x, y = L.sy + d.y;
+  // ägaren bakom disken
+  const a = L.agare, fb = figur(AGARE, 0, 0);
+  bild(fb, a.x - fb.width / 2, L.sy + a.y - fb.height + 6 + (Math.floor(t * 1.2) % 2 ? 0 : 1) * 0);
+  skugga(x + d.w / 2, y + d.h, d.w / 2 + 2, 3);
+  bild(diskBild(), x, y);
+  // dagens gratispaket på disken
+  if (H.gavaKlar?.()) {
+    const p = GR.paket(H.nyaste?.() ?? 0, 0), gx = x + d.w - 26, gy = y - 10 - (Math.floor(t * 2) % 2);
+    bild(p, gx, gy);
+    const fri = T(['FREE', 'GRATIS']), fw = Math.max(34, textW(fri) + 4); rect(gx + 16 - fw / 2, gy + 17, fw, 9, PAL.ora2); skriv(fri, gx + 16, gy + 18, { align: 'c', color: PAL.vit });
+    zon('gratispaket', gx - 4, gy - 4, 40, 34, () => H.oppna?.('gava'), { ljud: 'open' });
+  }
+  zon('disk', x, y - 6, d.w - 30, d.h + 6, () => H.oppna?.('kassa'));
+}
+function ritaBord(i, t, H) {
+  const b = L.bord[i], las = i === 1 && !byggt('bord2'), x = b.x, y = L.sy + b.y;
+  if (las) {
+    if (S.xp > 0) { rect(x + 20, y + 4, 32, 18, 'rgba(44,29,46,0.18)'); skriv('+', x + 36, y + 8, { align: 'c', color: PAL.gul1 }); zon('bygg_bord', x, y, b.w, b.h, () => H.oppna?.('bygg')); }
+    return;
+  }
+  skugga(x + 36, y + 26, 34, 3);
+  bild(bordBild(i, false), x, y);
+  // en stamkund väntar vid bordet (duellen)
+  const look = H.bordKund?.(i);
+  if (look) { const f = figur(look, 0, 0); bild(f, x + 50, y - 20 + (Math.floor(t * 1.5 + i) % 2)); }
+  zon('bord' + i, x, y - 22, b.w, b.h + 22, () => H.oppna?.('duell'));
+}

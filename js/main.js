@@ -1,0 +1,437 @@
+// TCG Card Shop – start, bildrutan och allt som binder ihop butiken, paketöppningen, duellerna, rutorna, ljudet och appen.
+import { VERSION, WEB, APP_STORE_ID, BUNDLE, STATS_APP } from './config.js';
+import { T, tal } from './sprak.js';
+import { g, V, PAL, anpassa, rect, px, bild, panel, skriv, textW, knapp, zon, zonerKlara, pekskarm, zonAv, stapel, prick } from './skarm.js';
+import * as GR from './grafik.js';
+import { S, nySpelare, spara, markeraDag, speldagar, idag, ager, niva, rykte, geXp, geMynt, nyasteSerie, serieOppen, totaltLager,
+  gavaKlar, taGava, laggTillKort, taBortKort, vitrinSalj, lekGiltig, bastaLeken, sidaKomplett, albumAntal, duellDag, fullBelonning,
+  utmanareKlar, ladaErbjudande, svitNu, inkomstFaktor, byggt, harKort } from './lager.js';
+import { KOP, XP, LADA, UPPLAS, STAMKUNDER } from './data.js';
+import { KORT, ELEMENT, GLANSER, FORSTA_PAKETET } from './kort.js';
+import { L, layout, ritaScen } from './scen.js';
+import { B, butikHandelser, uppdateraButik, budKlart, krokSamlare, bortaForsaljning, flyttext } from './butik.js';
+import { O, oppnaHandelser, startaOppning, ritaOppning } from './oppna.js';
+import { nyDuell, motLek, slumpFran } from './duell.js';
+import { DV, duellHandelser, visaDuell, ritaDuell } from './duellvy.js';
+import { utseende, figur } from './figurer.js';
+import { R, visa, stang, oppen, ritaRuta, handlingar, timmar } from './rutor.js';
+import * as ljud from './ljud.js';
+import { ritaGuide, guideTryck, guideHandelse, guideHandlingar, guideAktiv, guideSteg, startaOm } from './guide.js';
+import { startShop, buy, restore, priceText } from './shop.js';
+import { startNotify, canAsk, askOnce, declineAsk, notisOn, setNotis } from './notify.js';
+import { happyMoment } from './rate.js';
+import { shareInvite } from './share.js';
+import { vanner } from './vanner.js';
+import { startaAppuppdatering, appinfo, vidAppinfo } from './appupdate.js';
+
+startaAppuppdatering();           // inom 15 s, annars rullar Capgo tillbaka
+const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
+try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false, forsta: new Date(S.skapad).toISOString().slice(0, 10) }); } catch { /* ok */ }
+if (!S.nick) {
+  const a = ['Lucky', 'Shiny', 'Brave', 'Sunny', 'Cozy', 'Swift', 'Merry', 'Clever', 'Bold', 'Quiet', 'Happy', 'Golden'];
+  const b = ['Collector', 'Dealer', 'Duelist', 'Trader', 'Keeper', 'Shopkeep', 'Holo', 'Booster', 'Binder', 'Ace'];
+  S.nick = `${a[Math.floor(Math.random() * a.length)]} ${b[Math.floor(Math.random() * b.length)]} ${10 + Math.floor(Math.random() * 90)}`; spara();
+}
+// välkommen tillbaka (grundregel 15): en gåva efter 3, 7 eller 14 dagar borta
+const borta = (() => { const sista = S.dagar[S.dagar.length - 1]; if (!sista || sista === idag()) return 0; return Math.round((new Date(idag() + 'T12:00') - new Date(sista + 'T12:00')) / 864e5); })();
+markeraDag();
+if (!S.sett.ab) { S.sett.ab = true; st8('ab_' + S.ab); spara(); }
+
+const G = { var: 'butik', toast: null, vanLista: [], topp: null, fler: [], info: '', duell: null, krok: null, tomT: 0, nivaKo: [] };
+window.__G = G; window.__S = S; window.__R = R; window.__O = O; window.__DV = DV; window.__B = B;
+const openUrl = (u) => { try { const Br = window.Capacitor?.Plugins?.Browser; if (Br?.open) Br.open({ url: u }); else window.open(u, '_blank'); } catch { window.open(u, '_blank'); } };
+function toast(s, f = PAL.vit) { G.toast = { s, f, t: performance.now() }; }
+
+// ---------- musiken ----------
+const kvallNu = (d = new Date()) => d.getDay() === 5 && d.getHours() >= 17;
+function musikNu() {
+  if (G.var === 'duell') return ljud.musik('duell');
+  if (G.var === 'oppna') return ljud.musik('oppna');
+  ljud.musik(kvallNu() ? 'kvall' : 'butik');
+}
+
+// ---------- ryktet ----------
+function nivaUpp(n) {
+  if (!n) return;
+  ljud.spela('levelup'); st8('rykte_' + n);
+  const u = UPPLAS.find((x) => x.niva === n);
+  const text = u ? (u.typ === 'serie' ? T(['The wholesaler now sells the {0}! New cards, new customers.', 'Grossisten säljer nu {0}! Nya kort och nya kunder.'], T(ELEMENT[u.e].serie)) : T(['New: {0}!', 'Nytt: {0}!'], T(u.namn)))
+    : T(['Word is spreading in Wickport. More customers find your shop.', 'Ryktet sprids i Wickport. Fler kunder hittar din butik.']);
+  visa('beloning', { titel: T(['Reputation {0}!', 'Rykte {0}!'], n), ikon: 'rykte', text });
+}
+
+// ---------- paketöppningen ----------
+function oppnaPaket(e, kort = null) {
+  if (S.lager[e] <= 0) { visa('oppnaVal'); return; }
+  S.lager[e]--; spara();
+  startaOppning(e, kort);
+  if (S.oppnade === 1) st8('forsta_paket');
+  G.var = 'oppna'; musikNu();
+}
+function oppnaNagot() {
+  const serier = [0, 1, 2, 3, 4].filter((e) => S.lager[e] > 0);
+  if (serier.length === 1) oppnaPaket(serier[0]); else visa('oppnaVal');
+}
+oppnaHandelser({
+  st8, ljud: (n) => ljud.spela(n),
+  klar: (o) => {
+    guideHandelse('oppnat');
+    const glans = o.kort.some((id) => GLANSER(KORT[id].sallsynt));
+    if (glans) { st8('glans_dragen'); happyMoment('glans', speldagar()); }
+    // en sida i albumet blev komplett
+    const e = o.e;
+    if (sidaKomplett(e) && !S.sidor[e]) {
+      S.sidor[e] = Date.now(); const m = 2000 * (e + 1); geMynt(m); st8('sida_' + e);
+      const upp = geXp(XP.sida); if (upp) G.nivaKo.push(upp);
+      visa('beloning', { titel: T(['Album page complete!', 'Albumsidan är komplett!']), ikon: 'album', text: T(['All 15 cards of the {0}! The collectors\' club pays you {1} coins.', 'Alla 15 kort i {0}! Samlarklubben betalar dig {1} mynt.'], T(ELEMENT[e].serie), tal(m)) });
+    }
+    if (o.upp) G.nivaKo.push(o.upp);
+    // guidens första paket: tillbaka till butiken av sig själv, och samlaren kommer
+    if (G.forsta) { G.forsta = false; setTimeout(() => { tillButiken(); G.krok = krokSamlare(8, 300); }, 2200); }
+  },
+  igen: () => oppnaPaket(O.e),
+  tillbaka: () => tillButiken(),
+  lasta: () => guideAktiv(),
+});
+
+function tillButiken() {
+  O.aktiv = false; G.var = 'butik'; G.duell = null; musikNu();
+  for (const n of G.nivaKo.splice(0)) nivaUpp(n);
+  if (G.vantarKrok) { const k = G.vantarKrok; G.vantarKrok = null; visaBud(k); }
+  if (canAsk() && !guideAktiv() && (S.duell.vinster + S.duell.forluster >= 1 || S.oppnade >= 3) && !S.sett.notisFragad) { S.sett.notisFragad = true; spara(); visa('notis'); }
+  erbjudanden();
+}
+
+// ---------- samlarna ----------
+function visaBud(k) {
+  if (!k?.bud) return;
+  if (k.bud.plats >= 0 && S.vitrin[k.bud.plats]?.id !== k.bud.id) { budKlart(k); return; }
+  if (G.var !== 'butik') { G.vantarKrok = k; return; }
+  k.steg = [{ typ: 'vanta', tid: 900 }];      // samlaren väntar medan spelaren funderar
+  visa('bud', { k, krok: k.bud.plats < 0 });
+}
+function budSvar(k, salj) {
+  const b = k.bud;
+  if (salj) {
+    let ok = false;
+    if (b.plats < 0) { ok = taBortKort(b.id); if (ok) { const s = b.summa * inkomstFaktor(); S.mynt += s; S.intakt += s; spara(true); } }
+    else ok = vitrinSalj(b.plats, b.summa);
+    if (ok) {
+      ljud.spela('kassa'); flyttext(L.vitrin.x + 40, L.vitrin.y - 4, '+' + tal(b.summa * inkomstFaktor()), PAL.gul1);
+      const upp = geXp(XP.samlare); if (upp) nivaUpp(upp);
+      st8(b.plats < 0 ? 'krok_salj' : 'samlare_salj');
+    }
+  } else st8(b.plats < 0 ? 'krok_behall' : 'samlare_nej');
+  budKlart(k);
+  if (b.plats < 0 && guideSteg() === null) erbjudanden();
+}
+butikHandelser({
+  dorr: () => { if (G.var === 'butik') ljud.spela('door'); },
+  tomHylla: (e) => {
+    const nu = performance.now();
+    if (G.var === 'butik' && !oppen() && nu - G.tomT > 20000) { G.tomT = nu; toast(T(['A customer wanted the {0}, but the shelf is empty!', 'En kund ville ha {0}, men hyllan är tom!'], T(ELEMENT[e].serie)), PAL.ora0); }
+  },
+  salt: (r, upp) => { if (G.var === 'butik') ljud.spela('kassa'); if (S.sald === 1) st8('forsta_forsaljning'); if (upp) { if (G.var === 'butik') nivaUpp(upp); else G.nivaKo.push(upp); } },
+  bud: (k) => {
+    if (k.bud.plats < 0) { visaBud(k); return; }
+    if (G.var === 'butik' && !oppen()) { ljud.spela('open'); toast(T(['A collector wants to buy a card. Tap the bubble!', 'En samlare vill köpa ett kort. Tryck på bubblan!']), PAL.gul0); }
+  },
+});
+
+// ---------- duellerna ----------
+const dagNr = () => Math.floor(new Date(idag() + 'T12:00').getTime() / 864e5);
+const stamIndex = () => (dagNr() + S.duell.vinster) % STAMKUNDER.length;
+const stamLook = (i) => utseende(5000 + i * 13, 'kund');
+function utmanaren() {
+  const fro = dagNr() * 7919, sl = slumpFran(fro), e = Math.floor(sl() * 5);
+  const namn = ['Captain Rook', 'Madame Fizz', 'Old Barnaby', 'Lady Quill', 'Sir Pebble', 'Professor Hask', 'Nell Driftwood'][dagNr() % 7];
+  return { fro, e, namn, look: utseende(9000 + dagNr(), 'samlare') };
+}
+function nastaKvall(nu = new Date()) {
+  const d = new Date(nu); d.setHours(17, 0, 0, 0);
+  let add = (5 - d.getDay() + 7) % 7;
+  if (add === 0 && nu.getHours() >= 17) add = 7;
+  d.setDate(d.getDate() + add);
+  return d.getTime() - nu.getTime();
+}
+const kvallKlar = () => S.duell.kvall === idag();
+function duellVal() {
+  const i = stamIndex(), st = STAMKUNDER[i];
+  const ut = utmanaren();
+  const om = nastaKvall(), dagar = Math.floor(om / 864e5);
+  return {
+    stamkund: { figur: figur(stamLook(i), 0, 0), namn: st.namn, e: st.e, beloning: fullBelonning() ? T(['Win: a pack + {0}', 'Vinst: ett paket + {0}'], tal(40 + niva() * 15)) : T(['Win: {0} coins', 'Vinst: {0} mynt'], 20) },
+    utmanare: niva() < 2 ? { las: true } : { figur: figur(ut.look, 0, 0), namn: ut.namn, tema: T(['Plays {0}, tougher than the regulars', 'Spelar {0}, tuffare än stamkunderna'], T(ELEMENT[ut.e].namn)), mynt: 300 + niva() * 40 },
+    kvall: { oppen: kvallNu(), om: dagar ? T(['{0} d {1} h', '{0} d {1} h'], dagar, Math.floor(om / 36e5) % 24) : timmar(om), mynt: 1500 * (byggt('hall') ? 2 : 1), steg: S.duell.kvallSteg, klar: kvallKlar() },
+  };
+}
+function duell(typ) {
+  if (lekGiltig() < 8) bastaLeken();
+  if (S.lek.length < 3) { toast(T(['You need at least 3 cards. Open a pack!', 'Du behöver minst 3 kort. Öppna ett paket!']), PAL.ora0); return; }
+  duellDag();
+  const n = niva();
+  let mot, styrka, fro = Math.floor(Math.random() * 1e9);
+  if (typ === 'utmanare') { const u = utmanaren(); mot = { namn: u.namn, e: u.e, look: u.look }; styrka = Math.min(0.95, 0.3 + n * 0.06); fro = u.fro + S.duell.forluster; }
+  else if (typ === 'kvall') { const i = (dagNr() + S.duell.kvallSteg * 3) % STAMKUNDER.length; mot = { namn: STAMKUNDER[i].namn, e: STAMKUNDER[i].e, look: stamLook(i) }; styrka = Math.min(0.95, 0.35 + S.duell.kvallSteg * 0.15 + n * 0.03); }
+  else { const i = stamIndex(); mot = { namn: STAMKUNDER[i].namn, e: STAMKUNDER[i].e, look: stamLook(i) }; styrka = Math.min(0.85, 0.08 + (n - 1) * 0.07); }
+  const D = nyDuell({ lek: S.lek.slice(), motLek: motLek(mot.e, styrka, slumpFran(fro + 1)), fro, styrka });
+  G.duell = { typ, D, mot };
+  visaDuell(D, mot);
+  G.var = 'duell'; musikNu();
+  st8('duell_start_' + typ);
+  if (!S.sett.regler) { S.sett.regler = true; spara(); visa('regler'); }
+}
+duellHandelser({
+  ljud: (n) => ljud.spela(n), guide: (h) => guideHandelse(h), regler: () => visa('regler'),
+  runda: () => { const D = G.duell?.D; if (D?.laget === 'slut') setTimeout(() => duellSlut(), 1700); },
+});
+function veckaNr() { const d = new Date(idag() + 'T12:00'); const j = new Date(d.getFullYear(), 0, 1); return d.getFullYear() + '-' + Math.ceil(((d - j) / 864e5 + j.getDay() + 1) / 7); }
+function duellSlut() {
+  const { typ, D, mot } = G.duell || {};
+  if (!D) return;
+  const res = D.resultat, vann = res.vann, oavgjort = !vann && res.jag === res.mot && res.sj === res.sm;
+  res.oavgjort = oavgjort;
+  const rader = [], e = nyasteSerie();
+  let mynt = 0, paket = 0, xp = vann ? XP.vinst : XP.forlust, text = '', igen = typ === 'stamkund', igenText = null;
+  if (vann) {
+    S.duell.vinster++; if (!S.duell.forstaVinst) { S.duell.forstaVinst = Date.now(); st8('forsta_vinst'); }
+    const v = S.duell.vecka?.v === veckaNr() ? S.duell.vecka : { v: veckaNr(), n: 0 }; v.n++; S.duell.vecka = v;
+    vanner.rapportera({ dag: idag(), stjarnor: Math.min(99, v.n), tips: albumAntal(), streak: svitNu(), rang: niva() })?.catch?.(() => {});
+    if (typ === 'stamkund') { if (fullBelonning()) { paket = 1; mynt = 40 + niva() * 15; S.duell.idag++; } else mynt = 20; text = T(['{0} shakes your hand. "Good game! Again tomorrow?"', '{0} skakar din hand. «Bra spelat! Igen i morgon?»'], mot.namn); igenText = T(['Next regular', 'Nästa stamkund']); }
+    if (typ === 'utmanare') { paket = 1; mynt = 300 + niva() * 40; xp = XP.utmanare; S.duell.utmanare = idag(); text = T(['You beat today\'s challenger!', 'Du slog dagens utmanare!']); }
+    if (typ === 'kvall') {
+      S.duell.kvallSteg++;
+      if (S.duell.kvallSteg >= 3) { paket = LADA; mynt = 1500 * (byggt('hall') ? 2 : 1); xp = XP.kvall; S.duell.kvall = idag(); S.duell.kvallSteg = 0; text = T(['Duel Night champion! The whole shop cheers.', 'Duellkvällens mästare! Hela butiken jublar.']); ljud.spela('cheer'); }
+      else { igen = true; igenText = T(['Next duel', 'Nästa duell']); text = T(['{0} of 3 won. Keep going!', '{0} av 3 vunna. Fortsätt!'], S.duell.kvallSteg); }
+    }
+    ljud.spela('win'); st8('duell_vinst_' + typ);
+    if (S.duell.vinster >= 2) happyMoment('duell', speldagar());
+  } else {
+    S.duell.forluster++; mynt = 10;
+    if (typ === 'kvall') { S.duell.kvallSteg = 0; text = T(['The streak is over. Try Duel Night again!', 'Sviten bröts. Försök igen på duellkvällen!']); igen = true; igenText = T(['Start over', 'Börja om']); }
+    else text = oavgjort ? T(['A draw! Nobody wins this time.', 'Oavgjort! Ingen vinner den här gången.']) : T(['Build a stronger deck from your best cards and try again.', 'Bygg en starkare lek av dina bästa kort och försök igen.']);
+    if (typ === 'stamkund') igenText = T(['Rematch', 'Revansch']);
+    if (typ === 'utmanare') { igen = true; igenText = T(['Rematch', 'Revansch']); }
+    ljud.spela('lose'); st8('duell_forlust_' + typ);
+  }
+  if (paket) { S.lager[e] += paket; rader.push([T(['Packs', 'Paket']), `+${paket}`]); }
+  if (mynt) { geMynt(mynt); rader.push([T(['Coins', 'Mynt']), '+' + tal(mynt)]); }
+  const upp = geXp(xp); rader.push([T(['Reputation', 'Rykte']), '+' + xp]);
+  if (upp) G.nivaKo.push(upp);
+  spara(true);
+  visa('duellslut', { res, rader, text, igen, igenText, typ });
+}
+
+// ---------- erbjudandena: en gång vid rätt tillfälle; sedan finns de kvar i butiken ----------
+function erbjudanden() {
+  if (guideAktiv() || oppen() || G.var !== 'butik') return;
+  const kvar = ladaErbjudande();
+  const visaE = (k, d = {}) => { st8('erbjudande_visat'); st8('erbj_' + k); visa('erbjudande', { k, ...d }); };
+  if (kvar && !S.erbj.ladaSedd) { S.erbj.ladaSedd = true; spara(); return visaE('startlada', { kvar: ladaErbjudande, skal: T(['A welcome gift for new shop owners, only for 72 hours.', 'En välkomstgåva till nya butiksägare, bara i 72 timmar.']) }); }
+  if (niva() >= 4 && !S.erbj.hylla && !ager('glanshylla')) { S.erbj.hylla = true; spara(); return visaE('glanshylla', { skal: T(['Your shop is getting popular!', 'Din butik börjar bli populär!']) }); }
+  if (albumAntal() >= 50 && !S.erbj.parm && !ager('samlarparm')) { S.erbj.parm = true; spara(); return visaE('samlarparm', { skal: T(['Two thirds of the album! The binder shows where the rest are.', 'Två tredjedelar av albumet! Pärmen visar var resten finns.']) }); }
+  if (niva() >= 6 && !S.erbj.agare && !ager('butiksagare')) { S.erbj.agare = true; spara(); return visaE('butiksagare'); }
+}
+
+// ---------- köpen ----------
+async function kop(k) {
+  if (ager(k)) return;
+  st8('kop_tryck_' + k);
+  const r = await buy(k);
+  if (r === 'ok') { st8(`kop:${k}:d${speldagar()}`); kopt(k); }
+  else if (r === 'web') visa('info', { titel: T(['In the app', 'I appen']), text: T(['Purchases are made in the iPhone and iPad app.', 'Köpen görs i appen på iPhone och iPad.']) });
+  else if (r === 'pending') toast(T(['Waiting for approval…', 'Väntar på godkännande …']));
+  else if (r === 'error') toast(T(['The purchase did not go through.', 'Köpet gick inte igenom.']), PAL.rod0);
+}
+function kopt(k) {
+  ljud.spela('kassa');
+  if (R.namn === 'erbjudande' || R.namn === 'butik') stang();
+  visa('beloning', { titel: T(['Thank you!', 'Tack!']), ikon: 'gava', text: T(['{0} is yours. Enjoy the shop!', '{0} är din. Lycka till med butiken!'], T(KOP[k].namn)) });
+}
+
+// ---------- rutornas handlingar ----------
+function oppna(namn, data = {}) {
+  if (namn === 'gava' && guideSteg() === 'gratis') { const res = taGava(); if (res) { st8('gava'); G.forsta = true; oppnaPaket(res.e, FORSTA_PAKETET); } return; }
+  visa(namn, data);
+}
+handlingar({
+  ljud: (n) => ljud.spela(n),
+  visad: (namn) => {
+    st8('ruta_' + namn);
+    if (namn === 'butik') st8('butik_oppnad');
+    if (namn === 'album') ljud.spela('page');
+    if (namn === 'vanner') vanner.lista(idag()).then((l) => { G.vanLista = (l?.vanner || []); }).catch(() => {});
+    if (namn === 'topp') { G.topp = null; vanner.topp(idag()).then((t) => { G.topp = t || { topp: [], cachad: true }; }).catch(() => { G.topp = { topp: [], cachad: true }; }); }
+    if (namn === 'fler') hamtaFler();
+  },
+  stangd: (namn) => { if (['butik', 'duellslut', 'bygg', 'lager', 'album'].includes(namn) && G.var === 'butik') setTimeout(erbjudanden, 50); },
+  oppnaPaket: (e) => oppnaPaket(e),
+  kopteLada: (e) => { ljud.spela('box'); if (guideSteg() === 'lada' && R.namn === 'lager') stang(); st8('lada_' + e); if (S.sett.forstaLada !== true) { S.sett.forstaLada = true; st8('forsta_lada'); } toast(T(['{0} packs of the {1} in stock!', '{0} paket av {1} i lager!'], LADA, T(ELEMENT[e].serie)), PAL.gul0); },
+  saknas: (s) => { ljud.spela('warn'); toast(s || T(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), PAL.ora0); if (!s) st8('mynt_saknas'); },
+  byggt: (k) => { ljud.spela('build'); st8('bygg_' + k); toast(T(['Built!', 'Byggt!']), PAL.gul0); },
+  saltDub: (r) => { ljud.spela('coins'); toast(T(['Sold {0} cards: +{1}', 'Sålde {0} kort: +{1}'], r.antal, tal(r.summa)), PAL.gul0); st8('dubbletter_salda'); },
+  toast: (s) => toast(s, PAL.gul0),
+  budSvar, duellVal, duell: (typ) => duell(typ),
+  duellIgen: (d) => duell(d.typ), tillButiken,
+  gava: () => {
+    const res = taGava(); if (!res) return;
+    ljud.spela('gift'); st8('gava');
+    const text = res.mynt ? T(['{0} free packs of the {1} and {2} coins!', '{0} gratispaket av {1} och {2} mynt!'], res.paket, T(ELEMENT[res.e].serie), tal(res.mynt)) : T(['{0} free pack(s) of the {1}!', '{0} gratispaket av {1}!'], res.paket, T(ELEMENT[res.e].serie));
+    visa('beloning', { titel: T(['Free pack!', 'Gratispaket!']), bild: GR.paket(res.e, 0), text, knapp: T(['Open it!', 'Öppna det!']), sedan: () => oppnaPaket(res.e) });
+  },
+  pris: (k) => priceText(k), kop,
+  aterstall: async () => { const n = await restore(false); if (n === 'web') toast(T(['Purchases are made in the app.', 'Köpen görs i appen.'])); else if (n === 'error') toast(T(['Could not reach the App Store.', 'Kunde inte nå App Store.']), PAL.rod0); else toast(n ? T(['Purchases restored!', 'Köpen återställda!']) : T(['No purchases to restore.', 'Inga köp att återställa.'])); },
+  nollstall: async () => { const r = await vanner.nollstall(); toast(r.ok ? T(['Friend code erased. You got a new one.', 'Kompiskoden är raderad. Du har fått en ny.']) : T(['No connection right now.', 'Inget nät just nu.'])); st8('kod_nollstalld'); },
+  minKod: () => vanner.kod(), bjudIn: () => { const k = vanner.kod(); if (k) { st8('bjud_in'); shareInvite(k); } else toast(T(['No connection right now.', 'Inget nät just nu.'])); },
+  vanLista: () => G.vanLista,
+  laggTill: async (kod) => { const r = await vanner.laggTill(kod); if (r?.ok) { G.vanLista = r.vanner || G.vanLista; toast(T(['Friend added!', 'Kompis tillagd!']), PAL.gul0); st8('van_tillagd'); } else toast({ kod: T(['No one has that code.', 'Ingen har den koden.']), egen: T(['That is your own code.', 'Det är din egen kod.']), full: T(['Your friend list is full.', 'Kompislistan är full.']) }[r?.fel] || T(['No connection right now.', 'Inget nät just nu.']), PAL.rod0); },
+  topp: () => G.topp,
+  vaxlaMusik: () => { ljud.vaxlaMusik(); musikNu(); }, vaxlaLjud: () => ljud.vaxlaLjud(),
+  notisPa: () => notisOn(), vaxlaNotis: () => setNotis(!notisOn()),
+  guide: () => { startaOm(); S.guide.steg = gavaKlar() ? 0 : 3; spara(); st8('guide_omstart'); },
+  betyg: () => { st8('betyg_lank'); openUrl(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`); },
+  lank: (k) => openUrl(WEB + (k === 'privacy' ? 'privacy.html' : 'support.html')),
+  versionsrad: () => G.info || `TCG Card Shop ${VERSION}`,
+  flerLista: () => G.fler, oppnaApp: (a) => { st8('fler_spel_tryck'); openUrl(a.url); },
+  notisJa: () => { askOnce(); }, notisNej: () => declineAsk(),
+});
+guideHandlingar({ st8, klar: () => { toast(T(['Your shop is open. Good luck!', 'Din butik är öppen. Lycka till!']), PAL.gul0); }, hoppad: () => { G.forsta = false; } });
+
+// «Fler spel från 8bitcat» (regel 3): App Store-listan från appar.8bitcat.io, reserv utan nät
+const RESERV = [
+  ['6818844405', 'Pixelcity: Life Sim'], ['6844266864', 'Add & Conquer'], ['6845627013', 'Kurvkungen'], ['6845551031', 'Survive the Sea'],
+  ['6843474604', 'Moon Dust Inc'], ['6843512242', 'Last Fire: Survive the Night'], ['6839119728', 'Smartphone Empire: Tycoon'],
+  ['6840295031', 'Imperium: Laws & Nations'], ['6843678986', '2011 Jupiter Incident Lite'], ['6846817380', 'Tinker Lane'],
+];
+const flerUrl = (id) => `https://apps.apple.com/app/id${id}?pt=129555837&ct=tcgcardshop-flerspel&mt=8`;
+async function hamtaFler() {
+  if (G.fler.length) return;
+  const reserv = RESERV.map(([id, namn]) => ({ id, namn, ikon: `img/more/${id}.jpg`, url: flerUrl(id) }));
+  let lista = reserv;
+  try { const l = await window.flerspel8?.hamta({ app: STATS_APP, bundle: BUNDLE, reserv }); if (l?.length) lista = l; } catch { /* reserven */ }
+  G.fler = lista.filter((a) => String(a.id) !== String(APP_STORE_ID)).map((a) => { const b = new Image(); b.src = a.ikon || `img/more/${a.id}.jpg`; return { ...a, url: flerUrl(a.id), bild: b }; });
+}
+
+// ---------- butikens skärm: överst mynt, rykte och album, sedan scenen och längst ner fem knappar ----------
+const NAV_H = 40, HUD_H = 26;
+const NAV = [
+  ['lager', 'lager', ['Order', 'Beställ'], () => visa('lager')],
+  ['oppna', 'oppna', ['Open', 'Öppna'], () => oppnaNagot()],
+  ['duell', 'duell', ['Duel', 'Duell'], () => visa('duell')],
+  ['album', 'album', ['Album', 'Album'], () => visa('album', { e: Math.max(0, Math.min(4, nyasteSerie())) })],
+  ['butik', 'gava', ['Shop', 'Butik'], () => visa('butik')],
+];
+function ritaButik(t) {
+  const sy = V.top + HUD_H, navY = V.H - V.bot - NAV_H, h = Math.max(250, navY - sy);
+  if (L.sy !== sy || L.w !== V.W || L.h !== h) layout(sy, V.W, h);
+  rect(0, 0, V.W, V.H, PAL.plo4);
+  ritaScen(t, B.kunder, {
+    oppna, bud: (k) => visaBud(k), gavaKlar, nyaste: nyasteSerie,
+    bordKund: (i) => (i === 0 ? stamLook(stamIndex()) : niva() >= 2 && !utmanareKlar() ? utmanaren().look : null),
+  });
+  // flytande siffror (försäljning)
+  for (const f of B.flyt) { const y = Math.round(L.sy + f.y - f.t * 16); skriv(f.s, Math.round(f.x), y, { align: 'c', color: f.farg, shadow: PAL.kontur }); }
+  // ikonerna på väggen till höger: bygg, kompisar, topplista
+  const ix = V.W - 22;
+  [['bygg', 'butik', () => visa('bygg')], ['vanner', 'vanner', () => visa('vanner')], ['topp', 'topp', () => visa('topp')]].forEach(([id, ik, f], i) => {
+    const y = sy + 26 + i * 21;
+    knapp('vagg_' + id, ix, y, 18, 19, '', f, { farg: 'papp', ikon: GR.ikon(ik), nyp: 3 });
+    if (id === 'bygg' && kanNagotByggas()) prick(ix + 16, y + 1);
+  });
+  ritaHud(t);
+  ritaNav(t, navY);
+}
+const kanNagotByggas = () => ['skylt', 'hylla2', 'vitrin3', 'dekor', 'bord2', 'lampor', 'hylla3', 'vitrin4', 'hall'].some((k) => !byggt(k) && niva() >= ({ skylt: 1, hylla2: 3, vitrin3: 4, dekor: 4, bord2: 5, lampor: 6, hylla3: 7, vitrin4: 8, hall: 10 })[k] && S.mynt >= ({ skylt: 400, hylla2: 1500, vitrin3: 900, dekor: 2500, bord2: 3500, lampor: 5000, hylla3: 6000, vitrin4: 7000, hall: 25000 })[k]);
+function ritaHud(t) {
+  const y = V.top;
+  rect(0, 0, V.W, y + HUD_H, PAL.plo4); rect(0, y + HUD_H - 1, V.W, 1, PAL.plo2);
+  // mynt
+  bild(GR.ikon('mynt'), 6, y + 7);
+  skriv(tal(S.mynt), 21, y + 9, { color: PAL.gul1, shadow: PAL.kontur });
+  zon('hud_mynt', 2, y + 2, 70, 22, () => visa('butik'));
+  // rykte
+  const rk = rykte(), rx = Math.round(V.W / 2 - 34);
+  bild(GR.ikon('rykte'), rx, y + 4);
+  skriv(String(rk.niva), rx + 15, y + 4, { color: PAL.vit });
+  stapel(rx + 15, y + 15, 50, 6, rk.del, PAL.gul2, PAL.plo3);
+  zon('hud_rykte', rx - 2, y + 2, 70, 22, () => visa('rykte'));
+  // albumet och inställningarna
+  const ax = V.W - 70;
+  bild(GR.ikon('album'), ax, y + 7);
+  skriv(`${albumAntal()}/75`, ax + 15, y + 9, { color: PAL.vit, shadow: PAL.kontur });
+  zon('hud_album', ax - 2, y + 2, 46, 22, () => visa('album', { e: 0 }));
+  knapp('hud_install', V.W - 22, y + 4, 18, 18, '', () => visa('install'), { farg: 'plo', ikon: GR.ikon('install'), nyp: 3 });
+}
+function ritaNav(t, y) {
+  rect(0, y, V.W, V.H - y, PAL.plo4); rect(0, y, V.W, 1, PAL.plo1);
+  const n = NAV.length, bw = Math.floor((V.W - 8) / n);
+  NAV.forEach(([id, ik, namn, f], i) => {
+    const x = 4 + i * bw;
+    knapp('nav_' + id, x + 1, y + 3, bw - 2, NAV_H - 6, '', f, { farg: id === 'butik' ? 'ora' : id === 'oppna' ? 'gul' : 'papp', nyp: 2 });
+    const ic = GR.ikon(ik);
+    bild(ic, x + Math.floor((bw - ic.width) / 2), y + 6);
+    const s = T(namn);
+    skriv(s, x + bw / 2, y + 20, { align: 'c', color: id === 'butik' ? PAL.vit : PAL.ink });
+    if (id === 'oppna' && totaltLager() > 0) { const s2 = String(Math.min(99, totaltLager())), w = textW(s2) + 5; rect(x + bw - w - 2, y + 1, w, 9, PAL.kontur); rect(x + bw - w - 1, y + 2, w - 2, 7, PAL.ora2); skriv(s2, x + bw - 2 - w / 2, y + 2, { align: 'c', color: PAL.vit }); }
+    if (id === 'duell' && ((niva() >= 2 && !utmanareKlar()) || (kvallNu() && !kvallKlar()))) prick(x + bw - 6, y + 4);
+  });
+}
+
+// ---------- pekskärmen ----------
+pekskarm({ tryck: (id) => guideTryck(id), ljud: (n) => { ljud.vacka(); ljud.spela(n); }, sparning: () => ljud.vacka() });
+
+// ---------- appen i bakgrunden ----------
+document.addEventListener('visibilitychange', () => {
+  ljud.tyst(document.hidden);
+  if (document.hidden) { S.borta = Date.now(); spara(true); return; }
+  const res = bortaForsaljning();
+  if (res && !guideAktiv() && res.sek > 600) { visa('bort', { res }); if (res.antal) st8('borta_forsaljning'); }
+});
+startShop((k) => { if (k) kopt(k); });
+startNotify((djup) => { if (G.var !== 'butik') return; if (djup === 'vanner') visa('vanner'); else if (djup === 'duell') visa('duell'); else if (djup === 'lager') visa('lager'); else if (gavaKlar()) visa('gava'); });
+const visaInfo = () => appinfo().then((i) => { G.info = `TCG Card Shop ${i.spel}` + (i.app ? ` · app ${i.app}` : '') + (i.vantar ? ` · ${T(['update ready', 'uppdatering klar'])}` : ''); }).catch(() => {});
+vidAppinfo(visaInfo); visaInfo();
+if (nySpelare) st8('ny_spelare');
+// försäljningen medan spelaren var borta, och välkommen tillbaka
+{
+  const res = nySpelare ? null : bortaForsaljning();
+  if (res && !guideAktiv()) { visa('bort', { res }); if (res.antal) st8('borta_forsaljning'); }
+  if (borta >= 3 && !nySpelare) {
+    const gava = borta >= 14 ? 1500 : borta >= 7 ? 800 : 400, e = nyasteSerie();
+    S.mynt += gava; S.lager[e] += 1; spara(true); st8('valkommen_tillbaka');
+    visa('beloning', { titel: T(['Welcome back!', 'Välkommen tillbaka!']), ikon: 'gava', text: T(['Your regulars missed you! A welcome-back gift: {0} coins and a free pack.', 'Stamkunderna har saknat dig! En välkommen-tillbaka-gåva: {0} mynt och ett gratispaket.'], tal(gava)) });
+  }
+  if (!guideAktiv()) setTimeout(erbjudanden, 400);
+}
+window.__visa = visa; window.__stang = stang; window.__V = V; window.__zon = zonAv; window.__duell = (typ) => duell(typ); window.__oppna = (e) => oppnaPaket(e);
+
+// ---------- bildrutan ----------
+let forra = performance.now();
+function ritaToast(nu) {
+  const tt = G.toast;
+  if (!tt) return;
+  const a = (nu - tt.t) / 1000;
+  if (a > 2.6) { G.toast = null; return; }
+  const rader = Math.min(2, Math.ceil((textW(tt.s) + 20) / (V.W - 20)));
+  const w = Math.min(V.W - 20, textW(tt.s) + 20), x = Math.round((V.W - w) / 2), y = V.H - V.bot - NAV_H - 16 - rader * 11 + Math.round(Math.max(0, 0.15 - a) * 60);
+  panel(x, y, w, 10 + rader * 11, 'mork');
+  if (rader === 1) skriv(tt.s, V.W / 2, y + 6, { align: 'c', color: tt.f });
+  else { const ord = tt.s.split(' '), half = Math.ceil(ord.length / 2); skriv(ord.slice(0, half).join(' '), V.W / 2, y + 5, { align: 'c', color: tt.f }); skriv(ord.slice(half).join(' '), V.W / 2, y + 16, { align: 'c', color: tt.f }); }
+}
+function bildruta(nu) {
+  const dt = Math.min(0.1, (nu - forra) / 1000); forra = nu;
+  const t = nu / 1000;
+  uppdateraButik(dt);
+  if (G.var === 'oppna') ritaOppning(t, dt);
+  else if (G.var === 'duell') ritaDuell(t, dt);
+  else ritaButik(t);
+  ritaRuta(t);
+  ritaGuide({ var: G.var, ruta: R.namn }, t);
+  ritaToast(nu);
+  zonerKlara();
+  requestAnimationFrame(bildruta);
+}
+anpassa();
+addEventListener('resize', anpassa);
+musikNu();
+requestAnimationFrame(bildruta);

@@ -1,0 +1,27 @@
+# TCG Card Shop – servern: kompisar via sexsiffrig kod, dagens resultat, kompispush och kom tillbaka-push.
+# Gratisnivån: Worker + en SQLite-Durable Object (larmet sköter kom tillbaka-pushen).
+# Driftsätt: bash tools/server-deploy.sh  (första gången med --secrets). Kontraktet står i README.md.
+# Hemligheter: APNS_KEY = Apples .p8 (teamnyckeln LSUKCX663J), TEST_NYCKEL = nyckeln för /test/*.
+name = "tcgcardshop"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+workers_dev = true
+routes = [{ pattern = "tcgcardshop.8bitcat.io", custom_domain = true }]
+
+[vars]
+TEAM_ID = "GYTVJ3CTBJ"
+TOPIC = "io.eightbitcat.tcgcardshoppackopener"
+APNS_KEY_ID = "LSUKCX663J"
+
+# kom tillbaka-push går på Durable Object-larmet (Hub.alarm var 20:e minut), inte på cron: kontot har nått
+# gratisnivåns gräns på 5 cron-triggers (Cloudflare 10072), och en uppgradering vore en ny kostnad.
+[triggers]
+crons = []
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hub"]
