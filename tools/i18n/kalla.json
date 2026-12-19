@@ -572,6 +572,10 @@
   "sv": "Inget nät just nu."
  },
  {
+  "en": "Sent to the grader. Back in 1 hour.",
+  "sv": "Skickat till graderaren. Tillbaka om 1 timme."
+ },
+ {
   "en": "Trade offer sent to {0}.",
   "sv": "Bytesbudet skickat till {0}."
  },
@@ -860,6 +864,10 @@
   "sv": "Kostnad {0} · Kraft {1}"
  },
  {
+  "en": "Grade {0}/10. ",
+  "sv": "Betyg {0}/10. "
+ },
+ {
   "en": "Value about {0} coins · You have {1}",
   "sv": "Värde runt {0} mynt · Du har {1}"
  },
@@ -894,6 +902,34 @@
  {
   "en": "That copy is already in the case.",
   "sv": "Det exet ligger redan i vitrinen."
+ },
+ {
+  "en": "At the grader: {0} left",
+  "sv": "Hos graderaren: {0} kvar"
+ },
+ {
+  "en": "Graded: {0}/10",
+  "sv": "Graderat: {0}/10"
+ },
+ {
+  "en": "Another card is at the grader.",
+  "sv": "Ett annat kort är hos graderaren."
+ },
+ {
+  "en": "Send for grading (1 h): {0}",
+  "sv": "Skicka på gradering (1 h): {0}"
+ },
+ {
+  "en": "Grading done!",
+  "sv": "Graderingen är klar!"
+ },
+ {
+  "en": "{0} got grade {1}! It is now worth about {2} coins.",
+  "sv": "{0} fick betyget {1}! Det är nu värt runt {2} mynt."
+ },
+ {
+  "en": "Great!",
+  "sv": "Toppen!"
  },
  {
   "en": "Display case",
@@ -1142,10 +1178,6 @@
  {
   "en": "Order a box",
   "sv": "Beställ en låda"
- },
- {
-  "en": "Great!",
-  "sv": "Toppen!"
  },
  {
   "en": "The till",

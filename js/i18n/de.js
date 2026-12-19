@@ -372,4 +372,12 @@ export default {
   "You give": "Du gibst",
   "Accept": "Annehmen",
   "Decline": "Ablehnen",
+  "Sent to the grader. Back in 1 hour.": "Zur Bewertung geschickt. Zurück in 1 Stunde.",
+  "Grade {0}/10. ": "Note {0}/10. ",
+  "At the grader: {0} left": "Bei der Bewertung: noch {0}",
+  "Graded: {0}/10": "Bewertet: {0}/10",
+  "Another card is at the grader.": "Eine andere Karte wird gerade bewertet.",
+  "Send for grading (1 h): {0}": "Zur Bewertung (1 h): {0}",
+  "Grading done!": "Bewertung fertig!",
+  "{0} got grade {1}! It is now worth about {2} coins.": "{0} hat die Note {1} bekommen! Sie ist jetzt etwa {2} Münzen wert.",
 };

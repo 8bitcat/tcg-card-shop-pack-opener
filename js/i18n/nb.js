@@ -372,4 +372,12 @@ export default {
   "You give": "Du gir",
   "Accept": "Ta imot",
   "Decline": "Nei takk",
+  "Sent to the grader. Back in 1 hour.": "Sendt til gradering. Tilbake om 1 time.",
+  "Grade {0}/10. ": "Karakter {0}/10. ",
+  "At the grader: {0} left": "Til gradering: {0} igjen",
+  "Graded: {0}/10": "Gradert: {0}/10",
+  "Another card is at the grader.": "Et annet kort er til gradering.",
+  "Send for grading (1 h): {0}": "Send til gradering (1 t): {0}",
+  "Grading done!": "Graderingen er klar!",
+  "{0} got grade {1}! It is now worth about {2} coins.": "{0} fikk karakteren {1}! Det er nå verdt rundt {2} mynter.",
 };

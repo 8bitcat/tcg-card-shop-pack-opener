@@ -372,4 +372,12 @@ export default {
   "You give": "Verirsin",
   "Accept": "Kabul et",
   "Decline": "Reddet",
+  "Sent to the grader. Back in 1 hour.": "Derecelendirmeye gönderildi. 1 saat sonra döner.",
+  "Grade {0}/10. ": "Derece {0}/10. ",
+  "At the grader: {0} left": "Derecelendirmede: {0} kaldı",
+  "Graded: {0}/10": "Derecelendi: {0}/10",
+  "Another card is at the grader.": "Başka bir kart derecelendirmede.",
+  "Send for grading (1 h): {0}": "Derecelendir (1 sa): {0}",
+  "Grading done!": "Derecelendirme bitti!",
+  "{0} got grade {1}! It is now worth about {2} coins.": "{0} {1} derecesi aldı! Artık yaklaşık {2} jeton değerinde.",
 };

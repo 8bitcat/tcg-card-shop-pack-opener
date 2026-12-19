@@ -372,4 +372,12 @@ export default {
   "You give": "Kamu beri",
   "Accept": "Terima",
   "Decline": "Tolak",
+  "Sent to the grader. Back in 1 hour.": "Dikirim untuk dinilai. Kembali dalam 1 jam.",
+  "Grade {0}/10. ": "Nilai {0}/10. ",
+  "At the grader: {0} left": "Sedang dinilai: sisa {0}",
+  "Graded: {0}/10": "Dinilai: {0}/10",
+  "Another card is at the grader.": "Kartu lain sedang dinilai.",
+  "Send for grading (1 h): {0}": "Kirim untuk dinilai (1 j): {0}",
+  "Grading done!": "Penilaian selesai!",
+  "{0} got grade {1}! It is now worth about {2} coins.": "{0} mendapat nilai {1}! Sekarang bernilai sekitar {2} koin.",
 };

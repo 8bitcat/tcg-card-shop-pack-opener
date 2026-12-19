@@ -372,4 +372,12 @@ export default {
   "You give": "Anda beri",
   "Accept": "Terima",
   "Decline": "Tolak",
+  "Sent to the grader. Back in 1 hour.": "Dihantar untuk penggredan. Kembali dalam 1 jam.",
+  "Grade {0}/10. ": "Gred {0}/10. ",
+  "At the grader: {0} left": "Sedang digred: {0} lagi",
+  "Graded: {0}/10": "Digred: {0}/10",
+  "Another card is at the grader.": "Kad lain sedang digred.",
+  "Send for grading (1 h): {0}": "Hantar untuk digred (1 j): {0}",
+  "Grading done!": "Penggredan selesai!",
+  "{0} got grade {1}! It is now worth about {2} coins.": "{0} mendapat gred {1}! Kini bernilai kira-kira {2} syiling.",
 };

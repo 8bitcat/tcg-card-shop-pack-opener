@@ -5,7 +5,7 @@ import { g, V, PAL, anpassa, rect, px, bild, panel, skriv, textW, wrap, LINE, kn
 import * as GR from './grafik.js';
 import { S, nySpelare, spara, markeraDag, speldagar, idag, ager, niva, rykte, geXp, geMynt, nyasteSerie, serieOppen, totaltLager,
   gavaKlar, taGava, laggTillKort, taBortKort, vitrinSalj, lekGiltig, bastaLeken, sidaKomplett, albumAntal, duellDag, fullBelonning,
-  utmanareKlar, ladaErbjudande, svitNu, inkomstFaktor, byggt, harKort, oppnaSerier, dubbletter, handelseNu, temaKomplett, temaGavaKlar, taTemaGava, kopTemaPaket, uppdragNu, taUppdrag } from './lager.js';
+  utmanareKlar, ladaErbjudande, svitNu, inkomstFaktor, byggt, harKort, oppnaSerier, dubbletter, skickaGradering, graderingKlar, GRAD_PRIS, handelseNu, temaKomplett, temaGavaKlar, taTemaGava, kopTemaPaket, uppdragNu, taUppdrag } from './lager.js';
 import { KOP, XP, LADA, UPPLAS, STAMKUNDER } from './data.js';
 import { KORT, ELEMENT, GLANSER, FORSTA_PAKETET, TEMAN, oppnaTemaPaket } from './kort.js';
 import { L, layout, ritaScen, dorrOppnas } from './scen.js';
@@ -341,6 +341,7 @@ handlingar({
   nollstall: async () => { const r = await vanner.nollstall(); toast(r.ok ? T(['Friend code erased. You got a new one.', 'Kompiskoden är raderad. Du har fått en ny.']) : T(['No connection right now.', 'Inget nät just nu.'])); st8('kod_nollstalld'); },
   minKod: () => vanner.kod(), bjudIn: () => { const k = vanner.kod(); if (k) { st8('bjud_in'); shareInvite(k); } else toast(T(['No connection right now.', 'Inget nät just nu.'])); },
   vanLista: () => G.vanLista,
+  gradera: (id) => { if (skickaGradering(id)) { ljud.spela('box'); st8('gradering_skickad'); toast(T(['Sent to the grader. Back in 1 hour.', 'Skickat till graderaren. Tillbaka om 1 timme.']), PAL.gul0); } else { skaka(senastTryckt()); ljud.spela('warn'); toast(T(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), PAL.ora0, { d: 4, kop: 'myntficka' }); } },
   // byten (rapporten s3)
   byte: {
     in: () => G.byten.in, dubbletter: () => dubbletter().filter((d) => d.id < 1000).map((d) => d.id),
@@ -414,6 +415,7 @@ function ritaButik(t) {
     if (!f.mynt && f.s[0] === '+') { f.mynt = true; skickaMynt(f.x, L.sy + f.y, Number(String(f.s).replace(/[^0-9]/g, '')) || 0, t); }
   }
   if (S.guide.klar) ritaVimpel(t, sy);
+  if (S.gradering && !oppen() && Math.floor(t) % 2 === 0) { const g2 = graderingKlar(); if (g2) { ljud.spela('holo'); st8('gradering_klar'); visa('graderat', g2); } }
   ritaGolvrad(t, sy, h);
   // verktygsraden under HUD: bygg ut, kompisar, topplista (med text, rapporten u1)
   const ty = V.top + HUD_H;

@@ -4,7 +4,7 @@
 import { g, V, PAL, rect, px, panel, band, knapp, zon, skriv, stycke, textW, wrap, LINE, stapel, pek, zonAntal, klippZoner, bild } from './skarm.js';
 import * as GR from './grafik.js';
 import { S, spara, ager, niva, rykte, serieOppen, ladaPris, kopLada, hyllPris, kanBygga, byggt, bygg, vitrinPlatser, vitrinLagg, vitrinTa,
-  albumAntal, temaAntal, TEMA_PRIS, harKort, antalAv, dubbletter, saljDubbletter, sidaAntal, sidaKomplett, bastaLeken, LEK_STORLEK, gavaKlar, svitNu, utmanareKlar, nyasteSerie, totaltLager, ladaErbjudande } from './lager.js';
+  albumAntal, temaAntal, TEMA_PRIS, kortVarde, kanGraderas, GRAD_PRIS, harKort, antalAv, dubbletter, saljDubbletter, sidaAntal, sidaKomplett, bastaLeken, LEK_STORLEK, gavaKlar, svitNu, utmanareKlar, nyasteSerie, totaltLager, ladaErbjudande } from './lager.js';
 import { SERIE, LADA, PRISNIVA, BYGG, BYGGORDNING, KOP, KOPORDNING, GAVOR, UPPLAS, prisFor } from './data.js';
 import { KORT, ELEMENT, SALLSYNT, FORMER, ODDS, ANTAL, serieKort, GLANSER, TEMAN, temaKort, TEMA_ODDS, TEMA_START } from './kort.js';
 import { T, tal, SPRAKLISTA, SPRAK, sprakNamn, bytSprak } from './sprak.js';
@@ -44,6 +44,8 @@ function ram(w, h, titel, o = {}) {
   if (o.stang !== false) { knapp('stang', x + w - 19, y - 6, 17, 16, '', () => stang(), { farg: 'ora', ljud: 'close', nyp: 8 }); kryss(x + w - 11, y + 1); }
   return { x, y, w, h, ix: x + 10, iy: y + 16, iw: w - 20 };
 }
+// betygsetiketten på ett graderat kort (s4): guldbricka med siffran nere till vänster
+function betygEtikett(x, y, b) { rect(x + 1, y + 44, 14, 10, PAL.kontur); rect(x + 2, y + 45, 12, 8, b >= 9 ? PAL.gul2 : PAL.gr0); skriv(String(b), x + 8, y + 45, { align: 'c', color: PAL.ink }); }
 function kryss(cx, cy) { for (let i = -2; i <= 2; i++) { px(cx + i, cy + i, PAL.vit); px(cx + i, cy - i, PAL.vit); } }
 const ink = PAL.ink, ink2 = PAL.ink2;
 function rulla(x, y, w, h, total) {
@@ -254,6 +256,7 @@ const RUTA = {
           const n = antalAv(id);
           if (!n) { g.globalAlpha = 0.55; rect(x, yy, 48, 64, PAL.gr1); g.globalAlpha = 1; skriv('0', x + 41, yy - 1, { align: 'c', color: PAL.ora3 }); return; }
           if (GLANSER(KORT[id].sallsynt)) GR.svep(g, x, yy, t);
+          if (S.betyg[id]) betygEtikett(x, yy, S.betyg[id]);
           if (n > 1) { rect(x + 33, yy - 2, 16, 10, PAL.kontur); rect(x + 34, yy - 1, 14, 8, PAL.plo1); skriv('×' + n, x + 41, yy - 1, { align: 'c', color: PAL.vit }); }
         } else {
           bild(GR.silhuett(id), x, yy);
@@ -265,9 +268,11 @@ const RUTA = {
   },
   kort(d, t) {
     const c = KORT[d.id], sa = SALLSYNT[c.sallsynt], f = FORMER[c.form];
-    const r = ram(236, 258, c.namn);
+    const glans = GLANSER(c.sallsynt) && antalAv(c.id) > 0;
+    const r = ram(236, glans ? 286 : 258, c.namn);
     bild(GR.kortBild(c.id), r.ix, r.iy);
     if (GLANSER(c.sallsynt)) GR.svep(g, r.ix, r.iy, t);
+    if (S.betyg[c.id]) betygEtikett(r.ix, r.iy, S.betyg[c.id]);
     let y = r.iy;
     const x = r.ix + 56, w = r.iw - 56;
     skriv(T(sa.namn), x, y, { color: sa.farg }); y += 11;
@@ -276,7 +281,7 @@ const RUTA = {
     skriv(T(f.namn), x, y, { color: PAL.plo1 }); y += 10;
     y += stycke(T(f.text), x, y, w, { color: ink2 }) + 2;
     y = Math.max(y, r.iy + 70);
-    stycke(T(['Value about {0} coins · You have {1}', 'Värde runt {0} mynt · Du har {1}'], tal(c.varde), antalAv(c.id)), r.ix, y, r.iw, { color: ink2 });
+    stycke((S.betyg[c.id] ? T(['Grade {0}/10. ', 'Betyg {0}/10. '], S.betyg[c.id]) : '') + T(['Value about {0} coins · You have {1}', 'Värde runt {0} mynt · Du har {1}'], tal(kortVarde(c.id)), antalAv(c.id)), r.ix, y, r.iw, { color: ink2 });
     y += 24;
     if (antalAv(c.id) <= 0) { stycke(T(['You sold this card. Find it again in a pack!', 'Du har sålt det här kortet. Hitta det igen i ett paket!']), r.ix, y + 4, r.iw, { color: PAL.ora3, align: 'c' }); return; }
     const iLek = S.lek.includes(c.id);
@@ -289,7 +294,28 @@ const RUTA = {
     const kan = ledig >= 0 && antalAv(c.id) - iVitrin > 0;
     knapp('k_vitrin', r.ix, y, r.iw, 22, T(['Put in the display case', 'Sätt i vitrinen']), () => { if (vitrinLagg(ledig, c.id)) { H.ljud?.('place'); stang(); H.toast?.(T(['In the display case. Collectors will bid.', 'I vitrinen. Samlare kommer att bjuda.'])); } }, { farg: kan ? 'gron' : 'gra', av: !kan });
     y += 26;
-    if (!kan) stycke(ledig < 0 ? T(['The display case is full.', 'Vitrinen är full.']) : T(['That copy is already in the case.', 'Det exet ligger redan i vitrinen.']), r.ix, y, r.iw, { color: PAL.gr4, align: 'c' });
+    if (!kan) { stycke(ledig < 0 ? T(['The display case is full.', 'Vitrinen är full.']) : T(['That copy is already in the case.', 'Det exet ligger redan i vitrinen.']), r.ix, y, r.iw, { color: PAL.gr4, align: 'c' }); }
+    // gradering (s4): glans- och legendariska kort
+    if (glans) {
+      const gy = r.y + r.h - 30, gr = S.gradering;
+      if (gr && gr.id === c.id) skriv(T(['At the grader: {0} left', 'Hos graderaren: {0} kvar'], timmar(gr.klar - Date.now())), V.W / 2, gy + 6, { align: 'c', color: PAL.plo1 });
+      else if (S.betyg[c.id]) skriv(T(['Graded: {0}/10', 'Graderat: {0}/10'], S.betyg[c.id]), V.W / 2, gy + 6, { align: 'c', color: PAL.gul4 });
+      else if (gr) skriv(T(['Another card is at the grader.', 'Ett annat kort är hos graderaren.']), V.W / 2, gy + 6, { align: 'c', color: PAL.gr4 });
+      else knapp('k_gradera', r.ix, gy, r.iw, 22, T(['Send for grading (1 h): {0}', 'Skicka på gradering (1 h): {0}'], GRAD_PRIS), () => H.gradera?.(c.id), { farg: S.mynt >= GRAD_PRIS ? 'bla' : 'gra', ljud: null });
+    }
+  },
+  // ===== graderingen är klar (s4) =====
+  graderat(d, t) {
+    const c = KORT[d.id];
+    const r = ram(220, 230, T(['Grading done!', 'Graderingen är klar!']), { bandFarg: PAL.gul3 });
+    const x = Math.round(V.W / 2 - 30), y = r.iy;
+    // plastfodral med etikett
+    rect(x, y, 60, 92, PAL.kontur); rect(x + 1, y + 1, 58, 90, '#d8e4ee'); rect(x + 3, y + 3, 54, 18, '#fff8ec');
+    skriv('TCG GRADE', x + 30, y + 5, { align: 'c', color: ink2 });
+    skriv(String(d.b), x + 30, y + 12, { align: 'c', color: d.b >= 9 ? PAL.gul4 : ink });
+    bild(GR.kortBild(c.id), x + 6, y + 24); GR.svep(g, x + 6, y + 24, t);
+    stycke(T(['{0} got grade {1}! It is now worth about {2} coins.', '{0} fick betyget {1}! Det är nu värt runt {2} mynt.'], c.namn, d.b, tal(kortVarde(c.id))), r.ix, y + 98, r.iw, { color: ink, align: 'c' });
+    knapp('graderat_ok', r.ix + 20, r.y + r.h - 32, r.iw - 40, 24, T(['Great!', 'Toppen!']), () => stang(), { farg: 'gul' });
   },
 
   // ===== vitrinen =====
@@ -334,8 +360,8 @@ const RUTA = {
     if (GLANSER(c.sallsynt)) GR.svep(g, V.W / 2 - 24, r.iy, t);
     let y = r.iy + 68;
     y += stycke(T(['"I\'ll give you {0} coins for {1}!"', '«Jag ger dig {0} mynt för {1}!»'], tal(b.summa), c.namn), r.ix, y, r.iw, { color: ink, align: 'c' }) + 2;
-    const over = b.summa > c.varde * 1.15, under = b.summa < c.varde * 0.95;
-    skriv(T(['Usual value: about {0}', 'Brukar vara värt runt {0}'], tal(c.varde)), V.W / 2, y, { align: 'c', color: over ? PAL.filt3 : under ? PAL.ora3 : ink2 });
+    const over = b.summa > kortVarde(c.id) * 1.15, under = b.summa < kortVarde(c.id) * 0.95;
+    skriv(T(['Usual value: about {0}', 'Brukar vara värt runt {0}'], tal(kortVarde(c.id))), V.W / 2, y, { align: 'c', color: over ? PAL.filt3 : under ? PAL.ora3 : ink2 });
     if (d.krok) stycke(T(['Sell it, or keep it for your album and your deck?', 'Sälja det, eller behålla det till albumet och leken?']), r.ix, y + 12, r.iw, { color: ink2, align: 'c' });
     const bw = Math.floor(r.iw / 2) - 2;
     knapp('bud_salj', r.ix, r.y + r.h - 34, bw, 24, T(['Sell', 'Sälj']), () => { stang(); H.budSvar?.(k, true); }, { farg: 'gul', ljud: null });

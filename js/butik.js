@@ -1,6 +1,6 @@
 // TCG Card Shop – livet i butiken: kunder som kommer in, väljer paket på hyllan och betalar i kassan, samlare som
 // tittar i vitrinen och lägger bud, och försäljningen medan spelaren är borta. Ritas av scen.js.
-import { S, spara, salj, kopChans, harHylla, vitrinKort, kundFaktor, oppnaSerier, geXp, inkomstFaktor, fyllHyllor, bitradeBestall, totaltLager } from './lager.js';
+import { S, spara, salj, kopChans, harHylla, vitrinKort, kundFaktor, oppnaSerier, geXp, inkomstFaktor, fyllHyllor, bitradeBestall, totaltLager, kortVarde } from './lager.js';
 import { KUND_TAKT, SAMLARE_TAKT, BORTA_MAX_H, XP } from './data.js';
 import { KORT } from './kort.js';
 import { L } from './scen.js';
@@ -125,10 +125,10 @@ function borja(k, s) {
       const vk = vitrinKort();
       if (!vk.length) { planUt(k); break; }
       // samlaren väljer gärna det dyraste kortet
-      vk.sort((a, b) => KORT[b.id].varde - KORT[a.id].varde);
+      vk.sort((a, b) => kortVarde(b.id) - kortVarde(a.id));
       const v = vk[Math.random() < 0.65 ? 0 : Math.floor(Math.random() * vk.length)];
       const r = Math.random(), f = r < 0.1 ? 2.2 : 0.9 + Math.random() * 0.8;
-      k.bud = { plats: v.plats, id: v.id, summa: Math.max(5, Math.round(KORT[v.id].varde * f)) };
+      k.bud = { plats: v.plats, id: v.id, summa: Math.max(5, Math.round(kortVarde(v.id) * f)) };
       k.dir = 0; k.bubbla = { typ: 'bud' };
       gor(k, 'vanta', 25);
       planUt(k);

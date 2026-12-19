@@ -371,4 +371,12 @@ export default {
   "You give": "Dai",
   "Accept": "Accetta",
   "Decline": "Rifiuta",
+  "Sent to the grader. Back in 1 hour.": "Inviata alla valutazione. Torna tra 1 ora.",
+  "Grade {0}/10. ": "Voto {0}/10. ",
+  "At the grader: {0} left": "In valutazione: mancano {0}",
+  "Graded: {0}/10": "Valutata: {0}/10",
+  "Another card is at the grader.": "Un'altra carta è in valutazione.",
+  "Send for grading (1 h): {0}": "Invia a valutare (1 h): {0}",
+  "Grading done!": "Valutazione completata!",
+  "{0} got grade {1}! It is now worth about {2} coins.": "{0} ha preso {1}! Ora vale circa {2} monete.",
 };

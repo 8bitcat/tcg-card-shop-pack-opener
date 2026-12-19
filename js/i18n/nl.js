@@ -371,4 +371,12 @@ export default {
   "You give": "Je geeft",
   "Accept": "Accepteren",
   "Decline": "Weigeren",
+  "Sent to the grader. Back in 1 hour.": "Naar de beoordelaar gestuurd. Over 1 uur terug.",
+  "Grade {0}/10. ": "Cijfer {0}/10. ",
+  "At the grader: {0} left": "Bij de beoordelaar: nog {0}",
+  "Graded: {0}/10": "Beoordeeld: {0}/10",
+  "Another card is at the grader.": "Een andere kaart is bij de beoordelaar.",
+  "Send for grading (1 h): {0}": "Laten beoordelen (1 u): {0}",
+  "Grading done!": "Beoordeling klaar!",
+  "{0} got grade {1}! It is now worth about {2} coins.": "{0} kreeg een {1}! Hij is nu ongeveer {2} munten waard.",
 };

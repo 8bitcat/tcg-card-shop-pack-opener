@@ -372,4 +372,12 @@ export default {
   "You give": "Annat",
   "Accept": "Hyväksy",
   "Decline": "Kieltäydy",
+  "Sent to the grader. Back in 1 hour.": "Lähetetty arvioitavaksi. Takaisin tunnin päästä.",
+  "Grade {0}/10. ": "Arvosana {0}/10. ",
+  "At the grader: {0} left": "Arvioitavana: {0} jäljellä",
+  "Graded: {0}/10": "Arvioitu: {0}/10",
+  "Another card is at the grader.": "Toinen kortti on arvioitavana.",
+  "Send for grading (1 h): {0}": "Lähetä arvioitavaksi (1 h): {0}",
+  "Grading done!": "Arviointi valmis!",
+  "{0} got grade {1}! It is now worth about {2} coins.": "{0} sai arvosanan {1}! Se on nyt noin {2} kolikon arvoinen.",
 };

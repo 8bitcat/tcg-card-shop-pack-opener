@@ -18,6 +18,7 @@ function ny() {
     lek: [...STARTLEK],
     vitrin: [null, null, null, null, null],
     sidor: {}, omslag: '',
+    betyg: {}, gradering: null,          // graderade kort: id → betyg 1–10, och kortet hos graderaren { id, klar } (s4)
     byten: {},                          // mina skickade bytesbud: bid → { ge, vill, kod } (s3)
     handelse: { paket: 0, gava: '', uppdrag: { dag: '', start: 0, tagen: false } },   // månadens glansserie (s2)
     duell: { vinster: 0, forluster: 0, dag: '', idag: 0, utmanare: '', kvall: '', kvallSteg: 0, forstaVinst: 0 },
@@ -35,7 +36,7 @@ function lasIn() {
     if (s && s.v === 1) {
       const b = ny();
       for (const k of Object.keys(b)) if (s[k] === undefined) s[k] = b[k];
-      for (const k of ['duell', 'gava', 'svit', 'kop', 'erbj', 'guide', 'ljud', 'bygg', 'sidor', 'kort', 'handelse', 'byten']) s[k] = { ...b[k], ...(s[k] || {}) };
+      for (const k of ['duell', 'gava', 'svit', 'kop', 'erbj', 'guide', 'ljud', 'bygg', 'sidor', 'kort', 'handelse', 'byten', 'betyg']) s[k] = { ...b[k], ...(s[k] || {}) };
       return s;
     }
   } catch { /* trasig sparning: börja om */ }
@@ -181,6 +182,27 @@ export const totaltLager = () => S.lager.reduce((a, b) => a + b, 0);
 // ---------- korten ----------
 export const antalAv = (id) => S.kort[id] | 0;
 export const harKort = (id) => S.album.includes(id);
+// ---------- gradering (rapporten s4): ett glans- eller legendariskt kort hos graderaren i en timme ----------
+export const GRAD_TID = 3600e3, GRAD_PRIS = 150;
+export const betygFaktor = (b) => (b >= 10 ? 5 : b === 9 ? 3 : b === 8 ? 2 : b === 7 ? 1.5 : b === 6 ? 1.2 : 1);
+export const kortVarde = (id) => Math.round(KORT[id].varde * (S.betyg[id] ? betygFaktor(S.betyg[id]) : 1));
+export const kanGraderas = (id) => !!KORT[id] && (KORT[id].sallsynt === 'glans' || KORT[id].sallsynt === 'legend') && (S.kort[id] | 0) > 0 && !S.betyg[id] && !S.gradering;
+export function skickaGradering(id) {
+  if (!kanGraderas(id) || S.mynt < GRAD_PRIS) return false;
+  S.mynt -= GRAD_PRIS; S.gradering = { id, klar: Date.now() + GRAD_TID }; spara(true);
+  return true;
+}
+const BETYG_VIKT = [[10, 5], [9, 15], [8, 25], [7, 25], [6, 15], [5, 8], [4, 4], [3, 2], [2, 0.6], [1, 0.4]];
+export function graderingKlar(slump = Math.random) {
+  const gr = S.gradering;
+  if (!gr || Date.now() < gr.klar) return null;
+  let r = slump() * 100, b = 7;
+  for (const [v, w] of BETYG_VIKT) { if (r < w) { b = v; break; } r -= w; }
+  S.gradering = null;
+  if ((S.kort[gr.id] | 0) > 0) S.betyg[gr.id] = b;
+  spara(true);
+  return { id: gr.id, b };
+}
 export const albumAntal = () => S.album.filter((id) => id < ANTAL).length;
 // ---------- månadens glansserie (rapporten s2, grundregel 11) ----------
 export const TEMA_PRIS = 600, UPPDRAG_PAKET = 15;
@@ -213,7 +235,7 @@ export function laggTillKort(ids) {
 export function taBortKort(id, n = 1) {
   if ((S.kort[id] | 0) < n) return false;
   S.kort[id] -= n;
-  if (S.kort[id] <= 0) { delete S.kort[id]; S.lek = S.lek.filter((x) => x !== id || S.kort[x]); }
+  if (S.kort[id] <= 0) { delete S.kort[id]; delete S.betyg[id]; S.lek = S.lek.filter((x) => x !== id || S.kort[x]); }
   spara(true);
   return true;
 }
@@ -268,6 +290,7 @@ export function vitrinSalj(p, summa) {
   const v = S.vitrin[p];
   if (!v) return false;
   S.vitrin[p] = null;
+  delete S.betyg[v.id];   // exet i vitrinen är det graderade
   taBortKort(v.id);
   S.mynt += summa * inkomstFaktor(); S.intakt += summa * inkomstFaktor();
   spara(true);
