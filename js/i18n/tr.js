@@ -320,4 +320,7 @@ export default {
   "Tonight!": "Bu gece!",
   "The shelves sold out after {0}. {1} customers left empty-handed.": "Raflar {0} sonra boşaldı. {1} müşteri eli boş gitti.",
   "Order a box": "Kutu sipariş et",
+  "Customers buy packs from your shelves. Tap Order and buy a box of the Ember Series.": "Müşteriler paketleri raflarından alır. Sipariş'e dokun ve bir kutu Kor Serisi al.",
+  "Tap your shelf and pick a price. Fair sells fastest, High earns more per pack.": "Rafına dokun ve bir fiyat seç. Makul en hızlı satar, Yüksek paket başına daha çok kazandırır.",
+  "Put your best card in the display case. Collectors come in and pay extra for it!": "En iyi kartını vitrine koy. Koleksiyoncular gelir ve onun için fazladan öder!",
 };

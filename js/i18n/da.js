@@ -320,4 +320,7 @@ export default {
   "Tonight!": "I aften!",
   "The shelves sold out after {0}. {1} customers left empty-handed.": "Hylderne var tomme efter {0}. {1} kunder gik tomhændede.",
   "Order a box": "Bestil en æske",
+  "Customers buy packs from your shelves. Tap Order and buy a box of the Ember Series.": "Kunderne køber pakker fra dine hylder. Tryk på Bestil og køb en kasse af Glødserien.",
+  "Tap your shelf and pick a price. Fair sells fastest, High earns more per pack.": "Tryk på din hylde og vælg en pris. Middel sælger hurtigst, Høj giver mere pr. pakke.",
+  "Put your best card in the display case. Collectors come in and pay extra for it!": "Sæt dit bedste kort i vitrinen. Samlere kommer ind og betaler ekstra for det!",
 };

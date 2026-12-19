@@ -320,4 +320,7 @@ export default {
   "Tonight!": "Dziś!",
   "The shelves sold out after {0}. {1} customers left empty-handed.": "Półki opustoszały po {0}. {1} klientów wyszło z pustymi rękami.",
   "Order a box": "Zamów pudełko",
+  "Customers buy packs from your shelves. Tap Order and buy a box of the Ember Series.": "Klienci kupują paczki z twoich półek. Stuknij Zamów i kup pudełko Serii Żaru.",
+  "Tap your shelf and pick a price. Fair sells fastest, High earns more per pack.": "Stuknij półkę i wybierz cenę. Średnia sprzedaje się najszybciej, Wysoka daje więcej za paczkę.",
+  "Put your best card in the display case. Collectors come in and pay extra for it!": "Włóż najlepszą kartę do gabloty. Kolekcjonerzy przyjdą i zapłacą za nią więcej!",
 };

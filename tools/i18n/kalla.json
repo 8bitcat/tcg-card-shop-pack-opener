@@ -184,20 +184,16 @@
   "sv": "Tryck på paketet för att riva upp det och tryck sedan för att vända korten ett i taget. Det sista kortet är det speciella!"
  },
  {
-  "en": "bud_salj",
-  "sv": "bud_nej"
+  "en": "Customers buy packs from your shelves. Tap Order and buy a box of the Ember Series.",
+  "sv": "Kunderna köper paket från dina hyllor. Tryck på Beställ och köp en låda av Glödserien."
  },
  {
-  "en": "A collector wants your shiny card! Sell it for coins, or keep it for your album and your deck. You choose.",
-  "sv": "En samlare vill ha ditt glänsande kort! Sälj det för mynt, eller behåll det till albumet och leken. Du väljer."
+  "en": "Tap your shelf and pick a price. Fair sells fastest, High earns more per pack.",
+  "sv": "Tryck på hyllan och välj ett pris. Lagom säljer snabbast, Högt ger mer per paket."
  },
  {
-  "en": "Customers buy packs from your shelves. Tap Order to visit the wholesaler.",
-  "sv": "Kunderna köper paket från dina hyllor. Tryck på Beställ för att gå till grossisten."
- },
- {
-  "en": "Order a box of the Ember Series. It goes straight onto your shelf, and customers start buying.",
-  "sv": "Beställ en låda av Glödserien. Den hamnar direkt på hyllan, och kunderna börjar köpa."
+  "en": "Put your best card in the display case. Collectors come in and pay extra for it!",
+  "sv": "Ställ ditt bästa kort i vitrinen. Samlare kommer in och betalar extra för det!"
  },
  {
   "en": "Regulars wait at the game table. Tap Duel to challenge one and win packs and coins!",
@@ -640,12 +636,12 @@
   "sv": "Tryck för att vända"
  },
  {
-  "en": "Open another ({0})",
-  "sv": "Öppna ett till ({0})"
- },
- {
   "en": "Back to the shop",
   "sv": "Till butiken"
+ },
+ {
+  "en": "Open another ({0})",
+  "sv": "Öppna ett till ({0})"
  },
  {
   "en": "NEW",

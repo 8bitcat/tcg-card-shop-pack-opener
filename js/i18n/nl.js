@@ -319,4 +319,7 @@ export default {
   "Tonight!": "Vanavond!",
   "The shelves sold out after {0}. {1} customers left empty-handed.": "De schappen waren na {0} leeg. {1} klanten gingen met lege handen weg.",
   "Order a box": "Doos bestellen",
+  "Customers buy packs from your shelves. Tap Order and buy a box of the Ember Series.": "Klanten kopen pakjes uit je schappen. Tik op Bestel en koop een doos van de Gloedserie.",
+  "Tap your shelf and pick a price. Fair sells fastest, High earns more per pack.": "Tik op je schap en kies een prijs. Redelijk verkoopt het snelst, Hoog levert meer op per pakje.",
+  "Put your best card in the display case. Collectors come in and pay extra for it!": "Zet je beste kaart in de vitrine. Verzamelaars komen binnen en betalen er extra voor!",
 };

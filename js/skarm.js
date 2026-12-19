@@ -168,7 +168,7 @@ export const nyaZonerMed = (pre) => nyaZoner.filter((z) => z.id.startsWith(pre) 
 // guiden: allt annat blir otryckbart, bara ytorna i listan går att trycka på
 export function baraZon(lista, ovrigt) { nyaZoner.push({ id: 'guide_block', x: -99, y: -99, w: 9999, h: 9999, gor: ovrigt, nyp: 0, ljud: null }); for (const z of lista || []) nyaZoner.push(z); }
 export const harZon = (id) => zoner.some((z) => z.id === id);
-export const zonAv = (id) => zoner.find((z) => z.id === id) || null;
+export const zonAv = (id) => zoner.find((z) => z.id === id) || (id.endsWith('*') ? zoner.find((z) => z.id.startsWith(id.slice(0, -1))) : null) || null;
 function traff(x, y) {
   for (let i = zoner.length - 1; i >= 0; i--) { const z = zoner[i], n = z.nyp; if (x >= z.x - n && x < z.x + z.w + n && y >= z.y - n && y < z.y + z.h + n) return z; }
   return null;

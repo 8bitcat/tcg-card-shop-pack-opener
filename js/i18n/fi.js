@@ -320,4 +320,7 @@ export default {
   "Tonight!": "Tänään!",
   "The shelves sold out after {0}. {1} customers left empty-handed.": "Hyllyt tyhjenivät ajassa {0}. {1} asiakasta lähti tyhjin käsin.",
   "Order a box": "Tilaa laatikko",
+  "Customers buy packs from your shelves. Tap Order and buy a box of the Ember Series.": "Asiakkaat ostavat paketteja hyllyiltäsi. Napauta Tilaa ja osta laatikko Hiillossarjaa.",
+  "Tap your shelf and pick a price. Fair sells fastest, High earns more per pack.": "Napauta hyllyäsi ja valitse hinta. Sopiva myy nopeimmin, Korkea tuo enemmän pakettia kohden.",
+  "Put your best card in the display case. Collectors come in and pay extra for it!": "Laita paras korttisi vitriiniin. Keräilijät tulevat ja maksavat siitä lisää!",
 };

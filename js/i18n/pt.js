@@ -319,4 +319,7 @@ export default {
   "Tonight!": "Hoje!",
   "The shelves sold out after {0}. {1} customers left empty-handed.": "As prateleiras esvaziaram após {0}. {1} clientes saíram de mãos vazias.",
   "Order a box": "Pedir uma caixa",
+  "Customers buy packs from your shelves. Tap Order and buy a box of the Ember Series.": "Os clientes compram pacotes das tuas prateleiras. Toca em Pedir e compra uma caixa da Série Brasa.",
+  "Tap your shelf and pick a price. Fair sells fastest, High earns more per pack.": "Toca na tua prateleira e escolhe um preço. Justo vende mais depressa, Alto rende mais por pacote.",
+  "Put your best card in the display case. Collectors come in and pay extra for it!": "Põe a tua melhor carta na vitrine. Os colecionadores entram e pagam mais por ela!",
 };

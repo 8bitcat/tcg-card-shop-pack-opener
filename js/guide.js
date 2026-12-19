@@ -1,56 +1,60 @@
 // TCG Card Shop – guiden (grundregel 1c): spelaren gör för att komma framåt. Pekar ett steg på en knapp går guiden
 // vidare först när spelaren trycker på just den; resten av skärmen är nedtonad och knappen lyser. Guiden kan hoppas
-// över och startas om från inställningarna (Så spelar man). Sex steg: gratispaketet, öppna det, samlarens bud,
-// grossisten, en låda och duellerna.
+// över och startas om från inställningarna (Så spelar man). Sex steg (rapporten m2): gratispaketet, öppna det,
+// beställ en låda, hyllans pris, vitrinen och duellerna. Ett steg kan ha flera tryck (delar) med samma text.
+// Samlarens bud efter första paketet förklarar sig själv i sin ruta och är inget eget steg.
 import { g, V, PAL, rect, panel, stycke, knapp, nyaZonerMed, baraZon, wrap, LINE } from './skarm.js';
 import { S, spara } from './lager.js';
 import { T } from './sprak.js';
 
-// var: var steget gäller ('butik' | 'oppna' | rutans namn) · zon: id-prefix som ska tryckas · till: händelse som
-// för guiden vidare (i stället för trycket)
+// delar: [{ var: 'butik' | 'oppna' | rutans namn, zon: id-prefix som ska tryckas, till: händelse i stället för trycket }]
 const STEG = [
-  { id: 'gratis', var: 'butik', zon: ['gratispaket'], text: ['Welcome to your own card shop in Wickport! A free pack of Glimmerbeasts is waiting on the counter. Tap it.', 'Välkommen till din egen kortbutik i Wickport! Ett gratispaket Glimmerbeasts väntar på disken. Tryck på det.'] },
-  { id: 'oppna', var: 'oppna', zon: ['paket', 'hog'], till: 'oppnat', topp: true, text: ['Tap the pack to tear it open, then tap to flip the cards one by one. The last card is the special one!', 'Tryck på paketet för att riva upp det och tryck sedan för att vända korten ett i taget. Det sista kortet är det speciella!'] },
-  { id: 'bud', var: 'bud', zon: ['bud_salj', 'bud_nej'], topp: true, text: ['A collector wants your shiny card! Sell it for coins, or keep it for your album and your deck. You choose.', 'En samlare vill ha ditt glänsande kort! Sälj det för mynt, eller behåll det till albumet och leken. Du väljer.'] },
-  { id: 'lager', var: 'butik', zon: ['nav_lager'], text: ['Customers buy packs from your shelves. Tap Order to visit the wholesaler.', 'Kunderna köper paket från dina hyllor. Tryck på Beställ för att gå till grossisten.'] },
-  { id: 'lada', var: 'lager', zon: ['lada_0'], text: ['Order a box of the Ember Series. It goes straight onto your shelf, and customers start buying.', 'Beställ en låda av Glödserien. Den hamnar direkt på hyllan, och kunderna börjar köpa.'] },
-  { id: 'duell', var: 'butik', zon: ['nav_duell'], text: ['Regulars wait at the game table. Tap Duel to challenge one and win packs and coins!', 'Stamkunder väntar vid spelbordet. Tryck på Duell för att utmana en och vinna paket och mynt!'] },
+  { id: 'gratis', delar: [{ var: 'butik', zon: ['gratispaket'] }], text: ['Welcome to your own card shop in Wickport! A free pack of Glimmerbeasts is waiting on the counter. Tap it.', 'Välkommen till din egen kortbutik i Wickport! Ett gratispaket Glimmerbeasts väntar på disken. Tryck på det.'] },
+  { id: 'oppna', topp: true, delar: [{ var: 'oppna', zon: ['paket', 'hog'], till: 'oppnat' }], text: ['Tap the pack to tear it open, then tap to flip the cards one by one. The last card is the special one!', 'Tryck på paketet för att riva upp det och tryck sedan för att vända korten ett i taget. Det sista kortet är det speciella!'] },
+  { id: 'lager', delar: [{ var: 'butik', zon: ['nav_lager'] }, { var: 'lager', zon: ['lada_0'] }], text: ['Customers buy packs from your shelves. Tap Order and buy a box of the Ember Series.', 'Kunderna köper paket från dina hyllor. Tryck på Beställ och köp en låda av Glödserien.'] },
+  { id: 'hylla', delar: [{ var: 'butik', zon: ['hylla0'] }, { var: 'hylla', zon: ['pris_'] }], text: ['Tap your shelf and pick a price. Fair sells fastest, High earns more per pack.', 'Tryck på hyllan och välj ett pris. Lagom säljer snabbast, Högt ger mer per paket.'] },
+  { id: 'vitrin', delar: [{ var: 'butik', zon: ['vitrin'] }, { var: 'vitrin', zon: ['vl_'] }, { var: 'valjKort', zon: ['nat_'] }], text: ['Put your best card in the display case. Collectors come in and pay extra for it!', 'Ställ ditt bästa kort i vitrinen. Samlare kommer in och betalar extra för det!'] },
+  { id: 'duell', delar: [{ var: 'butik', zon: ['nav_duell'] }], text: ['Regulars wait at the game table. Tap Duel to challenge one and win packs and coins!', 'Stamkunder väntar vid spelbordet. Tryck på Duell för att utmana en och vinna paket och mynt!'] },
 ];
 
 let H = {};
 export const guideHandlingar = (h) => { H = h; };
 export const guideAktiv = () => !S.guide.klar && S.guide.steg < STEG.length;
 const nu = () => STEG[S.guide.steg];
+const del = () => nu().delar[Math.min(S.guide.del | 0, nu().delar.length - 1)];
 export const guideSteg = () => (guideAktiv() ? nu().id : null);
 
 function nasta() {
-  S.guide.steg++;
+  const s = nu();
+  if ((S.guide.del | 0) < s.delar.length - 1) { S.guide.del = (S.guide.del | 0) + 1; spara(); return; }
+  S.guide.steg++; S.guide.del = 0;
   if (S.guide.steg >= STEG.length) { S.guide.klar = true; H.st8?.('guide_klar'); H.klar?.(); }
   else H.st8?.('guide_' + nu().id);
   spara();
 }
 export function hoppaOver() { S.guide.klar = true; spara(); H.st8?.('guide_hoppad'); H.hoppad?.(); }
-export function startaOm() { S.guide = { steg: 0, klar: false }; spara(); }
-// hoppa fram till ett steg (när spelaren redan gjort det som stegen före bad om)
-export function guideTill(id) { const i = STEG.findIndex((x) => x.id === id); if (guideAktiv() && i > S.guide.steg) { S.guide.steg = i; spara(); H.st8?.('guide_' + id); } }
+export function startaOm(steg = 0) { S.guide = { steg, del: 0, klar: false }; spara(); }
 
 // spelaren tryckte på en yta (main.js anropar för varje träff)
 export function guideTryck(id) {
   if (!guideAktiv()) return;
-  const s = nu();
-  if (s.zon && !s.till && s.zon.some((p) => id.startsWith(p))) nasta();
+  const d = del();
+  if (d.zon && !d.till && d.zon.some((p) => id.startsWith(p))) nasta();
 }
 // händelser från spelet
 export function guideHandelse(h) {
   if (!guideAktiv()) return;
-  if (nu().till === h) nasta();
+  if (del().till === h) nasta();
 }
 
 // ritas sist i varje bildruta. ctx = { var: 'butik'|'oppna'|'duell', ruta: namn eller null }
 export function ritaGuide(ctx, t) {
   if (!guideAktiv()) return;
-  const s = nu();
+  const st = nu();
   const plats = ctx.ruta || ctx.var;
+  // har spelaren stängt en ruta mitt i steget: backa till delen som hör till platsen
+  if (del().var !== plats) { const i = st.delar.findIndex((d) => d.var === plats); if (i >= 0 && i < (S.guide.del | 0)) S.guide.del = i; }
+  const s = { ...del(), topp: st.topp, text: st.text };
   if (s.var !== plats) return;
   const lista = s.zon ? s.zon.flatMap((p) => nyaZonerMed(p)) : [];
   const z = lista.length ? lista.reduce((a, b) => { const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y); return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y }; }) : null;

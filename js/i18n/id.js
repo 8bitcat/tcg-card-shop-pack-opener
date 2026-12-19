@@ -320,4 +320,7 @@ export default {
   "Tonight!": "Malam ini!",
   "The shelves sold out after {0}. {1} customers left empty-handed.": "Rak habis setelah {0}. {1} pelanggan pergi dengan tangan kosong.",
   "Order a box": "Pesan sekotak",
+  "Customers buy packs from your shelves. Tap Order and buy a box of the Ember Series.": "Pelanggan membeli paket dari raknya. Ketuk Pesan dan beli satu kotak Seri Bara.",
+  "Tap your shelf and pick a price. Fair sells fastest, High earns more per pack.": "Ketuk rakmu dan pilih harga. Wajar paling cepat laku, Tinggi memberi lebih banyak per paket.",
+  "Put your best card in the display case. Collectors come in and pay extra for it!": "Taruh kartu terbaikmu di etalase. Kolektor akan datang dan membayar lebih untuknya!",
 };
