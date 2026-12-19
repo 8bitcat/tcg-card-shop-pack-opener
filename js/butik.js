@@ -1,6 +1,6 @@
 // TCG Card Shop – livet i butiken: kunder som kommer in, väljer paket på hyllan och betalar i kassan, samlare som
 // tittar i vitrinen och lägger bud, och försäljningen medan spelaren är borta. Ritas av scen.js.
-import { S, spara, salj, kopChans, harHylla, vitrinKort, kundFaktor, oppnaSerier, geXp, inkomstFaktor, fyllHyllor } from './lager.js';
+import { S, spara, salj, kopChans, harHylla, vitrinKort, kundFaktor, oppnaSerier, geXp, inkomstFaktor, fyllHyllor, bitradeBestall, totaltLager } from './lager.js';
 import { KUND_TAKT, SAMLARE_TAKT, BORTA_MAX_H, XP } from './data.js';
 import { KORT } from './kort.js';
 import { L } from './scen.js';
@@ -94,7 +94,8 @@ function borja(k, s) {
       if (!(S.lager[S.hyllor[k.hylla]] > 0)) { fyllHyllor(); if (S.lager[k.e] <= 0) k.e = S.hyllor[k.hylla]; }
       const e = S.hyllor[k.hylla];
       if (e !== k.e || e < 0 || S.lager[e] <= 0) {
-        k.bubbla = { typ: 'arg' }; S.kunderGick++; H.tomHylla?.(k.e);
+        k.bubbla = { typ: 'arg' }; S.kunderGick++;
+        { const be = totaltLager() === 0 ? bitradeBestall() : -1; if (be >= 0) H.bitrade?.(be); else H.tomHylla?.(k.e); }
         setTimeout(() => { k.bubbla = null; }, 1200);
         planUt(k);
         break;
@@ -160,10 +161,18 @@ export function bortaForsaljning() {
   const hyllor = [0, 1, 2, 3].filter((i) => harHylla(i) && S.hyllor[i] >= 0);
   if (!hyllor.length) return { sek, antal: 0, summa: 0 };
   const alla = Math.floor(sek / (KUND_TAKT / kundFaktor()) * 0.5);
-  let kunder = alla, antal = 0, summa = 0, j = 0, slut = -1;
+  let kunder = alla, antal = 0, summa = 0, j = 0, slut = -1, lador = 0;
   while (kunder-- > 0) {
     const i = hyllor[j++ % hyllor.length], e = S.hyllor[i];
-    if (S.lager[e] <= 0) { fyllHyllor(); if (hyllor.every((h) => S.lager[S.hyllor[h]] <= 0)) { slut = alla - kunder - 1; break; } continue; }
+    if (S.lager[e] <= 0) {
+      fyllHyllor();
+      if (hyllor.every((h) => S.lager[S.hyllor[h]] <= 0)) {
+        // biträdet beställer högst tre lådor medan spelaren är borta (rapporten s1)
+        if (lador < 3 && bitradeBestall() >= 0) { lador++; fyllHyllor(); continue; }
+        slut = alla - kunder - 1; break;
+      }
+      continue;
+    }
     if (Math.random() > kopChans(e)) continue;
     const r = salj(i, 1 + (Math.random() < 0.3 ? 1 : 0));
     if (r) { antal += r.antal; summa += r.summa; }
@@ -173,5 +182,5 @@ export function bortaForsaljning() {
   // när hyllorna tog slut (sekunder in i bortatiden) och hur många kunder som gick tomhänta efter det (rapporten u2)
   const slutSek = slut >= 0 ? Math.round(sek * slut / Math.max(1, alla)) : -1;
   const gick = slut >= 0 ? Math.round((alla - slut) * 0.6) : 0;
-  return { sek, antal, summa, inkomst: inkomstFaktor(), slutSek, gick };
+  return { sek, antal, summa, inkomst: inkomstFaktor(), slutSek, gick, lador };
 }

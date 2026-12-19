@@ -1,0 +1,25 @@
+// Prov (rapporten s1): biträdet beställer lådor medan spelaren är borta och när hyllorna tar slut i butiken.
+import { chromium } from 'playwright';
+import { startServer } from './serve.mjs';
+const PORT = 9400 + Math.floor(Math.random() * 300), srv = await startServer(PORT);
+const lang = process.argv[2] || 'sv';
+const br = await chromium.launch(); const pg = await br.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+const fel = []; pg.on('pageerror', (e) => fel.push(e.message));
+await pg.route('**/*.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
+const nu = Date.now();
+await pg.addInitScript((nu) => { if (sessionStorage.getItem('x')) return; sessionStorage.setItem('x', 1);
+  localStorage.setItem('tcgcardshop.spar', JSON.stringify({ v: 1, mynt: 3000, xp: 900, lager: [6, 0, 0, 0, 0], hyllor: [0, -1, -1, -1], bygg: { bitrade: true }, kort: { 0: 1 }, album: [0], lek: [0, 3, 6, 9, 12, 1, 4, 5], guide: { steg: 6, klar: true }, sessioner: 5, borta: nu - 4 * 3600e3, erbj: { ladaSedd: true, pase: true, hylla: true, parm: true, agare: true }, sett: { notisFragad: true } })); }, nu);
+await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}`);
+await pg.waitForFunction(() => window.__S);
+await pg.waitForTimeout(1200);
+await pg.screenshot({ path: `shots/bitrade-bort-${lang}.png` });
+const a = await pg.evaluate(() => ({ ruta: window.__R.namn, lador: window.__R.data?.res?.lador, mynt: window.__S.mynt, lager: window.__S.lager }));
+await pg.evaluate(() => { while (window.__R.namn) window.__stang(); window.__S.lager = [0, 0, 0, 0, 0]; window.__S.mynt = 2000; });
+await pg.waitForFunction(() => window.__S.lager[0] > 0, null, { timeout: 60000 }).catch(() => {});
+await pg.waitForTimeout(300);
+await pg.screenshot({ path: `shots/bitrade-live-${lang}.png` });
+const b = await pg.evaluate(() => ({ lager: window.__S.lager, mynt: window.__S.mynt }));
+console.log('borta:', JSON.stringify(a)); console.log('i butiken:', JSON.stringify(b));
+const ok = a.ruta === 'bort' && a.lador > 0 && b.lager[0] > 0 && !fel.length;
+console.log(ok ? 'GODKÄNT' : 'UNDERKÄNT', fel);
+await br.close(); srv.close(); process.exit(ok ? 0 : 1);

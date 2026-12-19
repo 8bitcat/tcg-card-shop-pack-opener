@@ -330,4 +330,8 @@ export default {
   "Tap Finish. Win two lanes to win the duel!": "Bitir'e dokun. Düelloyu kazanmak için iki hat kazan!",
   "Tap Done. You both reveal your cards at the same time.": "Tamam'a dokun. İkiniz de kartlarınızı aynı anda açarsınız.",
   "Tap or swipe the pack to tear it open": "Paketi yırtmak için dokun ya da kaydır",
+  "Shop assistant": "Tezgâhtar",
+  "Orders a box when the shelves run out, even while you are away.": "Raflar boşalınca bir kutu sipariş eder, sen yokken bile.",
+  "Your assistant ordered a box of the {0}.": "Tezgâhtarın bir kutu {0} sipariş etti.",
+  "Your assistant ordered {0} boxes while you were away.": "Sen yokken tezgâhtarın {0} kutu sipariş etti.",
 };

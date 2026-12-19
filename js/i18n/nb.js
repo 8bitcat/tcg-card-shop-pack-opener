@@ -330,4 +330,8 @@ export default {
   "Tap Finish. Win two lanes to win the duel!": "Trykk på Avslutt. Vinn to baner, så vinner du duellen!",
   "Tap Done. You both reveal your cards at the same time.": "Trykk på Ferdig. Dere viser kortene samtidig.",
   "Tap or swipe the pack to tear it open": "Trykk eller sveip over pakken for å rive den opp",
+  "Shop assistant": "Butikkmedarbeider",
+  "Orders a box when the shelves run out, even while you are away.": "Bestiller en eske når hyllene er tomme, også når du er borte.",
+  "Your assistant ordered a box of the {0}.": "Butikkmedarbeideren bestilte en eske av {0}.",
+  "Your assistant ordered {0} boxes while you were away.": "Butikkmedarbeideren bestilte {0} esker mens du var borte.",
 };

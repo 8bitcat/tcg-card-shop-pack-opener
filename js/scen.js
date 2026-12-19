@@ -242,6 +242,7 @@ export function ritaScen(t, kunder, H = {}) {
   const saker = [];
   saker.push({ y: fy + 76, rita: () => ritaVitrin(t, H) });
   saker.push({ y: fy + 78, rita: () => ritaDisk(t, H) });
+  if (byggt('bitrade')) saker.push({ y: fy + 8, rita: () => ritaBitrade(t) });
   for (let i = 0; i < 2; i++) saker.push({ y: L.bord[i].y + 26, rita: () => ritaBord(i, t, H) });
   for (const k of kunder) saker.push({ y: k.y, rita: () => ritaKund(k, t, H) });
   saker.sort((a, b) => a.y - b.y);
@@ -289,6 +290,19 @@ function ritaVitrin(t, H) {
     if (Math.floor(t * 2 + i) % 5 === 0) px(cx + 6, cy + 1, PAL.vit);
   }
   zon('vitrin', x, y - 4, v.w, v.h + 6, () => H.oppna?.('vitrin'));
+}
+// butiksbiträdet står vid hyllorna (rapporten s1)
+const BITRADE = { ...AGARE, hud: 3, har: 4, harTyp: 0, troja: 4, byxor: 2, keps: true };
+function ritaBitrade(t) {
+  if (!byggt('bitrade')) return;
+  const n = [0, 1, 2, 3].filter((i) => harHylla(i)).length, h = L.hylla[Math.max(0, Math.min(3, n))];
+  const x = Math.round(h.x + 10), y = L.sy + L.fy + 8, fb = figur(BITRADE, 0, Math.floor(t * 0.7) % 2);
+  skugga(x, y, 6, 2);
+  const fx = x - fb.width / 2, fy = y - fb.height + 1;
+  bild(fb, fx, fy);
+  // grönt förkläde med bröstficka, så att biträdet skiljer sig från kunderna
+  rect(fx + 5, fy + 13, 6, 7, '#3e6e3a'); rect(fx + 6, fy + 13, 4, 6, '#5a9a4e'); px(fx + 8, fy + 15, '#f2b33d');
+  px(fx + 5, fy + 12, '#3e6e3a'); px(fx + 10, fy + 12, '#3e6e3a');
 }
 function ritaDisk(t, H) {
   const d = L.disk, x = d.x, y = L.sy + d.y;

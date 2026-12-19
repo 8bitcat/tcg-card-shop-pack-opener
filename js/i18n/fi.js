@@ -330,4 +330,8 @@ export default {
   "Tap Finish. Win two lanes to win the duel!": "Napauta Lopeta. Voita kaksi kaistaa, niin voitat kaksintaistelun!",
   "Tap Done. You both reveal your cards at the same time.": "Napauta Valmis. Paljastatte korttinne samaan aikaan.",
   "Tap or swipe the pack to tear it open": "Napauta tai pyyhkäise pakettia repiäksesi sen auki",
+  "Shop assistant": "Myyjä",
+  "Orders a box when the shelves run out, even while you are away.": "Tilaa laatikon, kun hyllyt tyhjenevät, myös kun olet poissa.",
+  "Your assistant ordered a box of the {0}.": "Myyjäsi tilasi laatikon: {0}.",
+  "Your assistant ordered {0} boxes while you were away.": "Myyjäsi tilasi {0} laatikkoa, kun olit poissa.",
 };

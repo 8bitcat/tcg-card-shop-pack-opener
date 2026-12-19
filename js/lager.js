@@ -132,6 +132,15 @@ export function kundFaktor() {
 
 // ---------- grossisten och hyllan ----------
 export const ladaPris = (e) => SERIE[e].inkop * LADA;
+// butiksbiträdet (rapporten s1): när hyllorna är tomma beställer det en låda av hylla 1:s serie (annars den senaste öppna)
+export function bitradeBestall() {
+  if (!byggt('bitrade')) return -1;
+  const oppna = [0, 1, 2, 3, 4].filter((e) => serieOppen(e));
+  const e = S.hyllor[0] >= 0 && serieOppen(S.hyllor[0]) ? S.hyllor[0] : oppna[oppna.length - 1];
+  if (e == null || !kopLada(e)) return -1;
+  S.bitradeLador = (S.bitradeLador || 0) + 1;
+  return e;
+}
 export function kopLada(e) {
   const c = ladaPris(e);
   if (!serieOppen(e) || S.mynt < c) return false;

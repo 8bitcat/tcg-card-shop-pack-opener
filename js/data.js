@@ -31,6 +31,7 @@ export const XP = { paket: 1, samlare: 5, nyttKort: 3, sida: 60, vinst: 25, forl
 export const BYGG = {
   skylt: { namn: ['Shop sign', 'Skylt i fönstret'], text: ['+15% customers.', '+15 % kunder.'], kost: 400, rykte: 1, kunder: 0.15 },
   hylla2: { namn: ['Second shelf', 'Hylla 2'], text: ['Sell two series at once.', 'Sälj två serier samtidigt.'], kost: 1500, rykte: 3, kunder: 0.05 },
+  bitrade: { namn: ['Shop assistant', 'Butiksbiträde'], text: ['Orders a box when the shelves run out, even while you are away.', 'Beställer en låda när hyllorna tar slut, även när du är borta.'], kost: 1200, rykte: 3 },
   vitrin3: { namn: ['Display slot 3', 'Vitrinplats 3'], text: ['One more card for collectors.', 'Ett kort till för samlarna.'], kost: 900, rykte: 4 },
   dekor: { namn: ['Posters and plants', 'Affischer och växter'], text: ['+20% customers.', '+20 % kunder.'], kost: 2500, rykte: 4, kunder: 0.2 },
   bord2: { namn: ['Second game table', 'Spelbord 2'], text: ['+10% customers and more duelists.', '+10 % kunder och fler duellanter.'], kost: 3500, rykte: 5, kunder: 0.1 },
@@ -39,7 +40,7 @@ export const BYGG = {
   vitrin4: { namn: ['Display slot 4', 'Vitrinplats 4'], text: ['One more card for collectors.', 'Ett kort till för samlarna.'], kost: 7000, rykte: 8 },
   hall: { namn: ['Tournament hall', 'Turneringshall'], text: ['+25% customers and double Duel Night prizes.', '+25 % kunder och dubbla priser på duellkvällen.'], kost: 25000, rykte: 10, kunder: 0.25 },
 };
-export const BYGGORDNING = ['skylt', 'hylla2', 'vitrin3', 'dekor', 'bord2', 'lampor', 'hylla3', 'vitrin4', 'hall'];
+export const BYGGORDNING = ['skylt', 'hylla2', 'bitrade', 'vitrin3', 'dekor', 'bord2', 'lampor', 'hylla3', 'vitrin4', 'hall'];
 
 // vad som låses upp på varje ryktesnivå (visas som «nästa mål»)
 export const UPPLAS = [

@@ -330,4 +330,8 @@ export default {
   "Tap Finish. Win two lanes to win the duel!": "Ketuk Akhiri. Menangkan dua jalur untuk memenangkan duel!",
   "Tap Done. You both reveal your cards at the same time.": "Ketuk Selesai. Kalian berdua membuka kartu bersamaan.",
   "Tap or swipe the pack to tear it open": "Ketuk atau usap paket untuk merobeknya",
+  "Shop assistant": "Pramuniaga",
+  "Orders a box when the shelves run out, even while you are away.": "Memesan sekotak saat rak kosong, bahkan saat kamu pergi.",
+  "Your assistant ordered a box of the {0}.": "Pramuniagamu memesan sekotak {0}.",
+  "Your assistant ordered {0} boxes while you were away.": "Pramuniagamu memesan {0} kotak saat kamu pergi.",
 };

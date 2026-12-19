@@ -28,6 +28,14 @@
   "sv": "Sälj två serier samtidigt."
  },
  {
+  "en": "Shop assistant",
+  "sv": "Butiksbiträde"
+ },
+ {
+  "en": "Orders a box when the shelves run out, even while you are away.",
+  "sv": "Beställer en låda när hyllorna tar slut, även när du är borta."
+ },
+ {
   "en": "Display slot 3",
   "sv": "Vitrinplats 3"
  },
@@ -350,6 +358,10 @@
  {
   "en": "All 15 cards of the {0}! The collectors' club pays you {1} coins.",
   "sv": "Alla 15 kort i {0}! Samlarklubben betalar dig {1} mynt."
+ },
+ {
+  "en": "Your assistant ordered a box of the {0}.",
+  "sv": "Biträdet beställde en låda av {0}."
  },
  {
   "en": "The shelves are empty. Tap Order to buy a box!",
@@ -1030,6 +1042,10 @@
  {
   "en": "The shelves were empty, so nobody could buy anything. Order a box and fill them!",
   "sv": "Hyllorna var tomma, så ingen kunde köpa något. Beställ en låda och fyll dem!"
+ },
+ {
+  "en": "Your assistant ordered {0} boxes while you were away.",
+  "sv": "Biträdet beställde {0} lådor medan du var borta."
  },
  {
   "en": "While you were away",

@@ -488,12 +488,14 @@ const RUTA = {
     const slutTxt = res.slutSek >= 0 ? T(['The shelves sold out after {0}. {1} customers left empty-handed.', 'Hyllorna sålde slut efter {0}. {1} kunder gick tomhänta.'], timmar(res.slutSek * 1000), res.gick > 99 ? '99+' : res.gick) : '';
     const tim = Math.floor(res.sek / 3600), min = Math.floor(res.sek / 60) % 60;
     const forst = res.antal ? T(['The shop stayed open for {0} h {1} min. Customers bought {2} packs.', 'Butiken höll öppet i {0} h {1} min. Kunderna köpte {2} paket.'], tim, min, res.antal) : T(['The shelves were empty, so nobody could buy anything. Order a box and fill them!', 'Hyllorna var tomma, så ingen kunde köpa något. Beställ en låda och fyll dem!']);
-    const hText = wrap(forst, 196).length * LINE + (slutTxt ? wrap(slutTxt, 196).length * LINE + 4 : 0);
+    const bitTxt = res.lador ? T(['Your assistant ordered {0} boxes while you were away.', 'Biträdet beställde {0} lådor medan du var borta.'], res.lador) : '';
+    const hText = wrap(forst, 196).length * LINE + (slutTxt ? wrap(slutTxt, 196).length * LINE + 4 : 0) + (bitTxt ? wrap(bitTxt, 196).length * LINE + 4 : 0);
     const r = ram(220, 96 + hText + (tomt ? 28 : 0), T(['While you were away', 'Medan du var borta']), { stang: false, bandFarg: PAL.tra3 });
     let y = r.iy + 2;
     y += stycke(forst, r.ix, y, r.iw, { color: ink, align: 'c' }) + 4;
     if (res.antal) { const s = '+' + tal(res.summa), w = textW(s, 2) + 16, x0 = Math.round(V.W / 2 - w / 2); bild(mynt(), x0, y + 1); skriv(s, x0 + 16, y, { color: PAL.gul4, scale: 2 }); y += 20; }
     if (slutTxt) y += stycke(slutTxt, r.ix, y, r.iw, { color: PAL.ora3, align: 'c' }) + 4;
+    if (bitTxt) y += stycke(bitTxt, r.ix, y, r.iw, { color: PAL.filt3, align: 'c' }) + 4;
     // fyll på direkt: lagret är slut → grossisten (resten fylls på själv)
     if (tomt) knapp('bort_lager', r.ix + 10, r.y + r.h - 60, r.iw - 20, 22, T(['Order a box', 'Beställ en låda']), () => { stang(); visa('lager'); }, { farg: 'gron', ikon: GR.ikon('lager') });
     knapp('bort_ok', r.ix + 30, r.y + r.h - 32, r.iw - 60, 22, T(['Great!', 'Toppen!']), () => stang(), { farg: 'gul' });

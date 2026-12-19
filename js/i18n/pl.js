@@ -330,4 +330,8 @@ export default {
   "Tap Finish. Win two lanes to win the duel!": "Stuknij Zakończ. Wygraj dwa tory, aby wygrać pojedynek!",
   "Tap Done. You both reveal your cards at the same time.": "Stuknij Gotowe. Oboje odkrywacie karty w tym samym momencie.",
   "Tap or swipe the pack to tear it open": "Stuknij lub przesuń po paczce, aby ją rozerwać",
+  "Shop assistant": "Sprzedawca",
+  "Orders a box when the shelves run out, even while you are away.": "Zamawia pudełko, gdy półki są puste, nawet gdy cię nie ma.",
+  "Your assistant ordered a box of the {0}.": "Twój sprzedawca zamówił pudełko: {0}.",
+  "Your assistant ordered {0} boxes while you were away.": "Twój sprzedawca zamówił {0} pudełka, gdy cię nie było.",
 };

@@ -319,7 +319,7 @@ export default {
   "Tonight!": "Stasera!",
   "The shelves sold out after {0}. {1} customers left empty-handed.": "Gli scaffali si sono svuotati dopo {0}. {1} clienti sono andati via a mani vuote.",
   "Order a box": "Ordina un box",
-  "Customers buy packs from your shelves. Tap Order and buy a box of the Ember Series.": "I clienti comprano le bustine dai tuoi scaffali. Tocca Ordina e compra una scatola della Serie Brace.",
+  "Customers buy packs from your shelves. Tap Order and buy a box of the Ember Series.": "I clienti comprano le bustine dai tuoi scaffali. Tocca Ordina e compra un box della Serie Brace.",
   "Tap your shelf and pick a price. Fair sells fastest, High earns more per pack.": "Tocca il tuo scaffale e scegli un prezzo. Giusto vende più in fretta, Alto rende di più per bustina.",
   "Put your best card in the display case. Collectors come in and pay extra for it!": "Metti la tua carta migliore in vetrina. I collezionisti entrano e la pagano di più!",
   "Now tap a lane. The most power in a lane wins it.": "Ora tocca una corsia. Chi ha più forza in una corsia la vince.",
@@ -329,4 +329,8 @@ export default {
   "Tap Finish. Win two lanes to win the duel!": "Tocca Fine. Vinci due corsie per vincere il duello!",
   "Tap Done. You both reveal your cards at the same time.": "Tocca Fatto. Entrambi scoprite le carte nello stesso momento.",
   "Tap or swipe the pack to tear it open": "Tocca o scorri sulla bustina per strapparla",
+  "Shop assistant": "Commesso",
+  "Orders a box when the shelves run out, even while you are away.": "Ordina un box quando gli scaffali si svuotano, anche quando non ci sei.",
+  "Your assistant ordered a box of the {0}.": "Il tuo commesso ha ordinato un box della {0}.",
+  "Your assistant ordered {0} boxes while you were away.": "Il tuo commesso ha ordinato {0} box mentre eri via.",
 };

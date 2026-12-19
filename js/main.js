@@ -128,6 +128,7 @@ function budSvar(k, salj) {
   if (b.plats < 0 && guideSteg() === null) erbjudanden();
 }
 butikHandelser({
+  bitrade: (e) => { if (G.var === 'butik') { ljud.spela('box'); toast(T(['Your assistant ordered a box of the {0}.', 'Biträdet beställde en låda av {0}.'], T(ELEMENT[e].serie)), PAL.gul0); } },
   dorr: () => { if (G.var === 'butik') { ljud.spela('door'); dorrOppnas(); } },
   tomHylla: (e) => {
     const nu = performance.now();
@@ -416,7 +417,7 @@ function ritaGolvrad(t, sy, h) {
   ];
   chips.forEach(([id, ik, s, f, farg], i) => knapp(id, 4 + i * bw + 1, y, bw - 2, 16, s, f, { farg, ikon: textW(s) + 19 <= bw - 2 ? GR.ikon(ik) : null, nyp: 2 }));
 }
-const kanNagotByggas = () => ['skylt', 'hylla2', 'vitrin3', 'dekor', 'bord2', 'lampor', 'hylla3', 'vitrin4', 'hall'].some((k) => !byggt(k) && niva() >= ({ skylt: 1, hylla2: 3, vitrin3: 4, dekor: 4, bord2: 5, lampor: 6, hylla3: 7, vitrin4: 8, hall: 10 })[k] && S.mynt >= ({ skylt: 400, hylla2: 1500, vitrin3: 900, dekor: 2500, bord2: 3500, lampor: 5000, hylla3: 6000, vitrin4: 7000, hall: 25000 })[k]);
+const kanNagotByggas = () => ['skylt', 'hylla2', 'bitrade', 'vitrin3', 'dekor', 'bord2', 'lampor', 'hylla3', 'vitrin4', 'hall'].some((k) => !byggt(k) && niva() >= ({ skylt: 1, hylla2: 3, bitrade: 3, vitrin3: 4, dekor: 4, bord2: 5, lampor: 6, hylla3: 7, vitrin4: 8, hall: 10 })[k] && S.mynt >= ({ skylt: 400, hylla2: 1500, bitrade: 1200, vitrin3: 900, dekor: 2500, bord2: 3500, lampor: 5000, hylla3: 6000, vitrin4: 7000, hall: 25000 })[k]);
 function ritaHud(t) {
   const y = V.top;
   rect(0, 0, V.W, y + HUD_H, PAL.plo4); rect(0, y + HUD_H - 1, V.W, 1, PAL.plo2);

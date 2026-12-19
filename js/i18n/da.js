@@ -320,7 +320,7 @@ export default {
   "Tonight!": "I aften!",
   "The shelves sold out after {0}. {1} customers left empty-handed.": "Hylderne var tomme efter {0}. {1} kunder gik tomhændede.",
   "Order a box": "Bestil en æske",
-  "Customers buy packs from your shelves. Tap Order and buy a box of the Ember Series.": "Kunderne køber pakker fra dine hylder. Tryk på Bestil og køb en kasse af Glødserien.",
+  "Customers buy packs from your shelves. Tap Order and buy a box of the Ember Series.": "Kunderne køber pakker fra dine hylder. Tryk på Bestil og køb en æske af Glødserien.",
   "Tap your shelf and pick a price. Fair sells fastest, High earns more per pack.": "Tryk på din hylde og vælg en pris. Middel sælger hurtigst, Høj giver mere pr. pakke.",
   "Put your best card in the display case. Collectors come in and pay extra for it!": "Sæt dit bedste kort i vitrinen. Samlere kommer ind og betaler ekstra for det!",
   "Now tap a lane. The most power in a lane wins it.": "Tryk nu på en bane. Mest kraft i banen vinder den.",
@@ -330,4 +330,8 @@ export default {
   "Tap Finish. Win two lanes to win the duel!": "Tryk på Afslut. Vind to baner, så vinder du duellen!",
   "Tap Done. You both reveal your cards at the same time.": "Tryk på Færdig. I viser jeres kort på samme tid.",
   "Tap or swipe the pack to tear it open": "Tryk eller stryg over pakken for at rive den op",
+  "Shop assistant": "Butiksassistent",
+  "Orders a box when the shelves run out, even while you are away.": "Bestiller en æske, når hylderne er tomme, også når du er væk.",
+  "Your assistant ordered a box of the {0}.": "Din butiksassistent bestilte en æske af {0}.",
+  "Your assistant ordered {0} boxes while you were away.": "Din butiksassistent bestilte {0} æsker, mens du var væk.",
 };

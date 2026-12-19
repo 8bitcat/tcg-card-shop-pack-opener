@@ -329,4 +329,8 @@ export default {
   "Tap Finish. Win two lanes to win the duel!": "Tik op Afronden. Win twee banen om het duel te winnen!",
   "Tap Done. You both reveal your cards at the same time.": "Tik op Klaar. Jullie leggen je kaarten tegelijk open.",
   "Tap or swipe the pack to tear it open": "Tik of veeg over het pakje om het open te scheuren",
+  "Shop assistant": "Winkelhulp",
+  "Orders a box when the shelves run out, even while you are away.": "Bestelt een doos als de schappen leeg zijn, ook als je weg bent.",
+  "Your assistant ordered a box of the {0}.": "Je winkelhulp heeft een doos {0} besteld.",
+  "Your assistant ordered {0} boxes while you were away.": "Je winkelhulp heeft {0} dozen besteld terwijl je weg was.",
 };
