@@ -5,10 +5,15 @@
   med release AFTER_APPROVAL i 174 länder. Kolla med `node app/tools/asc-app.mjs koll` (från `app/`).
 - **Rapportvalen: 34 av 35 är byggda** (u1–u5, m1–m6, a1–a8, s1–s9, p1–p3, p5–p7), med ett commit och en rad i BESLUT.md per del.
   Det som återstår är **p4**, som väntar på att 1.0 ska bli godkänd.
-- Allt är pushat till 8bitcat/tcg-card-shop-pack-opener (master).
+- Allt är pushat till 8bitcat/tcg-card-shop-pack-opener (master), utom duellen nedan.
+- **Duellen tur för tur + Kristall och Korall (19 dec, commit 5c7f0a5, i master men inte pushat):** banorna är borta.
+  Hjältar med liv, energi som växer varje tur, kort med anfall, liv och en förmåga per kropp, anfall tur för tur.
+  Två nya serier (id 210–239, rykte 13 och 15). Regler: js/duell.js, vy: js/duellvy.js, siffror: `statsAv` i js/kort.js.
+  Går ut med självuppdateringen 1.0.1. Store-bilderna visar fortfarande den gamla duellen: ta nya med
+  `node tools/storebilder.mjs` till 1.1.
 
 ## När 1.0 är READY_FOR_SALE, i den här ordningen
-1. **Självuppdatering:** `node tools/slapp.mjs 1.0.1 "Ny grafik i Drömgården-stil, fredagsturneringen, expansionen Stjärnfallet, gradering, inredning, marknad, säsongspasset …"`.
+1. **Självuppdatering:** `node tools/slapp.mjs 1.0.1 "Ny grafik i Drömgården-stil, duellen tur för tur med liv och förmågor, Kristall- och Korallserien, fredagsturneringen, expansionen Stjärnfallet, gradering, inredning, marknad, säsongspasset …"`.
    Det skickar ut allt JS-arbete från rapporten och Drömgården-grafiken (commit eb8224a). Ingen ny binär behövs.
 2. **De nya köpen** (`rygg`, `vintertema`, `pass`) finns i App Store Connect med pris, 15 språk, länder (utom Kina),
    granskningsbild och anteckning, men de är **inte inskickade**. De följer med nästa appversion (1.0.1 eller 1.1) i samma
@@ -30,6 +35,7 @@
 ## Prov (alla GODKÄNT 2026-12-19)
 `node tools/prov.mjs sv` (huvudprovet) och prov-gradera, -turnering, -inred, -marknad, -exp, -handelse, -duell, -dela,
 -ficka, -skak, -matning, -erbj, -utseende och -pass. `node tools/i18n.mjs koll` visar 13 ✓.
+Duellen: `node tools/prov-duellregler.mjs` (förmågorna + 4 000 simulerade dueller), `prov-duell.mjs sv [coach]`, `prov-serier.mjs`.
 
 ## Väntar på
 - **Apple:** granskningen av 1.0. Inget annat väntar. Inget jobb ligger i byggkön eller på grafikkortet, och inga
