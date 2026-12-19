@@ -960,20 +960,16 @@
   "sv": "Inga prenumerationer och ingen reklam. Paket köps bara med mynt, och alla kort går att få genom att spela. Köp gör aldrig ett kort starkare."
  },
  {
-  "en": "Shop",
-  "sv": "Butik"
- },
- {
   "en": "Best value",
   "sv": "Bäst värde"
  },
  {
-  "en": "Popular",
-  "sv": "Populärast"
- },
- {
   "en": "Owned",
   "sv": "Köpt"
+ },
+ {
+  "en": "Popular",
+  "sv": "Populärast"
  },
  {
   "en": "Restore purchases",

@@ -4,7 +4,7 @@
 import { g, V, PAL, rect, px, panel, band, knapp, zon, skriv, stycke, textW, wrap, LINE, stapel, pek, zonAntal, klippZoner, bild } from './skarm.js';
 import * as GR from './grafik.js';
 import { S, spara, ager, niva, rykte, serieOppen, ladaPris, kopLada, hyllPris, kanBygga, byggt, bygg, vitrinPlatser, vitrinLagg, vitrinTa,
-  albumAntal, harKort, antalAv, dubbletter, saljDubbletter, sidaAntal, sidaKomplett, bastaLeken, LEK_STORLEK, gavaKlar, svitNu, utmanareKlar, nyasteSerie, totaltLager } from './lager.js';
+  albumAntal, harKort, antalAv, dubbletter, saljDubbletter, sidaAntal, sidaKomplett, bastaLeken, LEK_STORLEK, gavaKlar, svitNu, utmanareKlar, nyasteSerie, totaltLager, ladaErbjudande } from './lager.js';
 import { SERIE, LADA, PRISNIVA, BYGG, BYGGORDNING, KOP, KOPORDNING, GAVOR, UPPLAS, prisFor } from './data.js';
 import { KORT, ELEMENT, SALLSYNT, FORMER, ODDS, ANTAL, serieKort, GLANSER } from './kort.js';
 import { T, tal, SPRAKLISTA, SPRAK, sprakNamn, bytSprak } from './sprak.js';
@@ -379,28 +379,50 @@ const RUTA = {
 
   // ===== butiken (köp i appen) =====
   butik() {
+    // ordningen (rapporten u4): Startlådan först med nedräkning, mynten i en rad med bilder, sedan engångsköpen.
+    // Samma sju köp och samma priser.
     const maxH = V.H - V.top - V.bot - 30;
     const r0w = Math.min(244, V.W - 10), iw = r0w - 20, textB = iw - 84;
-    const hojd = (k) => Math.max(42, 18 + wrap(T(KOP[k].text), textB).length * LINE + 4);
+    const hojd = (k) => Math.max(46, 18 + wrap(T(KOP[k].text), textB).length * LINE + 6);
+    const MYNT = ['myntficka', 'myntpase', 'myntkista'];
+    const rader = ['startlada', 'butiksagare', 'glanshylla', 'samlarparm'].sort((a, b) => ager(a) - ager(b));
+    const kvar = ladaErbjudande();
     const not = T(['No subscriptions and no ads. Packs are only bought with coins, and every card can be found by playing. Purchases never make a card stronger.', 'Inga prenumerationer och ingen reklam. Paket köps bara med mynt, och alla kort går att få genom att spela. Köp gör aldrig ett kort starkare.']);
-    const total = KOPORDNING.reduce((a, k) => a + hojd(k) + 4, 0) + 26 + wrap(not, iw).length * LINE + 4;
-    const r = ram(r0w, Math.min(maxH, total + 34), T(['Shop', 'Butik']), { bandFarg: PAL.ora3 });
+    const MH = 70;
+    const total = rader.reduce((a, k) => a + hojd(k) + 4, 0) + MH + 4 + 26 + wrap(not, iw).length * LINE + 4;
+    const r = ram(r0w, Math.min(maxH, total + 34), T(['Buy', 'Köp']), { bandFarg: PAL.ora3 });
     const RR = rulla(r.ix - 2, r.iy + 4, r.iw + 4, r.h - 28, total);
     let y = r.iy + 4 + RR.dy;
-    for (const k of KOPORDNING) {
+    const rad = (k) => {
       const p = KOP[k], ag = ager(k), h = hojd(k);
-      rect(r.ix - 2, y, r.iw + 4, h, PAL.kontur); rect(r.ix - 1, y + 1, r.iw + 2, h - 2, p.basta ? PAL.gul0 : PAL.gr0); rect(r.ix - 1, y + 1, r.iw + 2, 1, PAL.vit);
+      rect(r.ix - 2, y, r.iw + 4, h, PAL.kontur); rect(r.ix - 1, y + 1, r.iw + 2, h - 2, p.basta || (k === 'startlada' && kvar && !ag) ? PAL.gul0 : PAL.gr0); rect(r.ix - 1, y + 1, r.iw + 2, 1, PAL.vit);
       bild(kopIkon(k), r.ix + 2, y + 4);
       skriv(T(p.namn), r.ix + 18, y + 4, { color: ink });
-      const tagg = p.basta ? T(['Best value', 'Bäst värde']) : p.popular ? T(['Popular', 'Populärast']) : null;
+      const tagg = k === 'startlada' && kvar ? T(['{0} left', '{0} kvar'], timmar(kvar).replace(/ \d+ min$/, '')) : p.basta ? T(['Best value', 'Bäst värde']) : null;
       if (tagg && !ag) { const w = textW(tagg) + 6; rect(r.ix + r.iw - w, y + 3, w, 10, PAL.ora2); skriv(tagg, r.ix + r.iw - w / 2, y + 4, { align: 'c', color: PAL.vit }); }
       stycke(T(p.text), r.ix + 18, y + 16, textB, { color: ink2 });
       const pris = ag ? T(['Owned', 'Köpt']) : H.pris?.(k) || p.usd;
-      knapp('kop_' + k, r.ix + r.iw - 62, y + h - 24, 62, 20, pris, () => H.kop?.(k), { farg: ag ? 'gra' : 'gron', av: ag, ljud: null });
+      knapp('kop_' + k, r.ix + r.iw - 66, y + h - 26, 66, 22, pris, () => H.kop?.(k), { farg: ag ? 'gra' : 'gron', av: ag, ljud: null });
       y += h + 4;
+    };
+    // Startlådan först (om den inte är köpt)
+    if (!ager('startlada')) rad('startlada');
+    // mynten i en rad
+    {
+      const tw = Math.floor((r.iw + 4 - 8) / 3);
+      MYNT.forEach((k, i) => {
+        const p = KOP[k], x = r.ix - 2 + i * (tw + 4);
+        rect(x, y, tw, MH, PAL.kontur); rect(x + 1, y + 1, tw - 2, MH - 2, PAL.gr0); rect(x + 1, y + 1, tw - 2, 1, PAL.vit);
+        const ic = kopIkon(k); bild(ic, x + Math.round((tw - ic.width) / 2), y + 5);
+        skriv(tal(p.mynt), x + tw / 2, y + 22, { align: 'c', color: ink });
+        if (p.popular) { const tg = T(['Popular', 'Populärast']), w = Math.min(tw - 4, textW(tg) + 6); rect(x + (tw - w) / 2, y + 32, w, 10, PAL.ora2); skriv(tg, x + tw / 2, y + 33, { align: 'c', color: PAL.vit }); }
+        knapp('kop_' + k, x + 3, y + MH - 25, tw - 6, 22, H.pris?.(k) || p.usd, () => H.kop?.(k), { farg: 'gron', ljud: null });
+      });
+      y += MH + 4;
     }
-    knapp('aterstall', r.ix, y + 2, r.iw, 20, T(['Restore purchases', 'Återställ köp']), () => H.aterstall?.(), { farg: 'papp' });
-    stycke(not, r.ix, y + 26, r.iw, { color: PAL.gr4, align: 'c' });
+    for (const k of rader) if (k !== 'startlada' || ager('startlada')) rad(k);
+    knapp('aterstall', r.ix, y + 2, r.iw, 22, T(['Restore purchases', 'Återställ köp']), () => H.aterstall?.(), { farg: 'papp' });
+    stycke(not, r.ix, y + 28, r.iw, { color: PAL.gr4, align: 'c' });
     rullaSlut(RR);
   },
 

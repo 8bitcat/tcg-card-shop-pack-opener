@@ -172,7 +172,7 @@ export default {
   "Last card in every pack: Rare {0}%, Shiny {1}%, Legendary {2}%. Packs are bought with coins only.": "Ostatnia karta w każdej paczce: Rzadka {0}%, Lśniąca {1}%, Legendarna {2}%. Paczki kupuje się tylko za monety.",
   "Open a pack": "Otwórz paczkę",
   "No packs in stock. Order a box from the wholesaler.": "Brak paczek w magazynie. Zamów pudełko u hurtownika.",
-  "{0} left": "Zostało: {0}",
+  "{0} left": "zostało {0}",
   "Album {0}/{1}": "Album {0}/{1}",
   "Page reward {0}": "Nagroda za stronę {0}",
   "Cost {0} · Power {1}": "Koszt {0} · Siła {1}",

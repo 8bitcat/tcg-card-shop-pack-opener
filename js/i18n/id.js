@@ -172,7 +172,7 @@ export default {
   "Last card in every pack: Rare {0}%, Shiny {1}%, Legendary {2}%. Packs are bought with coins only.": "Kartu terakhir di tiap paket: Langka {0}%, Berkilau {1}%, Legendaris {2}%. Paket hanya dibeli dengan koin.",
   "Open a pack": "Buka paket",
   "No packs in stock. Order a box from the wholesaler.": "Tidak ada paket di stok. Pesan kotak dari grosir.",
-  "{0} left": "Sisa {0}",
+  "{0} left": "sisa {0}",
   "Album {0}/{1}": "Album {0}/{1}",
   "Page reward {0}": "Hadiah halaman {0}",
   "Cost {0} · Power {1}": "Biaya {0} · Kekuatan {1}",

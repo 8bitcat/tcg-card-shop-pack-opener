@@ -172,7 +172,7 @@ export default {
   "Last card in every pack: Rare {0}%, Shiny {1}%, Legendary {2}%. Packs are bought with coins only.": "Última carta de cada sobre: Rara {0} %, Brillante {1} %, Legendaria {2} %. Los sobres solo se compran con monedas.",
   "Open a pack": "Abrir un sobre",
   "No packs in stock. Order a box from the wholesaler.": "No hay sobres en stock. Pide una caja al mayorista.",
-  "{0} left": "Quedan {0}",
+  "{0} left": "quedan {0}",
   "Album {0}/{1}": "Álbum {0}/{1}",
   "Page reward {0}": "Premio de página {0}",
   "Cost {0} · Power {1}": "Coste {0} · Poder {1}",

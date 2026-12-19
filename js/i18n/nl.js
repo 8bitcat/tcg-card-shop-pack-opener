@@ -171,7 +171,7 @@ export default {
   "Last card in every pack: Rare {0}%, Shiny {1}%, Legendary {2}%. Packs are bought with coins only.": "Laatste kaart in elk pakje: Zeldzaam {0}%, Glanzend {1}%, Legendarisch {2}%. Pakjes koop je alleen met munten.",
   "Open a pack": "Open een pakje",
   "No packs in stock. Order a box from the wholesaler.": "Geen pakjes op voorraad. Bestel een doos bij de groothandel.",
-  "{0} left": "Nog {0}",
+  "{0} left": "nog {0}",
   "Album {0}/{1}": "Album {0}/{1}",
   "Page reward {0}": "Paginabeloning {0}",
   "Cost {0} · Power {1}": "Kosten {0} · Kracht {1}",

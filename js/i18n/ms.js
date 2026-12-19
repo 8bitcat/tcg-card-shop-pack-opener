@@ -172,7 +172,7 @@ export default {
   "Last card in every pack: Rare {0}%, Shiny {1}%, Legendary {2}%. Packs are bought with coins only.": "Kad terakhir dalam setiap pek: Jarang {0}%, Berkilau {1}%, Legenda {2}%. Pek hanya dibeli dengan syiling.",
   "Open a pack": "Buka pek",
   "No packs in stock. Order a box from the wholesaler.": "Tiada pek dalam stok. Tempah kotak daripada pemborong.",
-  "{0} left": "Tinggal {0}",
+  "{0} left": "tinggal {0}",
   "Album {0}/{1}": "Album {0}/{1}",
   "Page reward {0}": "Ganjaran halaman {0}",
   "Cost {0} · Power {1}": "Kos {0} · Kuasa {1}",
