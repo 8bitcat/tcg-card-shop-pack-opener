@@ -443,7 +443,7 @@ function ritaToast(nu) {
   const a = (nu - tt.t) / 1000;
   if (a > 2.6) { G.toast = null; return; }
   const rader = Math.min(2, Math.ceil((textW(tt.s) + 20) / (V.W - 20)));
-  const w = Math.min(V.W - 20, textW(tt.s) + 20), x = Math.round((V.W - w) / 2), y = V.H - V.bot - NAV_H - 16 - rader * 11 + Math.round(Math.max(0, 0.15 - a) * 60);
+  const w = Math.min(V.W - 20, textW(tt.s) + 20), x = Math.round((V.W - w) / 2), y = (G.var === 'duell' ? V.top + 34 : V.H - V.bot - NAV_H - 16 - rader * 11) + Math.round(Math.max(0, 0.15 - a) * 60);
   panel(x, y, w, 10 + rader * 11, 'mork');
   if (rader === 1) skriv(tt.s, V.W / 2, y + 6, { align: 'c', color: tt.f });
   else { const ord = tt.s.split(' '), half = Math.ceil(ord.length / 2); skriv(ord.slice(0, half).join(' '), V.W / 2, y + 5, { align: 'c', color: tt.f }); skriv(ord.slice(half).join(' '), V.W / 2, y + 16, { align: 'c', color: tt.f }); }

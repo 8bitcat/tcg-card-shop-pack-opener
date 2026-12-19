@@ -51,11 +51,16 @@ export function ritaDuell(t, dt) {
     const ledJ = k.sj > k.sm, ledM = k.sm > k.sj;
     bricka(x + bw / 2, mitt - 20, k.sm, ledM ? 'ora' : 'plo');
     bricka(x + bw / 2, mitt + 10, k.sj, ledJ ? 'gul' : 'plo');
+    // vem som leder: en krona och ett ord vid den ledande siffran (rapporten u3/m4)
+    if (ledJ) krona(x + bw / 2 - Math.max(16, textW(String(k.sj)) + 8) / 2 - 13, mitt + 13);
+    if (ledM) krona(x + bw / 2 - Math.max(16, textW(String(k.sm)) + 8) / 2 - 13, mitt - 17);
+    const slut = D.laget === 'slut', lys = slut && Math.floor(t * 5) % 2 === 0;
     // motståndarens kort (ovanför linjen, från linjen och uppåt)
     D.mot.banor[b].forEach((id, i) => {
       const y = mitt - 24 - KH - i * LAP;
       const nyss = DV.vand && DV.vand.mot.some((l) => l.id === id) && t - DV.vandT < 0.5;
       if (nyss) bild(GR.baksida(false), bx, y); else kortMed(id, bx, y, k.mot[i], t);
+      if (slut && ledM && lys) ram(bx, y, PAL.ora0);
       if (!nyss && DV.vald == null) zon(`info_m${b}_${i}`, bx, y, KB, KH, () => { DV.info = id; }, { ljud: 'tap' });
     });
     // dina kort (under linjen)
@@ -64,6 +69,7 @@ export function ritaDuell(t, dt) {
       const y = mitt + 24 + i * LAP;
       const ny = extra.jag.includes(id);
       kortMed(id, bx, y, k.jag[i], t, ny);
+      if (slut && ledJ && lys) ram(bx, y, PAL.gul0);
       if (!ny && DV.vald == null) zon(`info_j${b}_${i}`, bx, y, KB, KH, () => { DV.info = id; }, { ljud: 'tap' });
       if (ny && D.laget === 'spel') zon('angra_' + id, bx, y, KB, KH, () => { const sistLagd = D.lagda[D.lagda.length - 1]; if (sistLagd?.id === id) { angra(D); H.ljud?.('tap'); } });
     });
@@ -111,10 +117,20 @@ export function ritaDuell(t, dt) {
   // Klar-knappen
   if (D.laget === 'spel') {
     const kw = 64;
-    knapp('duell_klar', W - kw - 6, hy - 1, kw, 18, D.runda === RUNDOR ? T(['Finish', 'Avsluta']) : T(['Done', 'Klar']), () => { DV.vald = null; DV.vand = klar(D); DV.vandT = t; H.ljud?.('flip'); H.runda?.(DV.vand); }, { farg: 'gul', ljud: null });
-    knapp('duell_regler', W - kw - 36, hy - 1, 26, 18, '?', () => H.regler?.(), { farg: 'plo' });
+    knapp('duell_klar', W - kw - 6, hy - 5, kw, 22, D.runda === RUNDOR ? T(['Finish', 'Avsluta']) : T(['Done', 'Klar']), () => { DV.vald = null; DV.vand = klar(D); DV.vandT = t; H.ljud?.('flip'); H.runda?.(DV.vand); }, { farg: 'gul', ljud: null });
+    knapp('duell_regler', W - kw - 36, hy - 5, 26, 22, '?', () => H.regler?.(), { farg: 'plo' });
   }
 }
+function krona(x, y) {
+  // 11×8: tre spetsar och ett band, guld med mörk kontur
+  y -= 2;
+  rect(x, y + 4, 11, 5, PAL.kontur);
+  for (const dx of [0, 5, 10]) rect(x + dx - (dx === 5 ? 1 : 0), y, dx === 5 ? 3 : 1, 5, PAL.kontur);
+  rect(x + 1, y + 5, 9, 3, PAL.gul2); rect(x + 1, y + 5, 9, 1, PAL.gul0);
+  px(x + 5, y + 1, PAL.gul0); px(x + 5, y + 2, PAL.gul0); px(x + 5, y + 3, PAL.gul2);
+  px(x + 1, y + 4, PAL.gul2); px(x + 9, y + 4, PAL.gul2); px(x + 3, y + 6, PAL.ora2); px(x + 7, y + 6, PAL.ora2);
+}
+function ram(x, y, f) { rect(x - 2, y - 2, KB + 4, 2, f); rect(x - 2, y + KH, KB + 4, 2, f); rect(x - 2, y, 2, KH, f); rect(x + KB, y, 2, KH, f); }
 function bricka(cx, y, n, farg) {
   const s = String(n), w = Math.max(16, textW(s) + 8);
   platta(cx - w / 2, y, w, 12, farg);
