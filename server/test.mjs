@@ -137,6 +137,26 @@ try {
   const o3 = await fetch(`${URL_}/vanner?id=${A.id}`, { headers: { origin: 'https://exempel.se' } });
   check(!o3.headers.get('access-control-allow-origin'), 'CORS: annan avsändare släpps inte in');
   check((await post('/finnsinte', { id: A.id })).status === 404, 'okänd adress → 404');
+  // ---- byten (s3) ----
+  const T1 = await ny('Byt Ett', 'sv', 0), T2 = await ny('Byt Två', 'en', 0), T3 = await ny('Byt Tre', 'en', 0);
+  await post('/van', { id: T1.id, kod: T2.kod });
+  check((await post('/dubb', { id: T2.id, kort: [3, 9, 'x', -1, 4000] })).ok, '/dubb sparar dubbletterna');
+  const l1 = await get(`/vanner?id=${T1.id}&dag=${idag}`);
+  check(JSON.stringify(l1.vanner?.find((v) => v.kod === T2.kod)?.dubb) === '[3,9]', 'kompisens dubbletter syns i /vanner (bara giltiga id)');
+  check((await post('/byte', { id: T1.id, kod: T3.kod, ge: 1, vill: 3 })).fel === 'van', 'byte med en som inte är kompis nekas');
+  const b1 = await post('/byte', { id: T1.id, kod: T2.kod, ge: 1, vill: 3 });
+  check(b1.ok && Number.isInteger(b1.bid), '/byte skapar ett erbjudande');
+  const in2 = await post('/byten', { id: T2.id });
+  check(in2.in?.length === 1 && in2.in[0].ge === 1 && in2.in[0].vill === 3 && in2.in[0].namn === 'Byt Ett', 'mottagaren ser erbjudandet');
+  check(!(await post('/byte/svar', { id: T3.id, bid: b1.bid, ja: true })).ok, 'en annan kan inte svara');
+  check((await post('/byte/svar', { id: T2.id, bid: b1.bid, ja: true })).ok, 'mottagaren tackar ja');
+  check(!(await post('/byte/svar', { id: T2.id, bid: b1.bid, ja: false })).ok, 'ett besvarat byte kan inte besvaras igen');
+  const ut1 = await post('/byten', { id: T1.id });
+  check(ut1.ut?.[0]?.status === 'ja', 'avsändaren ser ja');
+  await post('/byte/klar', { id: T1.id, bid: b1.bid });
+  check((await post('/byten', { id: T1.id })).ut.length === 0, '/byte/klar tar bort bytet');
+  for (let i = 0; i < 5; i++) await post('/byte', { id: T1.id, kod: T2.kod, ge: 2, vill: 9 });
+  check((await post('/byte', { id: T1.id, kod: T2.kod, ge: 2, vill: 9 })).fel === 'manga', 'högst fem öppna erbjudanden');
 } catch (e) { check(false, 'testet kraschade: ' + (e?.stack || e)); }
 
 // ---- städning ----

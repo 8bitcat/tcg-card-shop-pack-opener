@@ -18,6 +18,7 @@ function ny() {
     lek: [...STARTLEK],
     vitrin: [null, null, null, null, null],
     sidor: {}, omslag: '',
+    byten: {},                          // mina skickade bytesbud: bid → { ge, vill, kod } (s3)
     handelse: { paket: 0, gava: '', uppdrag: { dag: '', start: 0, tagen: false } },   // månadens glansserie (s2)
     duell: { vinster: 0, forluster: 0, dag: '', idag: 0, utmanare: '', kvall: '', kvallSteg: 0, forstaVinst: 0 },
     gava: { i: 0, sista: '' }, svit: { n: 0, sista: '', bast: 0, forlat: '' },
@@ -34,7 +35,7 @@ function lasIn() {
     if (s && s.v === 1) {
       const b = ny();
       for (const k of Object.keys(b)) if (s[k] === undefined) s[k] = b[k];
-      for (const k of ['duell', 'gava', 'svit', 'kop', 'erbj', 'guide', 'ljud', 'bygg', 'sidor', 'kort', 'handelse']) s[k] = { ...b[k], ...(s[k] || {}) };
+      for (const k of ['duell', 'gava', 'svit', 'kop', 'erbj', 'guide', 'ljud', 'bygg', 'sidor', 'kort', 'handelse', 'byten']) s[k] = { ...b[k], ...(s[k] || {}) };
       return s;
     }
   } catch { /* trasig sparning: börja om */ }

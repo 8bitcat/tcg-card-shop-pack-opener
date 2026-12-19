@@ -7,6 +7,11 @@
 //   GET  /vanner?id=&dag=                                                   → {kod, vanner:[{kod, namn, rang, streak, idag, inne}]}
 //   POST /dag       {id, dag, stjarnor, tips, ledtradar, streak, rang}      → {ok}   (+ push till kompisarna)
 //   POST /bort      {id}                                                    → {ok}   (tar bort allt om installationen)
+//   POST /dubb      {id, kort:[id…]}                                        → {ok}   (mina dubbletter, syns för kompisarna)
+//   POST /byte      {id, kod, ge, vill}                                     → {ok, bid} | {ok:false, fel:'van'|'kort'|'manga'}
+//   POST /byten     {id}                  → {ok, in:[{bid, kod, namn, ge, vill, t}], ut:[{bid, kod, namn, ge, vill, status, t}]}
+//   POST /byte/svar {id, bid, ja}                                           → {ok}   (bara mottagaren, bara öppna byten)
+//   POST /byte/klar {id, bid}                                               → {ok}   (avsändaren har tagit emot svaret)
 //   GET  /v/<kod>   landningssida för en delad kompislänk          GET /   → en rad text
 //   POST /test/skicka {nyckel, token} · POST /test/tillbaka {nyckel, nu, koder:[]}   (bara med TEST_NYCKEL)
 // Lagras: id, kod, smeknamn, språk, tidszon, pushkod, rang, streak, dagens resultat och när appen senast hördes av.
@@ -287,6 +292,23 @@ export default {
       return svar({ ok: true });
     }
     if (sok === '/bort') return svar(await hub.bort(id));
+    // byten av dubbletter med kompisar (rapporten s3)
+    const kortId = (v) => (Number.isInteger(v) && v >= 0 && v < 1000 ? v : null);
+    if (sok === '/dubb') {
+      const kort = (Array.isArray(d.kort) ? d.kort : []).map(kortId).filter((v) => v != null).slice(0, 80);
+      return svar(await hub.dubb(id, kort, nu));
+    }
+    if (sok === '/byte') {
+      const kod = String(d.kod ?? '').replace(/\D/g, ''), ge = kortId(d.ge), vill = kortId(d.vill);
+      if (!KOD_RE.test(kod)) return svar({ ok: false, fel: 'kod' });
+      if (ge == null || vill == null) return svar({ ok: false, fel: 'kort' });
+      return svar(await hub.byte(id, kod, ge, vill, nu));
+    }
+    if (sok === '/byten') return svar(await hub.byten(id, nu));
+    if (sok === '/byte/svar' || sok === '/byte/klar') {
+      const bid = Number.isInteger(d.bid) ? d.bid : -1;
+      return svar(sok === '/byte/svar' ? await hub.byteSvar(id, bid, !!d.ja, nu) : await hub.byteKlar(id, bid, nu));
+    }
     return svar({ ok: false, fel: 'okänd adress' }, 404);
   },
   async scheduled(ev, env, ctx) { ctx.waitUntil(tillbaka(env, ev.scheduledTime || Date.now())); },
@@ -309,7 +331,12 @@ export class Hub extends DurableObject {
       CREATE INDEX IF NOT EXISTS spelare_token ON spelare (token);
       CREATE TABLE IF NOT EXISTS vanner (a TEXT NOT NULL, b TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (a, b));
       CREATE TABLE IF NOT EXISTS kop (uuid TEXT PRIMARY KEY, t INTEGER NOT NULL, typ TEXT, sub TEXT, miljo TEXT, produkt TEXT,
-        trans TEXT, orig TEXT, pris REAL, valuta TEXT, land TEXT);`);
+        trans TEXT, orig TEXT, pris REAL, valuta TEXT, land TEXT);
+      CREATE TABLE IF NOT EXISTS byten (bid INTEGER PRIMARY KEY AUTOINCREMENT, fran TEXT NOT NULL, till TEXT NOT NULL, ge INTEGER NOT NULL,
+        vill INTEGER NOT NULL, status TEXT NOT NULL, t INTEGER NOT NULL, svar_t INTEGER);
+      CREATE INDEX IF NOT EXISTS byten_till ON byten (till, status);
+      CREATE INDEX IF NOT EXISTS byten_fran ON byten (fran);`);
+    try { this.sql.exec('ALTER TABLE spelare ADD COLUMN dubb TEXT'); } catch { /* finns redan */ }
   }
   async asn(n, nu) {
     this.sql.exec('INSERT OR IGNORE INTO kop (uuid, t, typ, sub, miljo, produkt, trans, orig, pris, valuta, land) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
@@ -359,9 +386,9 @@ export class Hub extends DurableObject {
   }
   antal(kod) { return this.rad('SELECT COUNT(*) AS n FROM vanner WHERE a = ?', kod).n; }
   lista(kod, dag, nu) {
-    return this.rader(`SELECT s.kod, s.namn, s.rang, s.streak, s.dag, s.stjarnor, s.tips, s.ledtradar, s.dag_t, s.sedd
+    return this.rader(`SELECT s.kod, s.namn, s.rang, s.streak, s.dag, s.stjarnor, s.tips, s.ledtradar, s.dag_t, s.sedd, s.dubb
       FROM vanner v JOIN spelare s ON s.kod = v.b WHERE v.a = ? ORDER BY v.t`, kod).map((s) => ({
-      kod: s.kod, namn: s.namn, rang: s.rang ?? null, streak: s.streak,
+      kod: s.kod, namn: s.namn, rang: s.rang ?? null, streak: s.streak, dubb: (() => { try { return JSON.parse(s.dubb || '[]'); } catch { return []; } })(),
       idag: s.dag && s.dag === dag ? { stjarnor: s.stjarnor, tips: s.tips, ledtradar: s.ledtradar, t: s.dag_t } : null,
       inne: nu - s.sedd < INNE,
     }));
@@ -424,9 +451,49 @@ export class Hub extends DurableObject {
     const antal = this.rad('SELECT COUNT(*) AS n FROM spelare WHERE vecka = ?', vecka).n;
     return { ok: true, vecka, topp, min, antal };
   }
+  // ---------- byten (s3): ett erbjudande «jag ger ge, du ger vill». Avsändaren har redan lagt undan sitt kort lokalt.
+  dubb(id, kort, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    this.sql.exec('UPDATE spelare SET dubb = ? WHERE id = ?', JSON.stringify(kort), id);
+    return { ok: true };
+  }
+  byte(id, kod, ge, vill, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    if (!this.rad('SELECT 1 AS x FROM vanner WHERE a = ? AND b = ?', jag.kod, kod)) return { ok: false, fel: 'van' };
+    if (this.rad("SELECT COUNT(*) AS n FROM byten WHERE fran = ? AND status = 'ny'", jag.kod).n >= 5) return { ok: false, fel: 'manga' };
+    this.sql.exec("INSERT INTO byten (fran, till, ge, vill, status, t) VALUES (?, ?, ?, ?, 'ny', ?)", jag.kod, kod, ge, vill, nu);
+    return { ok: true, bid: this.rad('SELECT last_insert_rowid() AS b').b };
+  }
+  byten(id, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id', in: [], ut: [] };
+    this.sql.exec("UPDATE byten SET status = 'ut', svar_t = ? WHERE status = 'ny' AND t < ?", nu, nu - 7 * DAG);   // en vecka utan svar
+    const namn = (k) => this.rad('SELECT namn FROM spelare WHERE kod = ?', k)?.namn || '?';
+    return {
+      ok: true,
+      in: this.rader("SELECT bid, fran, ge, vill, t FROM byten WHERE till = ? AND status = 'ny' ORDER BY t", jag.kod).map((b) => ({ bid: b.bid, kod: b.fran, namn: namn(b.fran), ge: b.ge, vill: b.vill, t: b.t })),
+      ut: this.rader('SELECT bid, till, ge, vill, status, t FROM byten WHERE fran = ? ORDER BY t', jag.kod).map((b) => ({ bid: b.bid, kod: b.till, namn: namn(b.till), ge: b.ge, vill: b.vill, status: b.status, t: b.t })),
+    };
+  }
+  byteSvar(id, bid, ja, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    const b = this.rad("SELECT bid FROM byten WHERE bid = ? AND till = ? AND status = 'ny'", bid, jag.kod);
+    if (!b) return { ok: false, fel: 'byte' };
+    this.sql.exec('UPDATE byten SET status = ?, svar_t = ? WHERE bid = ?', ja ? 'ja' : 'nej', nu, bid);
+    return { ok: true };
+  }
+  byteKlar(id, bid, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    this.sql.exec("DELETE FROM byten WHERE bid = ? AND fran = ? AND status <> 'ny'", bid, jag.kod);
+    return { ok: true };
+  }
   bort(id) {
     const r = this.rad('SELECT kod FROM spelare WHERE id = ?', id);
-    if (r) { this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod); this.sql.exec('DELETE FROM spelare WHERE id = ?', id); }
+    if (r) { this.sql.exec('DELETE FROM byten WHERE fran = ? OR till = ?', r.kod, r.kod); this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod); this.sql.exec('DELETE FROM spelare WHERE id = ?', id); }
     return { ok: true };
   }
   glomToken(tokens) { for (const t of tokens) this.sql.exec('UPDATE spelare SET token = NULL WHERE token = ?', t); }
@@ -434,6 +501,7 @@ export class Hub extends DurableObject {
   rensa(nu) {
     this.sql.exec('DELETE FROM vanner WHERE a IN (SELECT kod FROM spelare WHERE sedd < ?) OR b IN (SELECT kod FROM spelare WHERE sedd < ?)', nu - GLOM, nu - GLOM);
     this.sql.exec('DELETE FROM spelare WHERE sedd < ?', nu - GLOM);
+    this.sql.exec('DELETE FROM byten WHERE t < ?', nu - 30 * DAG);
   }
   // kom tillbaka: steg 1 efter 3 dagar utan besök, steg 2 efter 7, steg 3 efter 14, sedan tyst. Bara 17–20 i mottagarens egen tid.
   plan(nu, bara) {

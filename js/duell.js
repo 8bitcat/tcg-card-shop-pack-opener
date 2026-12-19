@@ -113,8 +113,10 @@ function motVal(D) {
   // lärduellen (rapporten m3): tills spelaren har vunnit en gång lägger motståndaren bara sitt svagaste ettkort
   if (D.snall) {
     const ettor = hand.filter((id) => KORT[id].kost === 1).sort((a, b) => KORT[a].kraft - KORT[b].kraft);
-    const b = Math.floor(D.slump() * 3);
-    return ettor.length && plats(D, 'mot', b) > 0 ? [{ id: ettor[0], b }] : [];
+    // banan där spelaren redan är starkast (med rundans kort), så att de andra banorna förblir spelarens
+    const kraft = [0, 1, 2].map((b) => banKraft(D, b, { jag: D.lagda.filter((l) => l.b === b).map((l) => l.id) }).sj);
+    const b = [0, 1, 2].filter((x) => plats(D, 'mot', x) > 0).sort((x, y) => kraft[y] - kraft[x])[0];
+    return ettor.length && b != null ? [{ id: ettor[0], b }] : [];
   }
   const varde = (val) => {
     let p = 0;

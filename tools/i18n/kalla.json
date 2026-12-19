@@ -368,6 +368,10 @@
   "sv": "Rykte {0}!"
  },
  {
+  "en": "{0} accepted your trade! You got {1}.",
+  "sv": "{0} tackade ja till bytet! Du fick {1}."
+ },
+ {
   "en": "Album page complete!",
   "sv": "Albumsidan är komplett!"
  },
@@ -566,6 +570,22 @@
  {
   "en": "No connection right now.",
   "sv": "Inget nät just nu."
+ },
+ {
+  "en": "Trade offer sent to {0}.",
+  "sv": "Bytesbudet skickat till {0}."
+ },
+ {
+  "en": "You already have 5 offers waiting.",
+  "sv": "Du har redan 5 bud som väntar."
+ },
+ {
+  "en": "You no longer have a spare {0}.",
+  "sv": "Du har inte längre något extra {0}."
+ },
+ {
+  "en": "Trade done! You got {0}.",
+  "sv": "Bytet är klart! Du fick {0}."
  },
  {
   "en": "Friend added!",
@@ -1168,8 +1188,16 @@
   "sv": "Lägg till"
  },
  {
+  "en": "Trade offers ({0})",
+  "sv": "Bytesbud ({0})"
+ },
+ {
   "en": "No friends yet. Share your code and see how your friends do against the daily challenger.",
   "sv": "Inga kompisar än. Dela din kod, så ser du hur det går för kompisarna mot dagens utmanare."
+ },
+ {
+  "en": "Trade",
+  "sv": "Byt"
  },
  {
   "en": "Tap again to erase",
@@ -1182,6 +1210,62 @@
  {
   "en": "More games from 8bitcat",
   "sv": "Fler spel från 8bitcat"
+ },
+ {
+  "en": "Trade with {0}",
+  "sv": "Byt med {0}"
+ },
+ {
+  "en": "Pick a card you want from {0}'s spares. New cards for your album come first.",
+  "sv": "Välj ett kort du vill ha bland {0}s extra kort. Nya kort till albumet står först."
+ },
+ {
+  "en": "New",
+  "sv": "Ny"
+ },
+ {
+  "en": "You get {0}. Now pick one of your spare cards to give.",
+  "sv": "Du får {0}. Välj nu ett av dina extra kort att ge."
+ },
+ {
+  "en": "You have no spare cards yet. Open more packs!",
+  "sv": "Du har inga extra kort än. Öppna fler paket!"
+ },
+ {
+  "en": "Back",
+  "sv": "Tillbaka"
+ },
+ {
+  "en": "Send offer",
+  "sv": "Skicka bud"
+ },
+ {
+  "en": "Trade offers",
+  "sv": "Bytesbud"
+ },
+ {
+  "en": "No trade offers right now.",
+  "sv": "Inga bytesbud just nu."
+ },
+ {
+  "en": "{0} offers a trade",
+  "sv": "{0} vill byta"
+ },
+ {
+  "en": "You get",
+  "sv": "Du får"
+ },
+ {
+  "en": "You give",
+  "sv": "Du ger"
+ },
+ {
+  "en": "Accept",
+  "sv": "Ta emot"
+ },
+ {
+  "en": "Decline",
+  "sv": "Nej tack"
  },
  {
   "en": "Friend code",

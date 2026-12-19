@@ -166,6 +166,13 @@ export const vanner = {
     return c ? { ...c, cachad: true } : null;
   },
 
+  // byten av dubbletter (rapporten s3). Allt svarar null vid nätfel och kastar aldrig.
+  async dubb(kort) { const j = await anrop('POST', '/dubb', { id: this.id(), kort }); return j && j.ok ? j : null; },
+  async byt(kod, ge, vill) { const j = await anrop('POST', '/byte', { id: this.id(), kod: siffror(kod), ge, vill }); return j || { ok: false, fel: 'nat' }; },
+  async byten() { const j = await anrop('POST', '/byten', { id: this.id() }); return j && j.ok ? { in: j.in || [], ut: j.ut || [] } : null; },
+  async bytSvar(bid, ja) { const j = await anrop('POST', '/byte/svar', { id: this.id(), bid, ja: !!ja }); return !!(j && j.ok); },
+  async bytKlar(bid) { const j = await anrop('POST', '/byte/klar', { id: this.id(), bid }); return !!(j && j.ok); },
+
   delaLank() { const k = this.kod(); return k ? `${SERVER}/v/${k}` : null; },
   kodUrLank(text) {
     const s = String(text ?? ''), m = s.match(/\/v\/(\d{6})(?!\d)/) || s.trim().match(/^(\d{3})[\s-]?(\d{3})$/);

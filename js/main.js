@@ -5,7 +5,7 @@ import { g, V, PAL, anpassa, rect, px, bild, panel, skriv, textW, wrap, LINE, kn
 import * as GR from './grafik.js';
 import { S, nySpelare, spara, markeraDag, speldagar, idag, ager, niva, rykte, geXp, geMynt, nyasteSerie, serieOppen, totaltLager,
   gavaKlar, taGava, laggTillKort, taBortKort, vitrinSalj, lekGiltig, bastaLeken, sidaKomplett, albumAntal, duellDag, fullBelonning,
-  utmanareKlar, ladaErbjudande, svitNu, inkomstFaktor, byggt, harKort, oppnaSerier, handelseNu, temaKomplett, temaGavaKlar, taTemaGava, kopTemaPaket, uppdragNu, taUppdrag } from './lager.js';
+  utmanareKlar, ladaErbjudande, svitNu, inkomstFaktor, byggt, harKort, oppnaSerier, dubbletter, handelseNu, temaKomplett, temaGavaKlar, taTemaGava, kopTemaPaket, uppdragNu, taUppdrag } from './lager.js';
 import { KOP, XP, LADA, UPPLAS, STAMKUNDER } from './data.js';
 import { KORT, ELEMENT, GLANSER, FORSTA_PAKETET, TEMAN, oppnaTemaPaket } from './kort.js';
 import { L, layout, ritaScen, dorrOppnas } from './scen.js';
@@ -37,7 +37,7 @@ const borta = (() => { const sista = S.dagar[S.dagar.length - 1]; if (!sista || 
 markeraDag();
 if (!S.sett.ab) { S.sett.ab = true; st8('ab_' + S.ab); spara(); }
 
-const G = { var: 'butik', flygMynt: [], iLuften: 0, visMynt: null, myntStuds: 0, toast: null, vanLista: [], topp: null, fler: [], info: '', duell: null, krok: null, tomT: 0, nivaKo: [] };
+const G = { var: 'butik', byten: { in: [], ut: [] }, flygMynt: [], iLuften: 0, visMynt: null, myntStuds: 0, toast: null, vanLista: [], topp: null, fler: [], info: '', duell: null, krok: null, tomT: 0, nivaKo: [] };
 window.__G = G; window.__S = S; window.__R = R; window.__O = O; window.__DV = DV; window.__B = B;
 const openUrl = (u) => { try { const Br = window.Capacitor?.Plugins?.Browser; if (Br?.open) Br.open({ url: u }); else window.open(u, '_blank'); } catch { window.open(u, '_blank'); } };
 function toast(s, f = PAL.vit, o = {}) { G.toast = { s, f, t: performance.now(), d: 2.6, ...o }; }
@@ -76,6 +76,29 @@ function oppnaTema() {
   startaOppning(TEMAN[m].e, oppnaTemaPaket(m), { tema: m });
   st8('handelse_paket_oppnat');
   G.var = 'oppna'; musikNu();
+}
+// byten: hämta inkomna bud och svaren på mina egna. Ja ger mig kortet jag ville ha, nej eller för gammalt ger tillbaka mitt.
+async function synkaByten() {
+  const b = await vanner.byten();
+  if (!b) return;
+  G.byten = b;
+  for (const u of b.ut) {
+    const mitt = S.byten[u.bid];
+    if (u.status === 'ny') continue;
+    if (mitt) {
+      if (u.status === 'ja') { laggTillKort([mitt.vill]); toast(T(['{0} accepted your trade! You got {1}.', '{0} tackade ja till bytet! Du fick {1}.'], u.namn, KORT[mitt.vill].namn), PAL.gul0); st8('byte_fick'); }
+      else laggTillKort([mitt.ge]);
+      delete S.byten[u.bid]; spara(true);
+    }
+    vanner.bytKlar(u.bid);
+  }
+  synkaDubb();
+}
+let dubbSkickat = '';
+function synkaDubb() {
+  const l = JSON.stringify(dubbletter().map((d) => d.id).sort((a, c) => a - c).slice(0, 80));
+  if (l === dubbSkickat) return;
+  vanner.dubb(JSON.parse(l)).then((r) => { if (r) dubbSkickat = l; });
 }
 function oppnaNagot() {
   const serier = [0, 1, 2, 3, 4].filter((e) => S.lager[e] > 0);
@@ -287,7 +310,7 @@ handlingar({
     st8('ruta_' + namn);
     if (namn === 'butik') st8('butik_oppnad');
     if (namn === 'album') ljud.spela('page');
-    if (namn === 'vanner') vanner.lista(idag()).then((l) => { G.vanLista = (l?.vanner || []); }).catch(() => {});
+    if (namn === 'vanner') { vanner.lista(idag()).then((l) => { G.vanLista = (l?.vanner || []); }).catch(() => {}); synkaByten(); }
     if (namn === 'topp') { G.topp = null; vanner.topp(idag()).then((t) => { G.topp = t || { topp: [], cachad: true }; }).catch(() => { G.topp = { topp: [], cachad: true }; }); }
     if (namn === 'fler') hamtaFler();
   },
@@ -318,6 +341,23 @@ handlingar({
   nollstall: async () => { const r = await vanner.nollstall(); toast(r.ok ? T(['Friend code erased. You got a new one.', 'Kompiskoden är raderad. Du har fått en ny.']) : T(['No connection right now.', 'Inget nät just nu.'])); st8('kod_nollstalld'); },
   minKod: () => vanner.kod(), bjudIn: () => { const k = vanner.kod(); if (k) { st8('bjud_in'); shareInvite(k); } else toast(T(['No connection right now.', 'Inget nät just nu.'])); },
   vanLista: () => G.vanLista,
+  // byten (rapporten s3)
+  byte: {
+    in: () => G.byten.in, dubbletter: () => dubbletter().filter((d) => d.id < 1000).map((d) => d.id),
+    skicka: async (v, ge, vill) => {
+      if (!dubbletter().some((d) => d.id === ge)) return;
+      const r = await vanner.byt(v.kod, ge, vill);
+      if (r?.ok) { taBortKort(ge); S.byten[r.bid] = { ge, vill, kod: v.kod }; spara(true); st8('byte_skickat'); toast(T(['Trade offer sent to {0}.', 'Bytesbudet skickat till {0}.'], v.namn), PAL.gul0); synkaDubb(); }
+      else toast(r?.fel === 'manga' ? T(['You already have 5 offers waiting.', 'Du har redan 5 bud som väntar.']) : T(['No connection right now.', 'Inget nät just nu.']), PAL.rod0);
+    },
+    svara: async (b, ja) => {
+      if (ja && !dubbletter().some((d) => d.id === b.vill)) { toast(T(['You no longer have a spare {0}.', 'Du har inte längre något extra {0}.'], KORT[b.vill].namn), PAL.rod0); return; }
+      if (!(await vanner.bytSvar(b.bid, ja))) { toast(T(['No connection right now.', 'Inget nät just nu.']), PAL.rod0); return; }
+      G.byten.in = G.byten.in.filter((x) => x.bid !== b.bid);
+      if (ja) { taBortKort(b.vill); laggTillKort([b.ge]); ljud.spela('shine'); st8('byte_ja'); toast(T(['Trade done! You got {0}.', 'Bytet är klart! Du fick {0}.'], KORT[b.ge].namn), PAL.gul0); synkaDubb(); }
+      else st8('byte_nej');
+    },
+  },
   laggTill: async (kod) => { const r = await vanner.laggTill(kod); if (r?.ok) { G.vanLista = r.vanner || G.vanLista; toast(T(['Friend added!', 'Kompis tillagd!']), PAL.gul0); st8('van_tillagd'); } else toast({ kod: T(['No one has that code.', 'Ingen har den koden.']), egen: T(['That is your own code.', 'Det är din egen kod.']), full: T(['Your friend list is full.', 'Kompislistan är full.']) }[r?.fel] || T(['No connection right now.', 'Inget nät just nu.']), PAL.rod0); },
   topp: () => G.topp,
   vaxlaMusik: () => { ljud.vaxlaMusik(); musikNu(); }, vaxlaLjud: () => ljud.vaxlaLjud(),
@@ -383,6 +423,7 @@ function ritaButik(t) {
     const s = T(namn), x = 4 + i * tw, w = tw - 2, med = textW(s) + 19 <= w;
     knapp('vagg_' + id, x + 1, ty + 2, w, TB_H - 4, s, f, { farg: 'papp', ikon: med ? GR.ikon(ik) : null, nyp: 3 });
     if (id === 'bygg' && kanNagotByggas()) prick(x + w - 2, ty + 3);
+    if (id === 'vanner' && G.byten.in.length) prick(x + w - 2, ty + 3);
   });
   ritaHud(t);
   ritaNav(t, navY);
@@ -558,3 +599,6 @@ anpassa();
 addEventListener('resize', anpassa);
 musikNu();
 requestAnimationFrame(bildruta);
+// byten (s3): kolla inkomna bud strax efter start och var femte minut i butiken
+setTimeout(() => { if (!nySpelare) synkaByten(); }, 6000);
+setInterval(() => { if (G.var === 'butik') synkaByten(); }, 300000);

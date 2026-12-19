@@ -576,16 +576,66 @@ const RUTA = {
     knapp('laggtill', r.ix + bw + 4, r.iy + 32, bw, 22, T(['Add code', 'Lägg till']), () => ovanpa('kod', { s: '' }), { farg: 'papp' });
     let y = r.iy + 62;
     const lista = H.vanLista?.() || [];
+    // inkomna bytesbud (s3)
+    const inkomna = H.byte?.in() || [];
+    if (inkomna.length) { knapp('byten', r.ix, y, r.iw, 20, T(['Trade offers ({0})', 'Bytesbud ({0})'], inkomna.length), () => ovanpa('byten'), { farg: 'gul' }); y += 24; }
     if (!lista.length) y += stycke(T(['No friends yet. Share your code and see how your friends do against the daily challenger.', 'Inga kompisar än. Dela din kod, så ser du hur det går för kompisarna mot dagens utmanare.']), r.ix, y, r.iw, { color: ink2, align: 'c' });
     for (const v of lista.slice(0, 8)) {
       rad(r.ix - 2, y, r.iw + 4, 20);
       if (v.inne) rect(r.ix + 2, y + 7, 5, 5, PAL.filt2);
       skriv(v.namn, r.ix + 10, y + 6, { color: ink });
-      skriv(T(['Rep. {0}', 'Rykte {0}'], v.rang || 1), r.ix + r.iw - 2, y + 6, { align: 'r', color: v.idag ? PAL.filt3 : PAL.gr4 });
+      const kanByta = (v.dubb || []).length > 0;
+      skriv(T(['Rep. {0}', 'Rykte {0}'], v.rang || 1), r.ix + r.iw - (kanByta ? 46 : 2), y + 6, { align: 'r', color: v.idag ? PAL.filt3 : PAL.gr4 });
+      if (kanByta) knapp('byt_' + v.kod, r.ix + r.iw - 42, y + 2, 42, 16, T(['Trade', 'Byt']), () => ovanpa('byte', { v, steg: 0 }), { farg: 'bla', nyp: 2 });
       y += 22;
     }
     knapp('nollstall', r.ix + 30, r.y + r.h - 54, r.iw - 60, 16, d.bek ? T(['Tap again to erase', 'Tryck igen för att radera']) : T(['Reset my friend code', 'Nollställ min kompiskod']), () => { if (!d.bek) { d.bek = true; return; } d.bek = false; H.nollstall?.(); }, { farg: d.bek ? 'ora' : 'gra' });
     knapp('fler_v', r.ix, r.y + r.h - 32, r.iw, 22, T(['More games from 8bitcat', 'Fler spel från 8bitcat']), () => ovanpa('fler'), { farg: 'bla', ikon: GR.ikon('fler') });
+  },
+  // ===== byta en dubblett med en kompis (rapporten s3): först kortet jag vill ha, sedan det jag ger =====
+  byte(d) {
+    const v = d.v, steg = d.steg || 0;
+    const r = ram(Math.min(V.W - 8, 250), V.H - V.top - V.bot - 30, T(['Trade with {0}', 'Byt med {0}'], v.namn), { bandFarg: PAL.bla3 });
+    let y = r.iy;
+    if (steg === 0) {
+      y += stycke(T(['Pick a card you want from {0}\'s spares. New cards for your album come first.', 'Välj ett kort du vill ha bland {0}s extra kort. Nya kort till albumet står först.'], v.namn), r.ix, y, r.iw, { color: ink, align: 'c' }) + 4;
+      const lista = (v.dubb || []).filter((id) => KORT[id]).sort((a, b) => (harKort(a) - harKort(b)) || KORT[b].varde - KORT[a].varde);
+      kortNat(r, y, r.y + r.h - y - 8, lista, {
+        rita: (id, x, yy) => { bild(GR.kortBild(id), x, yy); if (!harKort(id)) { const nt = T(['New', 'Ny']), nw = textW(nt) + 4; rect(x + 50 - nw, yy - 3, nw, 10, PAL.ora2); skriv(nt, x + 50 - nw / 2, yy - 2, { align: 'c', color: PAL.vit }); } },
+        tryck: (id) => { d.vill = id; d.steg = 1; d.sy = 0; },
+      });
+    } else {
+      bild(GR.kortBild(d.vill), r.ix, y);
+      stycke(T(['You get {0}. Now pick one of your spare cards to give.', 'Du får {0}. Välj nu ett av dina extra kort att ge.'], KORT[d.vill].namn), r.ix + 54, y + 8, r.iw - 54, { color: ink });
+      y += 70;
+      const mina = (H.byte?.dubbletter() || []).sort((a, b) => KORT[b].varde - KORT[a].varde);
+      if (!mina.length) stycke(T(['You have no spare cards yet. Open more packs!', 'Du har inga extra kort än. Öppna fler paket!']), r.ix, y, r.iw, { color: ink2, align: 'c' });
+      kortNat(r, y, r.y + r.h - y - 36, mina, {
+        rita: (id, x, yy) => { bild(GR.kortBild(id), x, yy); if (d.ge === id) { rect(x - 2, yy - 2, 52, 2, PAL.gul2); rect(x - 2, yy + 64, 52, 2, PAL.gul2); rect(x - 2, yy, 2, 64, PAL.gul2); rect(x + 48, yy, 2, 64, PAL.gul2); } },
+        tryck: (id) => { d.ge = id; },
+      });
+      const bw = Math.floor(r.iw / 2) - 2;
+      knapp('byte_bak', r.ix, r.y + r.h - 30, bw, 22, T(['Back', 'Tillbaka']), () => { d.steg = 0; d.ge = null; d.sy = 0; }, { farg: 'papp' });
+      knapp('byte_skicka', r.ix + bw + 4, r.y + r.h - 30, bw, 22, T(['Send offer', 'Skicka bud']), () => { if (d.ge != null) { H.byte?.skicka(v, d.ge, d.vill); stang(); } }, { farg: d.ge != null ? 'gron' : 'gra', av: d.ge == null });
+    }
+  },
+  // ===== inkomna bytesbud =====
+  byten() {
+    const r = ram(236, 300, T(['Trade offers', 'Bytesbud']), { bandFarg: PAL.bla3 });
+    const lista = H.byte?.in() || [];
+    let y = r.iy;
+    if (!lista.length) { stycke(T(['No trade offers right now.', 'Inga bytesbud just nu.']), r.ix, y, r.iw, { color: ink2, align: 'c' }); return; }
+    for (const b of lista.slice(0, 3)) {
+      rect(r.ix - 2, y, r.iw + 4, 84, PAL.gr1);
+      skriv(T(['{0} offers a trade', '{0} vill byta'], b.namn), V.W / 2, y + 3, { align: 'c', color: ink });
+      bild(GR.kortBild(b.ge), r.ix + 4, y + 14); bild(GR.kortBild(b.vill), r.ix + 60, y + 14);
+      skriv(T(['You get', 'Du får']), r.ix + 28, y + 14 + 66, { align: 'c', color: PAL.filt3 });
+      skriv(T(['You give', 'Du ger']), r.ix + 84, y + 14 + 66, { align: 'c', color: PAL.ora3 });
+      const bx = r.ix + 116, bw = r.iw - 116;
+      knapp('bja_' + b.bid, bx, y + 18, bw, 22, T(['Accept', 'Ta emot']), () => H.byte?.svara(b, true), { farg: 'gron' });
+      knapp('bnej_' + b.bid, bx, y + 46, bw, 22, T(['Decline', 'Nej tack']), () => H.byte?.svara(b, false), { farg: 'papp' });
+      y += 92;
+    }
   },
   kod(d) {
     const r = ram(200, 240, T(['Friend code', 'Kompiskod']));
