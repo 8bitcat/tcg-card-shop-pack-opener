@@ -139,7 +139,7 @@ async function info() {
   await call('PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: { contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT' } } });
   console.log('✓ innehållsrättigheter: inget tredjepartsinnehåll');
   await call('PATCH', `/v1/appInfos/${i.id}`, { data: { type: 'appInfos', id: i.id, relationships: { primaryCategory: rel('appCategories', 'GAMES'), primarySubcategoryOne: rel('appCategories', 'GAMES_CARD'), primarySubcategoryTwo: rel('appCategories', 'GAMES_SIMULATION') } } });
-  console.log('✓ kategori: Games → Action, Role Playing');
+  console.log('✓ kategori: Games → Card, Simulation');
   const lok = await alla(`/v1/appInfos/${i.id}/appInfoLocalizations`);
   for (const [loc, T] of Object.entries(SPRAK)) {
     const finns = lokal(lok, loc);

@@ -1,0 +1,44 @@
+{
+ "store": {
+  "name": "TCG Card Shop: Pack Opener",
+  "subtitle": "Buka paket, koleksi & duel",
+  "promo": "Kelola toko kartu koleksimu sendiri di tepi pelabuhan. Robek paket, buru kartu berkilau, jual ke kolektor, dan menangkan Malam Duel Jumat dengan dek terbaikmu.",
+  "description": "Selamat datang di Wickport Cards, toko kartu kecil yang nyaman di tepi pelabuhan, dan semuanya milikmu. Isi rak dengan paket Glimmerbeasts, game kartu koleksi yang sedang dibicarakan semua orang di kota, dan kembangkan toko menjadi tempat terbaik untuk mengoleksi dan berduel.\n\nROBEK PAKETNYA\nKetuk paket untuk merobeknya dan balik kartu satu per satu. Setiap paket berisi lima kartu, dan kartu terakhir bisa berkilau. Apakah Langka, Berkilau, atau Legendaris? Peluangnya selalu tertera di paket.\n\nKELOLA TOKO\nPesan kotak dari grosir, taruh satu seri di setiap rak, dan tentukan harganya. Pelanggan datang, melihat-lihat, dan membayar di meja kasir, dan toko tetap berjualan saat kamu pergi. Bangun lebih banyak rak, poster, lampu, meja main kedua, dan akhirnya aula turnamen.\n\nJUAL KE KOLEKTOR\nPajang kartu terbaikmu di etalase. Kolektor datang dan memberi tawaran. Ambil 300 koin, atau simpan kartu berkilau itu untuk album dan dekmu? Kamu yang menentukan.\n\nDUEL DI TIGA JALUR\nSusun dek delapan kartu dan tantang pelanggan setia di meja main. Mainkan kartu ke tiga jalur dalam tiga ronde singkat, manfaatkan lima elemen (Api, Lumut, Badai, Pasang, dan Bayangan), dan menangkan dua jalur untuk memenangkan duel. Penantang harian baru datang setiap hari, dan setiap Jumat malam toko mengadakan Malam Duel: menang tiga kali berturut-turut untuk satu kotak penuh paket.\n\nLENGKAPI ALBUM\n75 makhluk orisinal dalam lima seri, dari Ember Newt yang mungil hingga Inferno Drake yang legendaris. Setiap halaman album yang lengkap memberi hadiah dari klub kolektor.\n\nPAKET GRATIS SETIAP HARI\nPaket gratis baru menunggu di meja kasir setiap hari, dengan hadiah yang makin besar sepanjang minggu dan rentetan yang pemaaf.\n\nMAIN BERSAMA TEMAN\nTukar kode teman enam digit dan lihat siapa yang paling banyak menang duel minggu ini di peringkat mingguan. Tanpa akun, tanpa chat.\n\nPixel art buatan tangan yang hangat, musik toko yang santai, dan sesi singkat yang pas untuk rehat kopi.\n\nGratis dimainkan, tanpa iklan, tanpa batas energi, dan tanpa pelacakan. Paket kartu hanya dibeli dengan koin yang kamu dapat di toko, dan setiap kartu bisa didapat dengan bermain. Pembelian opsional: Kotak Pemula, Rak Emas, Binder Kolektor, paket Pemilik Toko, dan paket koin.\n\n15 bahasa: Inggris, Swedia, Jerman, Prancis, Spanyol, Italia, Portugis, Belanda, Denmark, Norwegia, Finlandia, Polandia, Turki, Indonesia, dan Melayu.",
+  "keywords": "kartu koleksi,buka paket,kolektor,game kartu,simulator toko,booster,holo,dek,duel,tycoon",
+  "whatsNew": "Toko sudah buka! Selamat datang di Wickport Cards."
+ },
+ "iap": {
+  "startlada": [
+   "Kotak Pemula",
+   "10.000 koin, slot etalase, sampul album"
+  ],
+  "myntficka": [
+   "Saku Koin",
+   "2.500 koin untuk grosir"
+  ],
+  "myntpase": [
+   "Kantong Koin",
+   "8.000 koin untuk grosir"
+  ],
+  "glanshylla": [
+   "Rak Emas",
+   "Rak emas: 50% lebih banyak pelanggan"
+  ],
+  "samlarparm": [
+   "Binder Kolektor",
+   "Petunjuk album, kartu holo, 40.000 koin"
+  ],
+  "butiksagare": [
+   "Pemilik Toko",
+   "Pendapatan ganda, aula, rak, 60.000"
+  ],
+  "myntkista": [
+   "Peti Koin",
+   "100.000 koin"
+  ]
+ },
+ "server": {
+  "van": "${n} sudah menang ${t} duel minggu ini. Bisa kalahkan?",
+  "tillbaka": "Pelanggan setiamu rindu, dan hadiah selamat datang kembali menunggu di toko!"
+ }
+}

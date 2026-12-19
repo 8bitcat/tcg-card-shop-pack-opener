@@ -1,0 +1,23 @@
+{
+ "store": {
+  "name": "TCG Card Shop: Pack Opener",
+  "subtitle": "Åpne pakker, samle, duellere",
+  "promo": "Driv din egen samlekortbutikk ved havna. Riv opp pakker, jakt på de skinnende kortene, selg til samlere og vinn fredagens duellkveld med din beste kortstokk.",
+  "description": "Velkommen til Wickport Cards, en koselig liten kortbutikk ved havna, og den er helt din. Fyll hyllene med pakker av Glimmerbeasts, samlekortspillet hele byen snakker om, og gjør butikken til det beste stedet å samle og duellere.\n\nRIV OPP PAKKER\nTrykk på en pakke for å rive den opp, og snu kortene ett om gangen. Hver pakke har fem kort, og det siste kan skinne. Blir det Sjelden, Glans eller Legendarisk? Sjansene står alltid på pakken.\n\nDRIV BUTIKKEN\nBestill esker hos grossisten, sett en serie på hver hylle og bestem prisen. Kundene kommer inn, ser seg om og betaler ved disken, og butikken selger videre mens du er borte. Bygg flere hyller, plakater, lamper, et ekstra spillebord og til slutt en turneringshall.\n\nSELG TIL SAMLERE\nSett de beste kortene dine i vitrinen. Samlere kommer inn og byr. Tar du de 300 myntene, eller beholder du det skinnende kortet til albumet og kortstokken? Du bestemmer.\n\nDUELL PÅ TRE BANER\nBygg en kortstokk på åtte kort og utfordre stamkundene ved spillebordet. Spill kort på tre baner over tre raske runder, bruk de fem elementene (Ild, Mose, Storm, Tidevann og Skygge) og vinn to baner for å vinne duellen. En ny utfordrer kommer hver dag, og hver fredagskveld holder butikken duellkveld: vinn tre på rad og få en hel eske pakker.\n\nFULLFØR ALBUMET\n75 originale skapninger i fem serier, fra den lille Ember Newt til den legendariske Inferno Drake. Hver full albumside gir en premie fra samlerklubben.\n\nEN GRATISPAKKE HVER DAG\nEn ny gratispakke venter på disken hver dag, med større gaver utover uken, og én glemt dag blir tilgitt.\n\nSPILL MED VENNER\nBytt en sekssifret vennekode og se hvem som vinner flest dueller denne uken på ukens toppliste. Ingen kontoer, ingen chat.\n\nVarm, håndlaget pikselkunst, koselig butikkmusikk og korte økter som passer til en kaffepause.\n\nGratis å spille, uten reklame, uten energitidtakere og uten sporing. Kortpakker kjøpes bare med mynter du tjener i butikken, og alle kort kan finnes ved å spille. Valgfrie kjøp: Startesken, Gullhyllen, Samlerpermen, Butikkeieren og myntpakker.\n\n15 språk: engelsk, svensk, tysk, fransk, spansk, italiensk, portugisisk, nederlandsk, dansk, norsk, finsk, polsk, tyrkisk, indonesisk og malayisk.",
+  "keywords": "samlekort,byttekort,boosterpakker,samler,kortspill,butikksimulator,booster,holo,kortstokk,duell",
+  "whatsNew": "Butikken er åpen! Velkommen til Wickport Cards."
+ },
+ "iap": {
+  "startlada": ["Startesken", "10 000 mynter, vitrineplass, albumomslag"],
+  "myntficka": ["Myntlomme", "2 500 mynter til grossisten"],
+  "myntpase": ["Myntpose", "8 000 mynter til grossisten"],
+  "glanshylla": ["Gullhyllen", "En gullhylle: 50 % flere kunder"],
+  "samlarparm": ["Samlerpermen", "Albumhint, holobaksider, 40 000 mynter"],
+  "butiksagare": ["Butikkeieren", "Dobbel inntekt, hall, hylle, 60 000"],
+  "myntkista": ["Myntkisten", "100 000 mynter"]
+ },
+ "server": {
+  "van": "${n} har vunnet ${t} dueller denne uken. Klarer du å slå det?",
+  "tillbaka": "Stamkundene dine savner deg, og en velkommen-tilbake-gave venter i butikken!"
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "store": {
+  "name": "TCG Card Shop: Pack Opener",
+  "subtitle": "Paquets, collection et duels",
+  "promo": "Tiens ta propre boutique de cartes à collectionner sur le port. Ouvre des paquets, traque les cartes brillantes et gagne la Soirée duel du vendredi.",
+  "description": "Bienvenue chez Wickport Cards, une petite boutique de cartes chaleureuse sur le port, et elle est toute à toi. Remplis les rayons de paquets de Glimmerbeasts, le jeu de cartes à collectionner dont toute la ville parle, et fais de ta boutique le meilleur endroit pour collectionner et jouer en duel.\n\nOUVRE DES PAQUETS\nTouche un paquet pour le déchirer et retourne les cartes une par une. Chaque paquet contient cinq cartes, et la dernière peut briller. Sera-t-elle Rare, Brillante ou Légendaire ? Les chances sont toujours affichées sur le paquet.\n\nGÈRE LA BOUTIQUE\nCommande des boîtes chez le grossiste, place une série dans chaque rayon et fixe le prix. Les clients entrent, flânent et paient au comptoir, et la boutique continue de vendre pendant ton absence. Construis d'autres rayons, des affiches, des lampes, une deuxième table de jeu et enfin une salle de tournoi.\n\nVENDS AUX COLLECTIONNEURS\nMets tes meilleures cartes en vitrine. Les collectionneurs entrent et font des offres. Tu prends les 300 pièces, ou tu gardes la carte brillante pour ton album et ton deck ? À toi de décider.\n\nDUELS SUR TROIS VOIES\nConstruis un deck de huit cartes et défie les habitués à la table de jeu. Pose tes cartes sur trois voies en trois manches rapides, utilise les cinq éléments (Feu, Mousse, Tempête, Marée et Ombre) et remporte deux voies pour gagner le duel. Un nouvel adversaire du jour arrive chaque jour, et chaque vendredi soir la boutique organise la Soirée duel : gagne trois duels d'affilée pour une boîte entière de paquets.\n\nCOMPLÈTE L'ALBUM\n75 créatures originales réparties en cinq séries, du petit Ember Newt au légendaire Inferno Drake. Chaque page d'album complète rapporte une récompense du club des collectionneurs.\n\nUN PAQUET GRATUIT CHAQUE JOUR\nUn nouveau paquet gratuit t'attend chaque jour sur le comptoir, avec des cadeaux plus gros au fil de la semaine, et un jour manqué ne casse pas ta série.\n\nJOUE AVEC TES AMIS\nÉchange un code ami à six chiffres et regarde qui gagne le plus de duels cette semaine dans le classement hebdomadaire. Pas de compte, pas de chat.\n\nUn pixel art chaleureux fait main, une musique de boutique douillette et des sessions courtes, parfaites pour une pause café.\n\nGratuit, sans publicité, sans minuteur d'énergie et sans pistage. Les paquets de cartes s'achètent uniquement avec les pièces gagnées en boutique, et chaque carte peut s'obtenir en jouant. Achats facultatifs : le Coffret de départ, le Rayon doré, le Classeur de collection, le pack Patron de boutique et des packs de pièces.\n\n15 langues : anglais, suédois, allemand, français, espagnol, italien, portugais, néerlandais, danois, norvégien, finnois, polonais, turc, indonésien et malais.",
+  "keywords": "cartes à collectionner,booster,collection,jeu de cartes,boutique,simulateur,tycoon,holo,duel,deck",
+  "whatsNew": "La boutique est ouverte ! Bienvenue chez Wickport Cards."
+ },
+ "iap": {
+  "startlada": ["Coffret de départ", "10 000 pièces, place vitrine, couverture"],
+  "myntficka": ["Poche de pièces", "2 500 pièces pour le grossiste"],
+  "myntpase": ["Sac de pièces", "8 000 pièces pour le grossiste"],
+  "glanshylla": ["Rayon doré", "Un rayon doré : 50 % de clients en plus"],
+  "samlarparm": ["Classeur de collection", "Indices d'album, dos holo, 40 000 pièces"],
+  "butiksagare": ["Patron de boutique", "Revenus doublés, salle, rayon, 60 000"],
+  "myntkista": ["Coffre de pièces", "100 000 pièces"]
+ },
+ "server": {
+  "van": "${n} a gagné ${t} duels cette semaine. Tu fais mieux ?",
+  "tillbaka": "Tu manques à tes habitués, et un cadeau de retour t'attend à la boutique !"
+ }
+}

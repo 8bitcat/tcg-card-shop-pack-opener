@@ -1,0 +1,23 @@
+{
+ "store": {
+  "name": "TCG Card Shop: Pack Opener",
+  "subtitle": "Pacotes, cartas raras e duelos",
+  "promo": "Cuide da sua própria loja de cartas colecionáveis no porto. Abra pacotes, procure as cartas brilhantes, venda para colecionadores e vença a Noite de Duelos de sexta.",
+  "description": "Bem-vindo à Wickport Cards, uma lojinha de cartas aconchegante no porto, e ela é toda sua. Encha as prateleiras com pacotes de Glimmerbeasts, o jogo de cartas colecionáveis de que a cidade inteira está falando, e transforme a loja no melhor lugar para colecionar e duelar.\n\nABRA PACOTES\nToque num pacote para abri-lo e vire as cartas uma a uma. Cada pacote tem cinco cartas, e a última pode brilhar. Será uma Rara, uma Brilhante ou uma Lendária? As chances aparecem sempre no pacote.\n\nCUIDE DA LOJA\nPeça caixas ao atacadista, coloque uma série em cada prateleira e defina o preço. Os clientes entram, olham e pagam no balcão, e a loja continua vendendo enquanto você está fora. Construa mais prateleiras, pôsteres, luzes, uma segunda mesa de jogo e, por fim, um salão de torneios.\n\nVENDA PARA COLECIONADORES\nColoque suas melhores cartas na vitrine. Colecionadores entram e fazem ofertas. Pegar as 300 moedas ou guardar a carta brilhante para o álbum e o deck? Você decide.\n\nDUELOS EM TRÊS PISTAS\nMonte um deck de oito cartas e desafie os fregueses na mesa de jogo. Jogue cartas em três pistas ao longo de três rodadas rápidas, use os cinco elementos (Fogo, Musgo, Tempestade, Maré e Sombra) e vença duas pistas para ganhar o duelo. Todo dia chega um novo desafiante do dia, e toda sexta à noite a loja recebe a Noite de Duelos: vença três seguidos e ganhe uma caixa inteira de pacotes.\n\nCOMPLETE O ÁLBUM\n75 criaturas originais em cinco séries, do pequeno Ember Newt ao lendário Inferno Drake. Cada página completa do álbum rende um prêmio do clube dos colecionadores.\n\nUM PACOTE GRÁTIS TODO DIA\nUm novo pacote grátis espera no balcão todo dia, com presentes maiores ao longo da semana e uma sequência que perdoa um dia perdido.\n\nJOGUE COM AMIGOS\nTroque um código de amigo de seis dígitos e veja quem vence mais duelos no ranking semanal. Sem contas, sem chat.\n\nPixel art feita à mão, música aconchegante de loja e partidas curtas que cabem numa pausa para o café.\n\nGrátis para jogar, sem anúncios, sem timers de energia e sem rastreamento. Pacotes só são comprados com moedas ganhas na loja, e toda carta pode ser encontrada jogando. Compras opcionais: Caixa Inicial, Prateleira Dourada, Fichário do Colecionador, pacote Dono da Loja e pacotes de moedas.\n\n15 idiomas: inglês, sueco, alemão, francês, espanhol, italiano, português, holandês, dinamarquês, norueguês, finlandês, polonês, turco, indonésio e malaio.",
+  "keywords": "cartas colecionáveis,abrir pacotes,colecionador,duelo,simulador de loja,booster,holo,brilhante,raras",
+  "whatsNew": "A loja está aberta! Bem-vindo à Wickport Cards."
+ },
+ "iap": {
+  "startlada": ["Caixa Inicial", "10.000 moedas, vaga na vitrine, capa"],
+  "myntficka": ["Bolso de Moedas", "2.500 moedas para o atacadista"],
+  "myntpase": ["Saco de Moedas", "8.000 moedas para o atacadista"],
+  "glanshylla": ["Prateleira Dourada", "Prateleira dourada: 50% mais clientes"],
+  "samlarparm": ["Fichário do Colecionador", "Dicas no álbum, versos holo, 40.000 moedas"],
+  "butiksagare": ["Dono da Loja", "Renda dobrada, salão, prateleira, 60.000"],
+  "myntkista": ["Baú de Moedas", "100.000 moedas"]
+ },
+ "server": {
+  "van": "${n} venceu ${t} duelos nesta semana. Você consegue superar?",
+  "tillbaka": "Seus fregueses sentem sua falta, e um presente de volta está esperando na loja!"
+ }
+}

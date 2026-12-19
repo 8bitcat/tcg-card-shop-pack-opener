@@ -1,0 +1,44 @@
+{
+ "store": {
+  "name": "TCG Card Shop: Pack Opener",
+  "subtitle": "Buka pek, kumpul & berduel",
+  "promo": "Uruskan kedai kad dagangan sendiri di tepi pelabuhan. Koyak pek, buru kad berkilau, jual kepada pengumpul dan menangi Malam Duel Jumaat dengan dek terbaik kamu.",
+  "description": "Selamat datang ke Wickport Cards, kedai kad kecil yang selesa di tepi pelabuhan, dan semuanya milik kamu. Isi rak dengan pek Glimmerbeasts, permainan kad dagangan yang menjadi sebutan seluruh bandar, dan jadikan kedai itu tempat terbaik untuk mengumpul dan berduel.\n\nKOYAK PEK\nKetik pek untuk mengoyaknya dan terbalikkan kad satu demi satu. Setiap pek ada lima kad, dan kad terakhir boleh berkilau. Adakah Jarang, Berkilau atau Legenda? Peluangnya sentiasa tertera pada pek.\n\nURUSKAN KEDAI\nTempah kotak daripada pemborong, letak satu siri di setiap rak dan tetapkan harga. Pelanggan masuk, melihat-lihat dan membayar di kaunter, dan kedai terus berjualan semasa kamu tiada. Bina lebih banyak rak, poster, lampu, meja main kedua dan akhirnya dewan kejohanan.\n\nJUAL KEPADA PENGUMPUL\nLetak kad terbaik kamu dalam almari pameran. Pengumpul datang dan membuat tawaran. Ambil 300 syiling, atau simpan kad berkilau itu untuk album dan dek kamu? Kamu yang tentukan.\n\nDUEL DALAM TIGA LORONG\nBina dek lapan kad dan cabar pelanggan tetap di meja main. Main kad ke dalam tiga lorong dalam tiga pusingan pantas, gunakan lima unsur (Api, Lumut, Ribut, Pasang dan Bayang) dan menangi dua lorong untuk memenangi duel. Pencabar harian baharu tiba setiap hari, dan setiap petang Jumaat kedai mengadakan Malam Duel: menang tiga kali berturut-turut untuk sekotak penuh pek.\n\nLENGKAPKAN ALBUM\n75 makhluk asli dalam lima siri, daripada Ember Newt yang kecil hingga Inferno Drake yang legenda. Setiap halaman album yang lengkap memberi ganjaran daripada kelab pengumpul.\n\nPEK PERCUMA SETIAP HARI\nPek percuma baharu menanti di kaunter setiap hari, dengan hadiah lebih besar sepanjang minggu dan rentetan yang memaafkan.\n\nMAIN BERSAMA RAKAN\nTukar kod rakan enam digit dan lihat siapa menang paling banyak duel minggu ini dalam carta mingguan. Tiada akaun, tiada sembang.\n\nSeni piksel buatan tangan yang hangat, muzik kedai yang santai dan sesi pendek yang sesuai untuk rehat kopi.\n\nPercuma untuk dimainkan, tanpa iklan, tanpa pemasa tenaga dan tanpa penjejakan. Pek kad hanya dibeli dengan syiling yang kamu peroleh di kedai, dan setiap kad boleh didapati dengan bermain. Pembelian pilihan: Kotak Permulaan, Rak Emas, Fail Pengumpul, pakej Pemilik Kedai dan pek syiling.\n\n15 bahasa: Inggeris, Sweden, Jerman, Perancis, Sepanyol, Itali, Portugis, Belanda, Denmark, Norway, Finland, Poland, Turki, Indonesia dan Melayu.",
+  "keywords": "kad koleksi,buka pek,pengumpul,permainan kad,simulasi kedai,booster,holo,dek,duel,tycoon",
+  "whatsNew": "Kedai sudah dibuka! Selamat datang ke Wickport Cards."
+ },
+ "iap": {
+  "startlada": [
+   "Kotak Permulaan",
+   "10,000 syiling, slot pameran, kulit album"
+  ],
+  "myntficka": [
+   "Poket Syiling",
+   "2,500 syiling untuk pemborong"
+  ],
+  "myntpase": [
+   "Beg Syiling",
+   "8,000 syiling untuk pemborong"
+  ],
+  "glanshylla": [
+   "Rak Emas",
+   "Rak emas: 50% lebih ramai pelanggan"
+  ],
+  "samlarparm": [
+   "Fail Pengumpul",
+   "Petunjuk album, holo, 40,000 syiling"
+  ],
+  "butiksagare": [
+   "Pemilik Kedai",
+   "Pendapatan ganda, dewan, rak, 60,000"
+  ],
+  "myntkista": [
+   "Peti Syiling",
+   "100,000 syiling"
+  ]
+ },
+ "server": {
+  "van": "${n} telah menang ${t} duel minggu ini. Boleh kamu atasi?",
+  "tillbaka": "Pelanggan tetap kamu rindu, dan hadiah selamat kembali menanti di kedai!"
+ }
+}

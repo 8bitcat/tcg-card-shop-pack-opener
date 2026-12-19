@@ -403,7 +403,7 @@ if (nySpelare) st8('ny_spelare');
   }
   if (!guideAktiv()) setTimeout(erbjudanden, 400);
 }
-window.__visa = visa; window.__stang = stang; window.__V = V; window.__zon = zonAv; window.__duell = (typ) => duell(typ); window.__oppna = (e) => oppnaPaket(e);
+window.__visa = visa; window.__stang = stang; window.__V = V; window.__zon = zonAv; window.__duell = (typ) => duell(typ); window.__oppna = (e, k) => oppnaPaket(e, k);
 
 // ---------- bildrutan ----------
 let forra = performance.now();

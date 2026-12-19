@@ -1,0 +1,23 @@
+{
+ "store": {
+  "name": "TCG Card Shop: Pack Opener",
+  "subtitle": "Bustine, carte rare e duelli",
+  "promo": "Gestisci il tuo negozio di carte collezionabili sul porto. Apri bustine, cerca le carte brillanti, vendi ai collezionisti e vinci la Serata Duelli del venerdì.",
+  "description": "Benvenuto da Wickport Cards, un piccolo e accogliente negozio di carte sul porto, ed è tutto tuo. Riempi gli scaffali di bustine di Glimmerbeasts, il gioco di carte collezionabili di cui parla tutta la città, e trasforma il negozio nel posto migliore per collezionare e sfidarsi.\n\nAPRI LE BUSTINE\nTocca una bustina per aprirla e gira le carte una alla volta. Ogni bustina ha cinque carte e l'ultima può brillare. Sarà una Rara, una Brillante o una Leggendaria? Le probabilità sono sempre indicate sulla bustina.\n\nGESTISCI IL NEGOZIO\nOrdina box dal grossista, metti una serie su ogni scaffale e scegli il prezzo. I clienti entrano, curiosano e pagano al bancone, e il negozio continua a vendere anche quando sei via. Costruisci altri scaffali, poster, lampade, un secondo tavolo da gioco e infine una sala tornei.\n\nVENDI AI COLLEZIONISTI\nMetti le tue carte migliori in vetrina. I collezionisti entrano e fanno offerte. Prendi le 300 monete o tieni la carta brillante per l'album e il mazzo? Decidi tu.\n\nDUELLI SU TRE CORSIE\nCrea un mazzo da otto carte e sfida gli abituali al tavolo da gioco. Gioca le carte su tre corsie in tre turni veloci, sfrutta i cinque elementi (Fuoco, Muschio, Tempesta, Marea e Ombra) e vinci due corsie per vincere il duello. Ogni giorno arriva un nuovo sfidante del giorno, e ogni venerdì sera il negozio ospita la Serata Duelli: vinci tre duelli di fila per un box intero di bustine.\n\nCOMPLETA L'ALBUM\n75 creature originali in cinque serie, dal piccolo Ember Newt al leggendario Inferno Drake. Ogni pagina completa dell'album ti fa guadagnare un premio dal club dei collezionisti.\n\nUNA BUSTINA GRATIS OGNI GIORNO\nOgni giorno una nuova bustina gratis ti aspetta sul bancone, con regali più grandi durante la settimana e una serie di giorni che perdona.\n\nGIOCA CON GLI AMICI\nScambia un codice amico di sei cifre e scopri chi vince più duelli nella classifica settimanale. Niente account, niente chat.\n\nPixel art calda fatta a mano, musica rilassante da negozio e partite brevi che stanno in una pausa caffè.\n\nGratis, senza pubblicità, senza timer di energia e senza tracciamento. Le bustine si comprano solo con le monete guadagnate nel negozio e ogni carta si trova giocando. Acquisti facoltativi: Box Iniziale, Scaffale d'Oro, Raccoglitore del Collezionista, pacchetto Proprietario del Negozio e pacchetti di monete.\n\n15 lingue: inglese, svedese, tedesco, francese, spagnolo, italiano, portoghese, olandese, danese, norvegese, finlandese, polacco, turco, indonesiano e malese.",
+  "keywords": "carte collezionabili,bustine,collezionista,duello,simulatore negozio,booster,olografica,rare,mazzo",
+  "whatsNew": "Il negozio è aperto! Benvenuto da Wickport Cards."
+ },
+ "iap": {
+  "startlada": ["Box Iniziale", "10.000 monete, posto vetrina, copertina"],
+  "myntficka": ["Taschino di Monete", "2.500 monete per il grossista"],
+  "myntpase": ["Sacchetto di Monete", "8.000 monete per il grossista"],
+  "glanshylla": ["Scaffale d'Oro", "Scaffale d'oro: 50% di clienti in più"],
+  "samlarparm": ["Raccoglitore del Collezionista", "Indizi album, retri holo, 40.000 monete"],
+  "butiksagare": ["Proprietario del Negozio", "Incassi doppi, sala, scaffale, 60.000"],
+  "myntkista": ["Forziere di Monete", "100.000 monete"]
+ },
+ "server": {
+  "van": "${n} ha vinto ${t} duelli questa settimana. Riesci a fare di meglio?",
+  "tillbaka": "I tuoi abituali sentono la tua mancanza e un regalo di bentornato ti aspetta nel negozio!"
+ }
+}
