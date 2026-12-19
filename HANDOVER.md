@@ -5,8 +5,11 @@
   med release AFTER_APPROVAL i 174 länder. Kolla med `node app/tools/asc-app.mjs koll` (från `app/`).
 - **Rapportvalen: 34 av 35 är byggda** (u1–u5, m1–m6, a1–a8, s1–s9, p1–p3, p5–p7), med ett commit och en rad i BESLUT.md per del.
   Det som återstår är **p4**, som väntar på att 1.0 ska bli godkänd.
-- Allt är pushat till 8bitcat/tcg-card-shop-pack-opener (master), utom duellen nedan.
-- **Duellen tur för tur + Kristall och Korall (19 dec, commit 5c7f0a5, i master men inte pushat):** banorna är borta.
+- Allt är pushat till 8bitcat/tcg-card-shop-pack-opener (master), även Drömgården-grafiken och duellen nedan.
+- **Drömgården-grafiken (19 dec, 9f2d7d8):** hela spelet är omritat i Drömgården-stilen: pergament i träpärm, trä i HUD och
+  navigering, varm butik och Drömgårdens figurmodul (js/folk.js). Ikonen har vattenblå strålar. Likhetskoll mot 98 spelmappar: högst 15 %.
+  Jämförelse: shots/_drom-jamfor.png. Går ut med självuppdateringen 1.0.1. Ikonen och startbilden går ut med nästa bygge.
+- **Duellen tur för tur + Kristall och Korall (19 dec, commit 5c7f0a5, pushat):** banorna är borta.
   Hjältar med liv, energi som växer varje tur, kort med anfall, liv och en förmåga per kropp, anfall tur för tur.
   Två nya serier (id 210–239, rykte 13 och 15). Regler: js/duell.js, vy: js/duellvy.js, siffror: `statsAv` i js/kort.js.
   Går ut med självuppdateringen 1.0.1. Store-bilderna visar fortfarande den gamla duellen: ta nya med
@@ -14,7 +17,7 @@
 
 ## När 1.0 är READY_FOR_SALE, i den här ordningen
 1. **Självuppdatering:** `node tools/slapp.mjs 1.0.1 "Ny grafik i Drömgården-stil, duellen tur för tur med liv och förmågor, Kristall- och Korallserien, fredagsturneringen, expansionen Stjärnfallet, gradering, inredning, marknad, säsongspasset …"`.
-   Det skickar ut allt JS-arbete från rapporten och Drömgården-grafiken (commit eb8224a). Ingen ny binär behövs.
+   Det skickar ut allt JS-arbete från rapporten och Drömgården-grafiken (commit 9f2d7d8). Ingen ny binär behövs.
 2. **De nya köpen** (`rygg`, `vintertema`, `pass`) finns i App Store Connect med pris, 15 språk, länder (utom Kina),
    granskningsbild och anteckning, men de är **inte inskickade**. De följer med nästa appversion (1.0.1 eller 1.1) i samma
    reviewSubmission, eftersom de första köpen gick med 1.0. Granskningsbilderna ligger i `app/store/iap/<köp>.jpg`
@@ -25,8 +28,8 @@
 5. Skicka en klart-notis med `klart.mjs --typ slappt`.
 
 ## Nästa bygge (1.1)
-- **Nya skärmbilder och ny ikon:** app/store/skarmbilder/ är tagna med Drömgården-grafiken (19 dec) och laddas upp till nästa
-  version. assets/ui/appicon.png och splash.png (vattenblå strålar) följer med bygget.
+- **Nya skärmbilder och ny ikon:** app/store/skarmbilder/ är tagna med Drömgården-grafiken (19 dec 16:38), men före den nya
+  duellen. Ta om dem med `node tools/storebilder.mjs alla` och ladda upp dem till nästa version. assets/ui/appicon.png och splash.png (vattenblå strålar) följer med bygget.
 - Lägg till `@capacitor/share` och `@capacitor/filesystem` i `app/package.json` och i hemmabyggets plugin-listor
   (`mobilfabriken/ios-linux/forbered.sh`, `mall/Package.swift`, `XtoolPluginer.swift`). Utan dem faller «Dela ditt drag» (s9)
   tillbaka på navigator.share eller kopierad länk, vilket fungerar men inte delar bilden.
