@@ -771,3 +771,53 @@ export function elementIkon(e) {
 }
 
 export const _test = { KROPPAR, VF, GLANSER, KROPP };
+
+// ---------- inredningen (rapporten s6): sex saker som ställs på butiksgolvet ----------
+// Ljuset från vänster ovanifrån, platta toner, sel-out-kontur. Mattan ligger på golvet och har ingen kontur.
+export const INRED_STORLEK = { matta: [64, 18], mattaIkon: [32, 14], vaxt: [16, 28], soffa: [36, 22], lampa: [12, 34], akvarium: [32, 30], staty: [20, 32] };
+export function inred(k) {
+  return minns('inred_' + k, () => {
+    const [w, h] = INRED_STORLEK[k], P = A().Pix(w, h);
+    if (k === 'matta') {
+      P.ellips(32, 9, 31, 8, 0x2e5a86); P.ellips(32, 9, 29, 7, 0x3e7eb4); P.ellips(32, 9, 25, 5, 0xf2b33d); P.ellips(32, 9, 24, 4, 0x5a9ac8);
+      P.ellips(32, 9, 14, 2, 0x3e7eb4); P.rect(30, 8, 5, 2, 0xf2b33d);
+      for (const x of [3, 61]) P.px(x, 9, 0xfff8ec);
+      return P.canvas();
+    }
+    if (k === 'mattaIkon') {
+      P.ellips(16, 7, 15, 6, 0x2e5a86); P.ellips(16, 7, 13, 5, 0x3e7eb4); P.ellips(16, 7, 10, 3, 0xf2b33d); P.ellips(16, 7, 9, 2, 0x5a9ac8); P.rect(15, 7, 3, 1, 0xf2b33d);
+      return P.canvas();
+    }
+    if (k === 'vaxt') {
+      P.rect(3, 18, 10, 9, 0xa8442c); P.rect(2, 17, 12, 3, 0xd9643a); P.rect(2, 17, 12, 1, 0xf28a5a); P.rect(4, 20, 2, 6, 0xc2573a);
+      P.ellips(8, 10, 6, 7, 0x448a4a); P.ellips(6, 8, 4, 4, 0x62ac5e); P.ellips(11, 5, 3, 3, 0x62ac5e); P.ellips(4, 13, 3, 2, 0x62ac5e);
+      P.px(5, 6, 0x9ad67e); P.px(6, 6, 0x9ad67e); P.px(10, 3, 0x9ad67e); P.px(3, 12, 0x9ad67e); P.px(12, 9, 0x2f6a3c); P.px(11, 13, 0x2f6a3c);
+    }
+    if (k === 'soffa') {
+      P.rect(1, 3, 34, 11, 0x2e6e9e); P.rect(2, 4, 32, 2, 0x5aa6d6); P.rect(2, 6, 1, 7, 0x4a92c4);
+      P.rect(0, 9, 36, 9, 0x3e86b8); P.rect(1, 10, 34, 2, 0x6cc4e4); P.rect(17, 11, 1, 6, 0x2e6e9e);
+      P.rect(0, 7, 4, 11, 0x2e6e9e); P.rect(32, 7, 4, 11, 0x2e6e9e); P.rect(0, 7, 4, 1, 0x5aa6d6); P.rect(32, 7, 4, 1, 0x5aa6d6);
+      P.rect(2, 18, 2, 3, 0x56321e); P.rect(32, 18, 2, 3, 0x56321e); P.rect(6, 5, 6, 4, 0xf2b33d); P.rect(6, 5, 6, 1, 0xfff0a0);
+    }
+    if (k === 'lampa') {
+      P.rect(2, 30, 8, 3, 0x56321e); P.rect(3, 30, 6, 1, 0x7c4a2a); P.rect(5, 9, 2, 21, 0x7c4a2a); P.px(5, 12, 0xa46a3a);
+      P.rect(1, 1, 10, 8, 0xd9a03a); P.rect(2, 1, 8, 1, 0xfff0a0); P.rect(1, 2, 3, 6, 0xf6d050); P.rect(0, 8, 12, 1, 0xc8862a);
+      P.rect(4, 9, 4, 1, 0xfff8ec);
+    }
+    if (k === 'akvarium') {
+      P.rect(1, 18, 30, 11, 0x7c4a2a); P.rect(1, 18, 30, 1, 0xa46a3a); P.rect(3, 21, 26, 6, 0x56321e); P.rect(15, 21, 1, 6, 0x7c4a2a);
+      P.rect(2, 2, 28, 16, 0xb8ecf4); P.rect(3, 5, 26, 12, 0x3e92c8); P.rect(3, 5, 26, 1, 0x6cc4e4); P.rect(3, 15, 26, 2, 0xe8c98a);
+      P.rect(6, 10, 1, 5, 0x448a4a); P.rect(7, 8, 1, 7, 0x62ac5e); P.rect(24, 9, 1, 6, 0x62ac5e); P.rect(25, 11, 1, 4, 0x448a4a);
+      P.rect(1, 1, 30, 1, 0x56321e); P.rect(3, 3, 2, 1, 0xfff8ec);
+    }
+    if (k === 'staty') {
+      P.rect(2, 22, 16, 9, 0xa89888); P.rect(2, 22, 16, 2, 0xd6c8b8); P.rect(2, 24, 2, 7, 0xc2b2a2); P.rect(15, 24, 3, 7, 0x887868);
+      P.ellips(10, 17, 6, 4, 0xc8862a); P.ellips(9, 16, 4, 2, 0xf6d050);
+      P.rect(13, 7, 3, 9, 0xc8862a); P.rect(13, 7, 1, 8, 0xf6d050); P.rect(13, 4, 6, 4, 0xf6d050); P.rect(17, 6, 2, 2, 0xc8862a); P.px(15, 5, 0x2a1c1e);
+      P.linje(4, 9, 9, 14, 0xc8862a); P.linje(4, 9, 4, 14, 0xc8862a); P.rect(5, 11, 3, 3, 0xf6d050); P.linje(4, 17, 1, 20, 0xc8862a);
+      P.px(13, 3, 0xfff0a0); P.px(17, 3, 0xfff0a0);
+    }
+    P.kontur();
+    return P.canvas();
+  });
+}

@@ -1,11 +1,11 @@
 // TCG Card Shop – alla rutor och menyer, ritade som kortpapp i plommonram med guldhörn (skarm.js panel/band/knapp).
 // En ruta i taget; nästa i kön visas när den förra stängs. main.js ger handlingarna (H), så att modulerna inte
 // importerar varandra i cirkel. All grafik ritas i sin egen storlek (en bildpunkt överallt, pixelstil.md).
-import { g, V, PAL, rect, px, panel, band, knapp, zon, skriv, stycke, textW, wrap, LINE, stapel, pek, zonAntal, klippZoner, bild } from './skarm.js';
+import { g, V, PAL, rect, px, panel, band, knapp, zon, skriv, stycke, textW, wrap, LINE, stapel, pek, zonAntal, klippZoner, bild, prick } from './skarm.js';
 import * as GR from './grafik.js';
 import { S, spara, ager, niva, rykte, serieOppen, ladaPris, kopLada, hyllPris, kanBygga, byggt, bygg, vitrinPlatser, vitrinLagg, vitrinTa,
-  albumAntal, temaAntal, TEMA_PRIS, kortVarde, kanGraderas, GRAD_PRIS, harKort, antalAv, dubbletter, saljDubbletter, sidaAntal, sidaKomplett, bastaLeken, LEK_STORLEK, gavaKlar, svitNu, utmanareKlar, nyasteSerie, totaltLager, ladaErbjudande } from './lager.js';
-import { SERIE, LADA, PRISNIVA, BYGG, BYGGORDNING, KOP, KOPORDNING, GAVOR, UPPLAS, prisFor } from './data.js';
+  albumAntal, temaAntal, TEMA_PRIS, kortVarde, kanGraderas, GRAD_PRIS, harKort, antalAv, dubbletter, saljDubbletter, sidaAntal, sidaKomplett, bastaLeken, LEK_STORLEK, gavaKlar, svitNu, utmanareKlar, nyasteSerie, totaltLager, ladaErbjudande, harInred, inreda, kanNagotInredas } from './lager.js';
+import { SERIE, LADA, PRISNIVA, BYGG, BYGGORDNING, INRED, INREDORDNING, KOP, KOPORDNING, GAVOR, UPPLAS, prisFor } from './data.js';
 import { KORT, ELEMENT, SALLSYNT, FORMER, ODDS, ANTAL, serieKort, GLANSER, TEMAN, temaKort, TEMA_ODDS, TEMA_START } from './kort.js';
 import { T, tal, SPRAKLISTA, SPRAK, sprakNamn, bytSprak } from './sprak.js';
 
@@ -505,11 +505,38 @@ const RUTA = {
   },
 
   // ===== utbyggnader =====
-  bygg() {
+  bygg(d) {
     const r = ram(240, V.H - V.top - V.bot - 34, T(['Build out the shop', 'Bygg ut butiken']), { bandFarg: PAL.tra3 });
+    // två flikar (rapporten s6): utbyggnaderna och inredningen på golvet
+    const fw = Math.floor(r.iw / 2) - 2, inr = d.flik === 1;
+    knapp('flik_bygg', r.ix, r.iy - 2, fw, 18, T(['Build', 'Bygg']), () => { d.flik = 0; }, { farg: inr ? 'papp' : 'gul', ljud: 'tap' });
+    knapp('flik_inred', r.ix + fw + 4, r.iy - 2, fw, 18, T(['Furnish', 'Inred']), () => { d.flik = 1; }, { farg: inr ? 'gul' : 'papp', ljud: 'tap' });
+    if (inr && kanNagotInredas() && !S.sett?.inredSett) { S.sett.inredSett = true; spara(); }
+    if (!inr && kanNagotInredas() && !S.sett?.inredSett) prick(r.ix + fw + 4 + fw - 6, r.iy + 2);
+    const top = r.iy + 20;
+    if (inr) {
+      const radH = 40, total = INREDORDNING.length * radH + 30;
+      const RR = rulla(r.ix - 2, top, r.iw + 4, r.h - 50, total);
+      let y = top + RR.dy;
+      y += stycke(T(['Things for the empty floor. Each one brings a few more customers.', 'Saker till det tomma golvet. Varje sak lockar lite fler kunder.']), r.ix, y, r.iw, { color: ink2 }) + 4;
+      for (const k of INREDORDNING) {
+        const b = INRED[k], har = harInred(k), oppnad = niva() >= b.rykte;
+        rad(r.ix - 2, y, r.iw + 4, radH - 4, har);
+        const ib = GR.inred(k === 'matta' ? 'mattaIkon' : k);
+        bild(ib, r.ix + 2 + Math.round((34 - ib.width) / 2), y + Math.max(1, Math.round((radH - 4 - ib.height) / 2)));
+        skriv(T(b.namn), r.ix + 40, y + 6, { color: oppnad ? ink : PAL.ink3 });
+        skriv(T(['+{0}% customers', '+{0} % kunder'], Math.round(b.kunder * 100)), r.ix + 40, y + 18, { color: PAL.filt3 });
+        if (har) skriv(T(['In the shop ✓', 'I butiken ✓']), r.ix + r.iw - 4, y + 14, { color: PAL.filt3, align: 'r' });
+        else if (!oppnad) { bild(GR.ikon('las'), r.ix + r.iw - 70, y + 11); skriv(T(['Rep. {0}', 'Rykte {0}'], b.rykte), r.ix + r.iw - 54, y + 13, { color: PAL.ora3 }); }
+        else knapp('inred_' + k, r.ix + r.iw - 70, y + 8, 70, 20, tal(b.kost), () => { if (inreda(k)) H.inredd?.(k); else H.saknas?.(); }, { farg: kanKopa(b.kost) ? 'gron' : 'gra', ikon: mynt(), ljud: null });
+        y += radH;
+      }
+      rullaSlut(RR);
+      return;
+    }
     const radH = 44, total = BYGGORDNING.length * radH;
-    const RR = rulla(r.ix - 2, r.iy, r.iw + 4, r.h - 30, total);
-    let y = r.iy + RR.dy;
+    const RR = rulla(r.ix - 2, top, r.iw + 4, r.h - 50, total);
+    let y = top + RR.dy;
     for (const k of BYGGORDNING) {
       const b = BYGG[k], klar = byggt(k), oppnad = niva() >= b.rykte;
       rad(r.ix - 2, y, r.iw + 4, radH - 4, klar);

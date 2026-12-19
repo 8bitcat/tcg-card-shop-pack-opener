@@ -80,8 +80,32 @@
   "sv": "Turneringshall"
  },
  {
-  "en": "+25% customers and double Duel Night prizes.",
-  "sv": "+25 % kunder och dubbla priser på duellkvällen."
+  "en": "+25% customers and double Friday Tournament prizes.",
+  "sv": "+25 % kunder och dubbla priser i fredagsturneringen."
+ },
+ {
+  "en": "Round rug",
+  "sv": "Rund matta"
+ },
+ {
+  "en": "Big plant",
+  "sv": "Stor växt"
+ },
+ {
+  "en": "Sofa",
+  "sv": "Soffa"
+ },
+ {
+  "en": "Floor lamp",
+  "sv": "Golvlampa"
+ },
+ {
+  "en": "Aquarium",
+  "sv": "Akvarium"
+ },
+ {
+  "en": "Dragon statue",
+  "sv": "Drakstaty"
  },
  {
   "en": "Daily challenger",
@@ -526,6 +550,10 @@
  {
   "en": "{0} packs of the {1} in stock!",
   "sv": "{0} paket av {1} i lager!"
+ },
+ {
+  "en": "It is in the shop. More customers will come!",
+  "sv": "Den står i butiken. Fler kunder kommer!"
  },
  {
   "en": "Built!",
@@ -1174,6 +1202,22 @@
  {
   "en": "Build out the shop",
   "sv": "Bygg ut butiken"
+ },
+ {
+  "en": "Furnish",
+  "sv": "Inred"
+ },
+ {
+  "en": "Things for the empty floor. Each one brings a few more customers.",
+  "sv": "Saker till det tomma golvet. Varje sak lockar lite fler kunder."
+ },
+ {
+  "en": "+{0}% customers",
+  "sv": "+{0} % kunder"
+ },
+ {
+  "en": "In the shop ✓",
+  "sv": "I butiken ✓"
  },
  {
   "en": "Rep. {0}",

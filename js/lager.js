@@ -1,5 +1,5 @@
 // TCG Card Shop – det som sparas (localStorage) och butikens ekonomi: lager, hyllor, vitrin, kort, rykte, gåvor och köp.
-import { SERIE, LADA, BYGG, KOP, GAVOR, rykteNiva, XP, PRISNIVA, prisFor, DUELL_VINSTER_PER_DAG } from './data.js';
+import { SERIE, LADA, BYGG, INRED, KOP, GAVOR, rykteNiva, XP, PRISNIVA, prisFor, DUELL_VINSTER_PER_DAG } from './data.js';
 import { KORT, STARTLEK, serieKort, ANTAL, temaNu, temaKort } from './kort.js';
 
 const NYCKEL = 'tcgcardshop.spar';
@@ -18,6 +18,7 @@ function ny() {
     lek: [...STARTLEK],
     vitrin: [null, null, null, null, null],
     sidor: {}, omslag: '',
+    inred: {},                           // inredningen på golvet: nyckel → tid när den köptes (s6)
     betyg: {}, gradering: null,          // graderade kort: id → betyg 1–10, och kortet hos graderaren { id, klar } (s4)
     byten: {},                          // mina skickade bytesbud: bid → { ge, vill, kod } (s3)
     handelse: { paket: 0, gava: '', uppdrag: { dag: '', start: 0, tagen: false } },   // månadens glansserie (s2)
@@ -36,7 +37,7 @@ function lasIn() {
     if (s && s.v === 1) {
       const b = ny();
       for (const k of Object.keys(b)) if (s[k] === undefined) s[k] = b[k];
-      for (const k of ['duell', 'gava', 'svit', 'kop', 'erbj', 'guide', 'ljud', 'bygg', 'sidor', 'kort', 'handelse', 'byten', 'betyg']) s[k] = { ...b[k], ...(s[k] || {}) };
+      for (const k of ['duell', 'gava', 'svit', 'kop', 'erbj', 'guide', 'ljud', 'bygg', 'sidor', 'kort', 'handelse', 'byten', 'betyg', 'inred']) s[k] = { ...b[k], ...(s[k] || {}) };
       return s;
     }
   } catch { /* trasig sparning: börja om */ }
@@ -114,6 +115,14 @@ export function geProdukt(k) {
 // ---------- utbyggnaderna ----------
 export const byggt = (k) => !!S.bygg[k] || (k === 'hall' && ager('butiksagare'));
 export function kanBygga(k) { const b = BYGG[k]; return !byggt(k) && niva() >= b.rykte; }
+export const harInred = (k) => !!S.inred?.[k];
+export const kanInreda = (k) => !harInred(k) && niva() >= INRED[k].rykte;
+export const kanNagotInredas = () => Object.keys(INRED).some((k) => kanInreda(k) && S.mynt >= INRED[k].kost);
+export function inreda(k) {
+  if (!kanInreda(k) || S.mynt < INRED[k].kost) return false;
+  S.mynt -= INRED[k].kost; S.inred[k] = Date.now(); spara(true);
+  return true;
+}
 export function bygg(k) {
   const b = BYGG[k];
   if (!kanBygga(k) || S.mynt < b.kost) return false;
@@ -129,6 +138,7 @@ export const vitrinPlatser = () => 2 + (byggt('vitrin3') ? 1 : 0) + (byggt('vitr
 export function kundFaktor() {
   let f = 1 + (niva() - 1) * 0.03;
   for (const k of Object.keys(BYGG)) if (byggt(k)) f += BYGG[k].kunder || 0;
+  for (const k of Object.keys(INRED)) if (harInred(k)) f += INRED[k].kunder;
   if (ager('glanshylla')) f += 0.5;
   return f;
 }

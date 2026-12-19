@@ -5,7 +5,7 @@ import { g, V, PAL, anpassa, rect, px, bild, panel, skriv, textW, wrap, LINE, kn
 import * as GR from './grafik.js';
 import { S, nySpelare, spara, markeraDag, speldagar, idag, ager, niva, rykte, geXp, geMynt, nyasteSerie, serieOppen, totaltLager,
   gavaKlar, taGava, laggTillKort, taBortKort, vitrinSalj, lekGiltig, bastaLeken, sidaKomplett, albumAntal, duellDag, fullBelonning,
-  utmanareKlar, ladaErbjudande, svitNu, inkomstFaktor, byggt, harKort, oppnaSerier, dubbletter, skickaGradering, graderingKlar, GRAD_PRIS, handelseNu, temaKomplett, temaGavaKlar, taTemaGava, kopTemaPaket, uppdragNu, taUppdrag } from './lager.js';
+  utmanareKlar, ladaErbjudande, svitNu, inkomstFaktor, byggt, kanNagotInredas, harKort, oppnaSerier, dubbletter, skickaGradering, graderingKlar, GRAD_PRIS, handelseNu, temaKomplett, temaGavaKlar, taTemaGava, kopTemaPaket, uppdragNu, taUppdrag } from './lager.js';
 import { KOP, XP, LADA, UPPLAS, STAMKUNDER } from './data.js';
 import { KORT, ELEMENT, GLANSER, FORSTA_PAKETET, TEMAN, oppnaTemaPaket } from './kort.js';
 import { L, layout, ritaScen, dorrOppnas } from './scen.js';
@@ -350,6 +350,7 @@ handlingar({
     toast(T(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), PAL.ora0, { d: 4, kop: 'myntficka' });
     st8('mynt_saknas');
   },
+  inredd: (k) => { ljud.spela('build'); st8('inred_' + k); toast(T(['It is in the shop. More customers will come!', 'Den står i butiken. Fler kunder kommer!']), PAL.gul0); },
   byggt: (k) => { ljud.spela('build'); st8('bygg_' + k); toast(T(['Built!', 'Byggt!']), PAL.gul0); },
   saltDub: (r) => { ljud.spela('coins'); toast(T(['Sold {0} cards: +{1}', 'Sålde {0} kort: +{1}'], r.antal, tal(r.summa)), PAL.gul0); st8('dubbletter_salda'); },
   toast: (s) => toast(s, PAL.gul0),
@@ -449,7 +450,7 @@ function ritaButik(t) {
   VERKTYG.forEach(([id, ik, namn, f], i) => {
     const s = T(namn), x = 4 + i * tw, w = tw - 2, med = textW(s) + 19 <= w;
     knapp('vagg_' + id, x + 1, ty + 2, w, TB_H - 4, s, f, { farg: 'papp', ikon: med ? GR.ikon(ik) : null, nyp: 3 });
-    if (id === 'bygg' && kanNagotByggas()) prick(x + w - 2, ty + 3);
+    if (id === 'bygg' && (kanNagotByggas() || (kanNagotInredas() && !S.sett.inredSett))) prick(x + w - 2, ty + 3);
     if (id === 'vanner' && G.byten.in.length) prick(x + w - 2, ty + 3);
   });
   ritaHud(t);

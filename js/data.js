@@ -38,8 +38,18 @@ export const BYGG = {
   lampor: { namn: ['Warm lamps', 'Varma lampor'], text: ['+15% customers.', '+15 % kunder.'], kost: 5000, rykte: 6, kunder: 0.15 },
   hylla3: { namn: ['Third shelf', 'Hylla 3'], text: ['Sell three series at once.', 'Sälj tre serier samtidigt.'], kost: 6000, rykte: 7, kunder: 0.05 },
   vitrin4: { namn: ['Display slot 4', 'Vitrinplats 4'], text: ['One more card for collectors.', 'Ett kort till för samlarna.'], kost: 7000, rykte: 8 },
-  hall: { namn: ['Tournament hall', 'Turneringshall'], text: ['+25% customers and double Duel Night prizes.', '+25 % kunder och dubbla priser på duellkvällen.'], kost: 25000, rykte: 10, kunder: 0.25 },
+  hall: { namn: ['Tournament hall', 'Turneringshall'], text: ['+25% customers and double Friday Tournament prizes.', '+25 % kunder och dubbla priser i fredagsturneringen.'], kost: 25000, rykte: 10, kunder: 0.25 },
 };
+// inredningen (rapporten s6): saker på det tomma golvet. Varje sak ger lite fler kunder och står på sin egen plats.
+export const INRED = {
+  matta: { namn: ['Round rug', 'Rund matta'], kost: 500, rykte: 2, kunder: 0.03 },
+  vaxt: { namn: ['Big plant', 'Stor växt'], kost: 800, rykte: 2, kunder: 0.03 },
+  soffa: { namn: ['Sofa', 'Soffa'], kost: 1500, rykte: 3, kunder: 0.05 },
+  lampa: { namn: ['Floor lamp', 'Golvlampa'], kost: 2500, rykte: 4, kunder: 0.05 },
+  akvarium: { namn: ['Aquarium', 'Akvarium'], kost: 4000, rykte: 5, kunder: 0.07 },
+  staty: { namn: ['Dragon statue', 'Drakstaty'], kost: 8000, rykte: 7, kunder: 0.1 },
+};
+export const INREDORDNING = ['matta', 'vaxt', 'soffa', 'lampa', 'akvarium', 'staty'];
 export const BYGGORDNING = ['skylt', 'hylla2', 'bitrade', 'vitrin3', 'dekor', 'bord2', 'lampor', 'hylla3', 'vitrin4', 'hall'];
 
 // vad som låses upp på varje ryktesnivå (visas som «nästa mål»)

@@ -5,7 +5,7 @@
 import { g, PAL, rect, px, skugga, bild, skriv, zon, prick, textW } from './skarm.js';
 import { figur, AGARE } from './figurer.js';
 import * as GR from './grafik.js';
-import { S, harHylla, byggt, vitrinPlatser, ager } from './lager.js';
+import { S, harHylla, byggt, vitrinPlatser, ager, harInred } from './lager.js';
 import { T } from './sprak.js';
 import { text } from './font.js';
 import { KORT, ELEMENT, SALLSYNT, GLANSER } from './kort.js';
@@ -54,6 +54,16 @@ export function layout(sy, w, h) {
   L.bord = [{ x: 12, y: L.fy + Math.max(106, F - 44), w: 72, h: 24 }, { x: 104, y: L.fy + Math.max(106, F - 44), w: 72, h: 24 }];
   L.ko = { x: w - 58, y: L.fy + 96 };
   L.gang = L.fy + 26;     // där kunderna går framför hyllorna
+  // inredningens platser (rapporten s6): x och underkant. Längs kanterna och mellan borden, så att gångarna är fria.
+  const by = L.bord[0].y, mitt = Math.round((L.fy + 100 + by) / 2);
+  L.inred = {
+    matta: { x: Math.round(w / 2 - 32), y: mitt + 9 },
+    vaxt: { x: 2, y: by - 4 },
+    soffa: { x: 4, y: L.fy + 126 },
+    lampa: { x: w - 14, y: by + 22 },
+    akvarium: { x: w - 42, y: L.fy + 142 },
+    staty: { x: 84, y: by + 22 },
+  };
   return L;
 }
 
@@ -106,7 +116,7 @@ function ritaBakgrund() {
   }
   // dekor: affischer och växter
   if (byggt('dekor')) {
-    for (const [x, f] of [[8, 0xd9643a], [w - 64, 0x3e92c8]]) { P.rect(x, 30, 16, 20, 0xfff8ec); P.rect(x + 1, 31, 14, 18, f); P.ellips(x + 8, 39, 4, 4, 0xf2b33d); P.rect(x + 3, 45, 10, 2, 0xfff8ec); }
+    for (const [x, f] of [[8, 0xd9643a], [L.hylla[1].x + 12, 0x3e92c8]]) { P.rect(x, 30, 16, 20, 0xfff8ec); P.rect(x + 1, 31, 14, 18, f); P.ellips(x + 8, 39, 4, 4, 0xf2b33d); P.rect(x + 3, 45, 10, 2, 0xfff8ec); }
     for (const x of [w - 104, 2]) { P.rect(x, fy + 30, 10, 8, 0xa8442c); P.rect(x, fy + 30, 10, 1, 0xd9643a); P.ellips(x + 5, fy + 24, 6, 6, 0x62ac5e); P.ellips(x + 3, fy + 22, 3, 3, 0x9ad67e); P.px(x + 7, fy + 20, 0x448a4c); }
   }
   // lampor i taket
@@ -222,6 +232,7 @@ export function ritaScen(t, kunder, H = {}) {
   const sy = L.sy, fy = L.fy;
   bild(bakgrund, 0, sy);
   ritaDorr(sy);
+  if (harInred('matta')) { const p = L.inred.matta; bild(GR.inred('matta'), p.x, sy + p.y - 18); }
   // hyllorna med paket
   for (let i = 0; i < 4; i++) {
     const hy = L.hylla[i], har = harHylla(i), x = hy.x, y = sy + hy.y;
@@ -257,6 +268,7 @@ export function ritaScen(t, kunder, H = {}) {
   saker.push({ y: fy + 78, rita: () => ritaDisk(t, H) });
   if (byggt('bitrade')) saker.push({ y: fy + 8, rita: () => ritaBitrade(t) });
   for (let i = 0; i < 2; i++) saker.push({ y: L.bord[i].y + 26, rita: () => ritaBord(i, t, H) });
+  for (const k of ['vaxt', 'soffa', 'lampa', 'akvarium', 'staty']) if (harInred(k)) saker.push({ y: L.inred[k].y, rita: () => ritaInred(k, t) });
   for (const k of kunder) saker.push({ y: k.y, rita: () => ritaKund(k, t, H) });
   saker.sort((a, b) => a.y - b.y);
   for (const s of saker) s.rita();
@@ -306,6 +318,20 @@ function ritaVitrin(t, H) {
 }
 // butiksbiträdet står vid hyllorna (rapporten s1)
 const BITRADE = { ...AGARE, hud: 3, har: 4, harTyp: 0, troja: 4, byxor: 2, keps: true };
+function ritaInred(k, t) {
+  const p = L.inred[k], b = GR.inred(k), x = p.x, y = L.sy + p.y - b.height;
+  skugga(x + b.width / 2, L.sy + p.y - 1, Math.round(b.width / 2) - 1, 2);
+  bild(b, x, y);
+  if (k === 'akvarium') {
+    // två fiskar som simmar fram och tillbaka, och en bubbla
+    for (const [f, v, yy, c] of [[0, 0.7, 9, '#f2b33d'], [2, 0.5, 12, '#d9643a']]) {
+      const s = Math.sin(t * v + f), fx = x + 8 + Math.round((s * 0.5 + 0.5) * 14), hoger = Math.cos(t * v + f) > 0;
+      rect(fx, y + yy, 3, 2, c); rect(hoger ? fx - 1 : fx + 3, y + yy, 1, 2, c);
+    }
+    const bt = (t * 0.8) % 1; px(x + 20, y + 14 - Math.round(bt * 9), '#b8ecf4');
+  }
+  if (k === 'lampa') { g.save(); g.globalAlpha = 0.18 + 0.04 * Math.sin(t * 2); rect(x - 6, y + 9, 24, 14, '#fff0a0'); g.restore(); }
+}
 function ritaBitrade(t) {
   if (!byggt('bitrade')) return;
   const n = [0, 1, 2, 3].filter((i) => harHylla(i)).length, h = L.hylla[Math.max(0, Math.min(3, n))];
