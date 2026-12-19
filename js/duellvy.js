@@ -10,7 +10,7 @@ import { T } from './sprak.js';
 export const DV = { D: null, mot: null, vald: null, vand: null, vandT: 0, info: null, drag: null, t: 0 };
 let H = {};
 export const duellHandelser = (h) => { H = h; };
-export function visaDuell(D, mot, o = {}) { Object.assign(DV, { D, mot, vald: null, vand: null, vandT: 0, info: null, drag: null, coach: !!o.coach }); }
+export function visaDuell(D, mot, o = {}) { Object.assign(DV, { D, mot, vald: null, vand: null, vandT: 0, info: null, drag: null, coach: !!o.coach, ljus: null, fore: null }); }
 
 const KB = 48, KH = 64, LAP = 14;   // kortet och hur mycket kort nummer två i en bana sticker fram
 function banX(b) { const W = V.W, bw = Math.floor((W - 12) / 3); return 6 + b * bw; }
@@ -57,7 +57,10 @@ export function ritaDuell(t, dt) {
     // vem som leder: en krona och ett ord vid den ledande siffran (rapporten u3/m4)
     if (ledJ && ra >= 1) krona(x + bw / 2 - Math.max(16, textW(String(k.sj)) + 8) / 2 - 13, mitt + 13);
     if (ledM && ra >= 1) krona(x + bw / 2 - Math.max(16, textW(String(k.sm)) + 8) / 2 - 13, mitt - 17);
-    const slut = D.laget === 'slut', lys = slut && Math.floor(t * 5) % 2 === 0;
+    // banvinnaren lyser bana för bana efter sista vändningen (rapporten a4): fast sken först, sedan blink
+    const slut = D.laget === 'slut', lt = slut ? t - (DV.vandT || 0) - 1.0 - b * 0.45 : -1;
+    const lys = slut && lt >= 0 && (lt < 0.3 || Math.floor(t * 5) % 2 === 0);
+    if (slut && lt >= 0 && (ledJ || ledM) && !DV.ljus?.[b]) { (DV.ljus ||= [])[b] = true; H.ljud?.(ledJ ? 'shine' : 'tap'); }
     // motståndarens kort (ovanför linjen, från linjen och uppåt)
     D.mot.banor[b].forEach((id, i) => {
       const y = mitt - 24 - KH - i * LAP;

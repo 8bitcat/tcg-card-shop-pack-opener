@@ -188,7 +188,7 @@ function duell(typ) {
 }
 duellHandelser({
   ljud: (n) => ljud.spela(n), guide: (h) => guideHandelse(h), regler: () => visa('regler'),
-  runda: () => { const D = G.duell?.D; if (D?.laget === 'slut') setTimeout(() => duellSlut(), 1700); },
+  runda: () => { const D = G.duell?.D; if (D?.laget === 'slut') setTimeout(() => duellSlut(), 3000); /* efter att banvinnarna lyst (a4) */ },
 });
 function veckaNr() { const d = new Date(idag() + 'T12:00'); const j = new Date(d.getFullYear(), 0, 1); return d.getFullYear() + '-' + Math.ceil(((d - j) / 864e5 + j.getDay() + 1) / 7); }
 function duellSlut() {
