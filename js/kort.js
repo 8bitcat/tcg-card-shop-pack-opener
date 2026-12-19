@@ -54,7 +54,7 @@ export const ELEMENT = [
   { id: 'mossa', namn: ['Moss', 'Mossa'], serie: ['Moss Series', 'Mosserien'], ramp: ['#d6ec8a', '#9ccc5a', '#6aa646', '#477a38', '#2e5230'] },
   { id: 'storm', namn: ['Storm', 'Storm'], serie: ['Storm Series', 'Stormserien'], ramp: ['#fff0a0', '#f2c84a', '#c99a32', '#8c6a2a', '#5a4428'] },
   { id: 'tid', namn: ['Tide', 'Tidvatten'], serie: ['Tide Series', 'Tidvattenserien'], ramp: ['#b8ecf4', '#6cc4e4', '#3e92c8', '#2a64a0', '#1e3e6e'] },
-  { id: 'skugga', namn: ['Shadow', 'Skugga'], serie: ['Shadow Series', 'Skuggserien'], ramp: ['#e2c4f0', '#b086d0', '#7a4f9a', '#54356e', '#2c1d2e'] },
+  { id: 'skugga', namn: ['Shadow', 'Skugga'], serie: ['Shadow Series', 'Skuggserien'], ramp: ['#e0b8f0', '#a874d0', '#7a4ca8', '#52307c', '#3a2058'] },
   // serie 5 är expansionen (inget eget element: korten har elementen 0–4)
   { id: 'stjarna', namn: ['Starfall', 'Stjärnfall'], serie: ['Starfall', 'Stjärnfallet'], ramp: ['#fff4b0', '#8ca8f8', '#4a5cd0', '#2e3490', '#1a1a50'] },
   // serie 6 och 7: Kristall och Korall (korten har elementen 0–4)

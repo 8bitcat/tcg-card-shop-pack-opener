@@ -8,8 +8,8 @@
 - Allt är pushat till 8bitcat/tcg-card-shop-pack-opener (master).
 
 ## När 1.0 är READY_FOR_SALE, i den här ordningen
-1. **Självuppdatering:** `node tools/slapp.mjs 1.0.1 "Fredagsturneringen, expansionen Stjärnfallet, gradering, inredning, marknad, säsongspasset …"`.
-   Det skickar ut allt JS-arbete från rapporten. Ingen ny binär behövs.
+1. **Självuppdatering:** `node tools/slapp.mjs 1.0.1 "Ny grafik i Drömgården-stil, fredagsturneringen, expansionen Stjärnfallet, gradering, inredning, marknad, säsongspasset …"`.
+   Det skickar ut allt JS-arbete från rapporten och Drömgården-grafiken (commit eb8224a). Ingen ny binär behövs.
 2. **De nya köpen** (`rygg`, `vintertema`, `pass`) finns i App Store Connect med pris, 15 språk, länder (utom Kina),
    granskningsbild och anteckning, men de är **inte inskickade**. De följer med nästa appversion (1.0.1 eller 1.1) i samma
    reviewSubmission, eftersom de första köpen gick med 1.0. Granskningsbilderna ligger i `app/store/iap/<köp>.jpg`
@@ -20,6 +20,8 @@
 5. Skicka en klart-notis med `klart.mjs --typ slappt`.
 
 ## Nästa bygge (1.1)
+- **Nya skärmbilder och ny ikon:** app/store/skarmbilder/ är tagna med Drömgården-grafiken (19 dec) och laddas upp till nästa
+  version. assets/ui/appicon.png och splash.png (vattenblå strålar) följer med bygget.
 - Lägg till `@capacitor/share` och `@capacitor/filesystem` i `app/package.json` och i hemmabyggets plugin-listor
   (`mobilfabriken/ios-linux/forbered.sh`, `mall/Package.swift`, `XtoolPluginer.swift`). Utan dem faller «Dela ditt drag» (s9)
   tillbaka på navigator.share eller kopierad länk, vilket fungerar men inte delar bilden.

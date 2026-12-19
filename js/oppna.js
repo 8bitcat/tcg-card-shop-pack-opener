@@ -1,7 +1,7 @@
 // TCG Card Shop – att öppna ett paket: tryck på paketet så rivs det upp, tryck på högen så vänds korten ett i taget.
 // Det femte kortet (den sällsynta platsen) bygger upp spänning och glänser om det är Glans eller Legendariskt.
 // Det stora paketet (64×88) ritas här i samma pixelstorlek som allt annat; varelsen i fönstret är seriens legend.
-import { g, V, PAL, rect, px, bild, skriv, stycke, knapp, zon, textW, pek } from './skarm.js';
+import { trabalk, g, V, PAL, rect, px, bild, skriv, stycke, knapp, zon, textW, pek } from './skarm.js';
 import * as GR from './grafik.js';
 import { KORT, ELEMENT, SALLSYNT, GLANSER, ODDS, oppnaPaket, TEMAN, TEMA_START, TEMA_ODDS, EXP, maskot } from './kort.js';
 import { S, laggTillKort, geXp, spara, ryggNu } from './lager.js';
@@ -110,12 +110,14 @@ function vand(t) {
 
 export function ritaOppning(t, dt) {
   const W = V.W, top = V.top, bot = V.H - V.bot;
-  // bakgrund: plommon med ett varmt spotljus
-  rect(0, 0, W, V.H, PAL.plo4);
-  for (let r = 6; r > 0; r--) { const rr = r * 24; g.globalAlpha = 0.07; g.fillStyle = PAL.plo1; g.beginPath(); g.arc(Math.round(W / 2), Math.round(V.H * 0.42), rr, 0, Math.PI * 2); g.fill(); }
-  g.globalAlpha = 1;
-  // rutmönster i mattan
-  for (let y = bot - 40; y < bot; y += 4) for (let x = (y / 4) % 2 ? 0 : 4; x < W; x += 8) px(x, y, PAL.plo3);
+  // bakgrund: disken i mörkt trä med en grön spelmatta (Drömgården-stilen: platta ytor, ljus kant uppe till vänster, inga gradienter)
+  trabalk(0, 0, W, V.H, true);
+  const my0 = top + 22, my1 = bot - 44;
+  rect(5, my0 - 1, W - 10, my1 - my0 + 2, PAL.kontur);
+  rect(6, my0, W - 12, my1 - my0, PAL.filt3);
+  rect(6, my0, W - 12, 1, PAL.filt2); rect(6, my0, 1, my1 - my0, PAL.filt2); rect(6, my1 - 1, W - 12, 1, PAL.filt4);
+  for (let y = my0 + 3; y < my1 - 2; y += 4) for (let x = 9 + ((y >> 2) % 2) * 3; x < W - 8; x += 6) px(x, y, PAL.filt2);
+  rect(10, my0 + 4, W - 20, 1, PAL.filt4); rect(10, my1 - 5, W - 20, 1, PAL.filt4);   // mattans sydda kant
   skriv(O.tema != null ? T(TEMAN[O.tema].namn) : T(ELEMENT[O.e].serie), W / 2, top + 10, { align: 'c', color: PAL.gul1, shadow: PAL.kontur });
   const cx = Math.round(W / 2), cy = Math.round(V.H * 0.42);
 

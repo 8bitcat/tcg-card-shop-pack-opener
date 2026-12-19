@@ -3,7 +3,7 @@
 // utbyggnadsläge i en egen canvas med window.ARK.Pix; det som rör sig ritas ovanpå varje bildruta.
 // LAYOUT ger platserna som butik.js (kunderna) och main.js (tryckytorna) använder.
 import { g, PAL, rect, px, skugga, bild, skriv, zon, prick, textW } from './skarm.js';
-import { figur, AGARE } from './figurer.js';
+import { figur, AGARE, BITRADE } from './figurer.js';
 import * as GR from './grafik.js';
 import { S, harHylla, byggt, vitrinPlatser, ager, harInred, hetSerie, temaButik } from './lager.js';
 import { T } from './sprak.js';
@@ -73,16 +73,17 @@ function ritaBakgrund() {
   const { w, h, fy } = L, P = A().Pix(w, h), PALA = A().PAL;
   // Vinterbutiken (rapporten p6, eget köp): blå tapet med snöflingor, snö utanför fönstret och en girlang över skylten
   const vinter = temaButik() === 'vinter';
-  // tapet: malva ränder med en panel av trä nedtill
+  // tapet: varma sandränder (Drömgårdens sand-ramp) med en panel av trä nedtill
   for (let y = 0; y < fy; y++) for (let x = 0; x < w; x++) {
     const rand = (x % 12) < 6;
-    P.px(x, y, vinter ? (rand ? 0x5a7aa8 : 0x4e6c98) : (rand ? 0x8a5a78 : 0x7a4f6a));
+    P.px(x, y, vinter ? (rand ? 0x5a7aa8 : 0x4e6c98) : (rand ? 0xf2dca0 : 0xe2c27e));
   }
   for (let x = 0; x < w; x += 12) for (let y = 4; y < fy - 30; y += 10) {
     if (vinter) { P.px(x + 9, y, 0xd8e8f8); P.px(x + 8, y, 0x8aa8d0); P.px(x + 10, y, 0x8aa8d0); P.px(x + 9, y - 1, 0x8aa8d0); P.px(x + 9, y + 1, 0x8aa8d0); P.px(x + 3, y + 5, 0x3e5a84); }
-    else { P.px(x + 9, y, 0xa77a98); P.px(x + 3, y + 5, 0x6a4460); }
+    else { P.px(x + 9, y, 0xd8a868); P.px(x + 8, y, 0xfff4dc); P.px(x + 3, y + 5, 0xc8a062); }
   }
-  P.rect(0, 0, w, 3, vinter ? 0x3e5a84 : 0x5c3a52); P.rect(0, 3, w, 1, vinter ? 0x2e4468 : 0x43293e);
+  P.rect(0, 0, w, 3, vinter ? 0x3e5a84 : 0xa46a3a); P.rect(0, 0, w, 1, vinter ? 0x5a7aa8 : 0xc98e52); P.rect(0, 3, w, 1, vinter ? 0x2e4468 : 0x7c4a2a);
+  if (!vinter) P.rect(0, 4, w, 1, 0xc8a062);   // takfotslistens skugga på tapeten
   // panelen
   P.rect(0, fy - 28, w, 28, 0xa46a3a);
   for (let x = 0; x < w; x += 9) { P.rect(x, fy - 28, 1, 28, 0x7c4a2a); P.rect(x + 1, fy - 28, 1, 28, 0xc98e52); }
@@ -98,7 +99,9 @@ function ritaBakgrund() {
   P.rect(w - 106, fy + 84, 96, 16, 0xa8442c); P.rect(w - 104, fy + 86, 92, 12, 0xd9643a); P.rect(w - 100, fy + 89, 84, 6, 0xf2b33d); P.rect(w - 98, fy + 90, 80, 4, 0xd9643a);
   // skylten på väggen (namnet på butiken)
   const sx = Math.round(w / 2 - 44);
-  P.rect(sx, 8, 88, 16, 0x56321e); P.rect(sx + 1, 9, 86, 14, 0x2c1d2e); P.rect(sx + 1, 9, 86, 1, 0xf2b33d); P.rect(sx + 1, 22, 86, 1, 0xc8862a);
+  P.rect(sx, 8, 88, 16, 0x56321e); P.rect(sx + 1, 9, 86, 14, 0x7c4a2a); P.rect(sx + 1, 9, 86, 1, 0xc98e52); P.rect(sx + 1, 10, 1, 12, 0xa46a3a); P.rect(sx + 1, 22, 86, 1, 0x56321e);
+  for (const [a, b] of [[2, 2], [85, 2], [2, 11], [85, 11]]) P.px(sx + a, 9 + b, 0xd8a030);   // mässingsskruvar
+  P.skugga(sx + 44, 25, 42, 1, 0.18);
   P.rect(sx + 10, 4, 1, 5, 0x56321e); P.rect(sx + 77, 4, 1, 5, 0x56321e);
   // dörren med fönster och klocka
   const d = L.dorr;
@@ -168,7 +171,7 @@ function hyllaBild(guld) {
   if (mobler.has(k)) return mobler.get(k);
   const P = A().Pix(40, 64), t = guld ? [0xfff0a0, 0xf6d050, 0xc8862a, 0x8a5a20] : [0xe8b878, 0xc98e52, 0xa46a3a, 0x7c4a2a];
   P.rect(0, 0, 40, 62, t[2]); P.rect(0, 0, 40, 2, t[0]); P.rect(0, 0, 2, 62, t[1]); P.rect(38, 0, 2, 62, t[3]);
-  P.rect(3, 4, 34, 54, guld ? 0x5c3a52 : 0x56321e);
+  P.rect(3, 4, 34, 54, guld ? 0x7c4a2a : 0x56321e); P.rect(3, 4, 34, 1, guld ? 0x56321e : 0x3e2416);
   for (const y of [20, 38, 56]) { P.rect(2, y, 36, 3, t[1]); P.rect(2, y, 36, 1, t[0]); P.rect(2, y + 2, 36, 1, t[3]); }
   P.rect(0, 59, 40, 3, t[3]);
   P.kontur();
@@ -190,8 +193,9 @@ function diskBild() {
   const k = 'disk' + L.disk.w;
   if (mobler.has(k)) return mobler.get(k);
   const w = L.disk.w, P = A().Pix(w, 34);
-  P.rect(0, 8, w, 26, 0x7a4f6a); P.rect(0, 8, w, 1, 0xb98aa6); P.rect(0, 32, w, 2, 0x43293e);
-  for (let x = 4; x < w - 4; x += 12) { P.rect(x, 13, 8, 15, 0x5c3a52); P.rect(x, 13, 8, 1, 0x43293e); }
+  // disken: brädor i trä med speglade fyllningar (ljus uppifrån vänster), mörk sockel
+  P.rect(0, 8, w, 26, 0xa46a3a); P.rect(0, 8, 1, 24, 0xc98e52); P.rect(w - 1, 8, 1, 24, 0x7c4a2a); P.rect(0, 32, w, 2, 0x56321e);
+  for (let x = 4; x < w - 4; x += 12) { P.rect(x, 13, 8, 15, 0x7c4a2a); P.rect(x + 1, 14, 6, 13, 0x96643c); P.rect(x + 1, 14, 6, 1, 0x74482c); P.rect(x + 1, 26, 6, 1, 0xb98450); P.rect(x + 7, 14, 1, 13, 0xb98450); }
   P.rect(0, 4, w, 5, 0xc98e52); P.rect(0, 4, w, 1, 0xe8b878); P.rect(0, 8, w, 1, 0x7c4a2a);
   // kassaapparaten
   P.rect(6, -0 + 0, 20, 5, 0xd8d0c0);
@@ -254,7 +258,7 @@ export function ritaScen(t, kunder, H = {}) {
     const hy = L.hylla[i], har = harHylla(i), x = hy.x, y = sy + hy.y;
     if (!har) {
       if (i < 3 && i === [0, 1, 2].findIndex((j) => !harHylla(j))) {
-        rect(x + 4, y + 16, hy.w - 8, 34, 'rgba(44,29,46,0.25)');
+        rect(x + 4, y + 16, hy.w - 8, 34, 'rgba(42,28,30,0.22)');
         skriv('+', x + hy.w / 2, y + 28, { align: 'c', color: PAL.gul1 });
         zon('bygg_hylla', x, y, hy.w, hy.h, () => H.oppna?.('bygg'));
       }
@@ -339,7 +343,6 @@ function ritaVitrin(t, H) {
   zon('vitrin', x, y - 4, v.w, v.h + 6, () => H.oppna?.('vitrin'));
 }
 // butiksbiträdet står vid hyllorna (rapporten s1)
-const BITRADE = { ...AGARE, hud: 3, har: 4, harTyp: 0, troja: 4, byxor: 2, keps: true };
 function ritaInred(k, t) {
   const p = L.inred[k], b = GR.inred(k), x = p.x, y = L.sy + p.y - b.height;
   skugga(x + b.width / 2, L.sy + p.y - 1, Math.round(b.width / 2) - 1, 2);
@@ -357,13 +360,10 @@ function ritaInred(k, t) {
 function ritaBitrade(t) {
   if (!byggt('bitrade')) return;
   const n = [0, 1, 2, 3].filter((i) => harHylla(i)).length, h = L.hylla[Math.max(0, Math.min(3, n))];
-  const x = Math.round(h.x + 10), y = L.sy + L.fy + 8, fb = figur(BITRADE, 0, Math.floor(t * 0.7) % 2);
+  const x = Math.round(h.x + 10), y = L.sy + L.fy + 8, fb = figur(BITRADE, 0, 0);
   skugga(x, y, 6, 2);
   const fx = x - fb.width / 2, fy = y - fb.height + 1;
-  bild(fb, fx, fy);
-  // grönt förkläde med bröstficka, så att biträdet skiljer sig från kunderna
-  rect(fx + 5, fy + 13, 6, 7, '#3e6e3a'); rect(fx + 6, fy + 13, 4, 6, '#5a9a4e'); px(fx + 8, fy + 15, '#f2b33d');
-  px(fx + 5, fy + 12, '#3e6e3a'); px(fx + 10, fy + 12, '#3e6e3a');
+  bild(fb, fx, fy);   // grön keps och förkläde, så att biträdet skiljer sig från kunderna
 }
 function ritaDisk(t, H) {
   const d = L.disk, x = d.x, y = L.sy + d.y;
@@ -384,7 +384,7 @@ function ritaDisk(t, H) {
 function ritaBord(i, t, H) {
   const b = L.bord[i], las = i === 1 && !byggt('bord2'), x = b.x, y = L.sy + b.y;
   if (las) {
-    if (S.xp > 0) { rect(x + 20, y + 4, 32, 18, 'rgba(44,29,46,0.18)'); skriv('+', x + 36, y + 8, { align: 'c', color: PAL.gul1 }); zon('bygg_bord', x, y, b.w, b.h, () => H.oppna?.('bygg')); }
+    if (S.xp > 0) { rect(x + 20, y + 4, 32, 18, 'rgba(42,28,30,0.16)'); skriv('+', x + 36, y + 8, { align: 'c', color: PAL.gul1 }); zon('bygg_bord', x, y, b.w, b.h, () => H.oppna?.('bygg')); }
     return;
   }
   skugga(x + 36, y + 26, 34, 3);

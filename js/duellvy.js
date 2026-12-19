@@ -93,9 +93,9 @@ export function ritaDuell(t, dt) {
     const kanMal = mal.includes('hjalte');
     if (kanMal) { const f = Math.floor(t * 4) % 2 ? PAL.rod1 : PAL.gul0; rect(2, y - 1, W - 4, 28, f); }
     rect(3 + sk, y, W - 6, 26, PAL.kontur); rect(4 + sk, y + 1, W - 8, 24, PAL.plo3);
-    bild(figur(DV.mot.look, 0, 0), 6 + sk, y + 1);
-    skriv(DV.mot.namn, 26 + sk, y + 3, { color: PAL.vit, shadow: PAL.kontur });
-    skriv(T(ELEMENT[DV.mot.e].namn), 26 + sk, y + 14, { color: ELEMENT[DV.mot.e].ramp[0] });
+    bild(figur(DV.mot.look, 0, 0), 2 + sk, y - 4);   // Drömgårdens figur (folk.js) har luft runt sig
+    skriv(DV.mot.namn, 30 + sk, y + 3, { color: PAL.vit, shadow: PAL.kontur });
+    skriv(T(ELEMENT[DV.mot.e].namn), 30 + sk, y + 14, { color: ELEMENT[DV.mot.e].ramp[0] });
     hjarta(W - 44 + sk, y + 5, D.mot.liv, D.mot.max);
     // energi och kort på handen
     const hx = W - 74;

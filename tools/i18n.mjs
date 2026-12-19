@@ -14,7 +14,7 @@ const avEsc = (s) => s.replace(/\\'/g, "'").replace(/\\\\/g, '\\').replace(/\\n/
 
 function samla() {
   const ut = new Map();
-  for (const f of fs.readdirSync(JS).filter((f) => f.endsWith('.js') && !['stats8.js', 'flerspel8.js', 'kit.js', 'font.js', 'i18n'].includes(f))) {
+  for (const f of fs.readdirSync(JS).filter((f) => f.endsWith('.js') && !['stats8.js', 'flerspel8.js', 'kit.js', 'font.js', 'folk.js', 'i18n'].includes(f))) {
     const src = fs.readFileSync(path.join(JS, f), 'utf8');
     for (const m of src.matchAll(PAR)) {
       const en = avEsc(m[1]), sv = avEsc(m[2]);
