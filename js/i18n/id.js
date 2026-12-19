@@ -318,4 +318,6 @@ export default {
   "Order!": "Pesan!",
   "Take it!": "Ambil!",
   "Tonight!": "Malam ini!",
+  "The shelves sold out after {0}. {1} customers left empty-handed.": "Rak habis setelah {0}. {1} pelanggan pergi dengan tangan kosong.",
+  "Order a box": "Pesan sekotak",
 };

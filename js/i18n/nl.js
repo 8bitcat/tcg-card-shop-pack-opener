@@ -317,4 +317,6 @@ export default {
   "Order!": "Bestel!",
   "Take it!": "Pak het!",
   "Tonight!": "Vanavond!",
+  "The shelves sold out after {0}. {1} customers left empty-handed.": "De schappen waren na {0} leeg. {1} klanten gingen met lege handen weg.",
+  "Order a box": "Doos bestellen",
 };

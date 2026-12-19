@@ -1,0 +1,18 @@
+{
+ "The shelves sold out after {0}. {1} customers left empty-handed.": {
+  "de": "Die Regale waren nach {0} leer. {1} Kunden gingen mit leeren Händen.",
+  "fr": "Les rayons étaient vides après {0}. {1} clients sont repartis les mains vides.",
+  "es": "Las estanterías se vaciaron tras {0}. {1} clientes se fueron con las manos vacías.",
+  "it": "Gli scaffali si sono svuotati dopo {0}. {1} clienti sono andati via a mani vuote.",
+  "pt": "As prateleiras esvaziaram após {0}. {1} clientes saíram de mãos vazias.",
+  "nl": "De schappen waren na {0} leeg. {1} klanten gingen met lege handen weg.",
+  "da": "Hylderne var tomme efter {0}. {1} kunder gik tomhændede.",
+  "nb": "Hyllene var tomme etter {0}. {1} kunder gikk tomhendte.",
+  "fi": "Hyllyt tyhjenivät ajassa {0}. {1} asiakasta lähti tyhjin käsin.",
+  "pl": "Półki opustoszały po {0}. {1} klientów wyszło z pustymi rękami.",
+  "tr": "Raflar {0} sonra boşaldı. {1} müşteri eli boş gitti.",
+  "id": "Rak habis setelah {0}. {1} pelanggan pergi dengan tangan kosong.",
+  "ms": "Rak habis selepas {0}. {1} pelanggan pergi dengan tangan kosong."
+ },
+ "Order a box": { "de": "Box kaufen", "fr": "Acheter une boîte", "es": "Pedir una caja", "it": "Ordina un box", "pt": "Pedir uma caixa", "nl": "Doos bestellen", "da": "Bestil en æske", "nb": "Bestill en eske", "fi": "Tilaa laatikko", "pl": "Zamów pudełko", "tr": "Kutu sipariş et", "id": "Pesan sekotak", "ms": "Tempah sekotak" }
+}

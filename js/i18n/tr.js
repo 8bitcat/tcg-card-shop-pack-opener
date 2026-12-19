@@ -318,4 +318,6 @@ export default {
   "Order!": "Sipariş!",
   "Take it!": "Al!",
   "Tonight!": "Bu gece!",
+  "The shelves sold out after {0}. {1} customers left empty-handed.": "Raflar {0} sonra boşaldı. {1} müşteri eli boş gitti.",
+  "Order a box": "Kutu sipariş et",
 };

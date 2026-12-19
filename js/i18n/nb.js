@@ -318,4 +318,6 @@ export default {
   "Order!": "Bestill!",
   "Take it!": "Ta den!",
   "Tonight!": "I kveld!",
+  "The shelves sold out after {0}. {1} customers left empty-handed.": "Hyllene var tomme etter {0}. {1} kunder gikk tomhendte.",
+  "Order a box": "Bestill en eske",
 };

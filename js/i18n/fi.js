@@ -318,4 +318,6 @@ export default {
   "Order!": "Tilaa!",
   "Take it!": "Ota se!",
   "Tonight!": "Tänään!",
+  "The shelves sold out after {0}. {1} customers left empty-handed.": "Hyllyt tyhjenivät ajassa {0}. {1} asiakasta lähti tyhjin käsin.",
+  "Order a box": "Tilaa laatikko",
 };

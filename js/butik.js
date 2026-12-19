@@ -157,15 +157,19 @@ export function bortaForsaljning() {
   if (sek < 120) return null;
   const hyllor = [0, 1, 2, 3].filter((i) => harHylla(i) && S.hyllor[i] >= 0);
   if (!hyllor.length) return { sek, antal: 0, summa: 0 };
-  let kunder = Math.floor(sek / (KUND_TAKT / kundFaktor()) * 0.5), antal = 0, summa = 0, j = 0;
+  const alla = Math.floor(sek / (KUND_TAKT / kundFaktor()) * 0.5);
+  let kunder = alla, antal = 0, summa = 0, j = 0, slut = -1;
   while (kunder-- > 0) {
     const i = hyllor[j++ % hyllor.length], e = S.hyllor[i];
-    if (S.lager[e] <= 0) { fyllHyllor(); if (hyllor.every((h) => S.lager[S.hyllor[h]] <= 0)) break; continue; }
+    if (S.lager[e] <= 0) { fyllHyllor(); if (hyllor.every((h) => S.lager[S.hyllor[h]] <= 0)) { slut = alla - kunder - 1; break; } continue; }
     if (Math.random() > kopChans(e)) continue;
     const r = salj(i, 1 + (Math.random() < 0.3 ? 1 : 0));
     if (r) { antal += r.antal; summa += r.summa; }
   }
   if (antal) geXp(XP.paket * antal * 0.5);
   S.borta = Date.now(); spara(true);
-  return { sek, antal, summa, inkomst: inkomstFaktor() };
+  // när hyllorna tog slut (sekunder in i bortatiden) och hur många kunder som gick tomhänta efter det (rapporten u2)
+  const slutSek = slut >= 0 ? Math.round(sek * slut / Math.max(1, alla)) : -1;
+  const gick = slut >= 0 ? Math.round((alla - slut) * 0.6) : 0;
+  return { sek, antal, summa, inkomst: inkomstFaktor(), slutSek, gick };
 }

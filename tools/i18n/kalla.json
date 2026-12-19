@@ -1004,8 +1004,8 @@
   "sv": "Kom tillbaka i morgon"
  },
  {
-  "en": "While you were away",
-  "sv": "Medan du var borta"
+  "en": "The shelves sold out after {0}. {1} customers left empty-handed.",
+  "sv": "Hyllorna sålde slut efter {0}. {1} kunder gick tomhänta."
  },
  {
   "en": "The shop stayed open for {0} h {1} min. Customers bought {2} packs.",
@@ -1014,6 +1014,14 @@
  {
   "en": "The shelves were empty, so nobody could buy anything. Order a box and fill them!",
   "sv": "Hyllorna var tomma, så ingen kunde köpa något. Beställ en låda och fyll dem!"
+ },
+ {
+  "en": "While you were away",
+  "sv": "Medan du var borta"
+ },
+ {
+  "en": "Order a box",
+  "sv": "Beställ en låda"
  },
  {
   "en": "Great!",

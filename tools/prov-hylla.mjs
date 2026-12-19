@@ -11,6 +11,7 @@ await pg.addInitScript((nu) => { if (sessionStorage.getItem('x')) return; sessio
 await pg.goto(`http://127.0.0.1:${PORT}/?lang=sv`);
 await pg.waitForFunction(() => window.__S);
 await pg.waitForTimeout(1000);
+await pg.screenshot({ path: 'shots/prov-bort.png' });
 const a = await pg.evaluate(() => ({ hyllor: window.__S.hyllor, lager: window.__S.lager, ruta: window.__R.namn }));
 await pg.evaluate(() => { while (window.__R.namn) window.__stang(); window.__S.lager[1] = 0; window.__S.lager[0] = 0; window.__S.lager[2] = 0; });
 await pg.evaluate(() => { window.__S.lager[0] = 12; });

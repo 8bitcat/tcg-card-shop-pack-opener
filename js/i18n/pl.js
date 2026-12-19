@@ -318,4 +318,6 @@ export default {
   "Order!": "Zamów!",
   "Take it!": "Weź!",
   "Tonight!": "Dziś!",
+  "The shelves sold out after {0}. {1} customers left empty-handed.": "Półki opustoszały po {0}. {1} klientów wyszło z pustymi rękami.",
+  "Order a box": "Zamów pudełko",
 };
