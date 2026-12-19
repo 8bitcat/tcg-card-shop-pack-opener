@@ -46,6 +46,11 @@ Duellen: `node tools/prov-duellregler.mjs` (förmågorna + 4 000 simulerade duel
   bakgrundsskal eller vakter körs från den här sessionen.
 
 ## Öppna frågor
+- Carl frågade 19 dec kväll varför matchen inte var annorlunda. Svar: den nya duellen och Drömgården-grafiken ligger på webben
+  (https://8bitcat.github.io/tcg-card-shop-pack-opener/, Pages bygger från master), men inte i appen förrän självuppdateringen 1.0.1.
+  Jag erbjöd ett nytt TestFlight-bygge (bygge 3) med den nya koden för att testa på telefonen. Det påverkar inte granskningen av 1.0.
+  Inget svar än. Säger Carl ja: `wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/mobilfabriken/ios-linux/bygg.sh <variant> 1.0`,
+  sedan `asc-testflight.mjs --bundle io.eightbitcat.tcgcardshoppackopener`. Skicka inte in bygget.
 - `audio/` (otrackad) innehåller AI-ljud som inte är godkänt. Det går inte ut förrän Carl har sagt ja.
 - Inga andra frågor till Carl. De rekommenderade valen står i BESLUT.md.
 
