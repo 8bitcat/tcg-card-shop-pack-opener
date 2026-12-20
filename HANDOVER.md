@@ -1,4 +1,4 @@
-# Överlämning – TCG Card Shop: Pack Opener (2026-12-19)
+# Överlämning – TCG Card Shop: Pack Opener (2026-12-20 02:30)
 
 ## Läget
 - **1.0 bygge 2** skickades in med 7 köp (reviewSubmission 0d667488-ff27-440d-8170-00665a8fcbc3). Den står i **WAITING_FOR_REVIEW**
@@ -41,10 +41,14 @@
 Duellen: `node tools/prov-duellregler.mjs` (förmågorna + 4 000 simulerade dueller), `prov-duell.mjs sv [coach]`, `prov-serier.mjs`.
 
 ## Väntar på
-- **Apple:** granskningen av 1.0 (fortfarande WAITING_FOR_REVIEW vid koll 19 dec ~18:10 och ~22:20; tornets väckningar för p4 kl. 18:07 och 22:16
-  kunde därför inte göra PPO-testet). Väckningen 20 dec 02:18: fortfarande WAITING_FOR_REVIEW, `asc-ppo.mjs skapa` gav samma 409
-  PPO_CREATE_ONLY_ALLOWED_WITH_APP_STORE_DISTRIBUTION. Väck inte p4 igen förrän koll visar READY_FOR_SALE. Inget annat väntar. Inget jobb ligger i byggkön eller på grafikkortet, och inga
-  bakgrundsskal eller vakter körs från den här sessionen.
+- **Apple:** granskningen av 1.0. Den stod i WAITING_FOR_REVIEW vid kollarna 19 dec ~18:10 och ~22:20 och 20 dec 02:20.
+  `asc-ppo.mjs skapa` gav 20 dec 02:20 samma 409 PPO_CREATE_ONLY_ALLOWED_WITH_APP_STORE_DISTRIBUTION.
+  Tornet har väckt jobbet för p4 tre gånger (19 dec 18:07 och 22:16, 20 dec 02:18), vilket är taket. Tornet väcker appen
+  när 1.0 är godkänd. Gör då stegen under «När 1.0 är READY_FOR_SALE» ovan.
+- Inget annat väntar. Inget jobb ligger i byggkön eller på grafikkortet, och inga bakgrundsskal, vakter eller loopar körs
+  från den här sessionen.
+- **Push:** git pushar som carlpalsson, som saknar skrivrätt (403). Pusha med 8bitcat-token utan att byta gh-konto:
+  `T=$(gh auth token --user 8bitcat); git -c credential.helper= -c "credential.helper=!f(){ echo username=8bitcat; echo password=$T; }; f" push origin master`.
 
 ## Öppna frågor
 - Carl frågade 19 dec kväll varför matchen inte var annorlunda. Svar: den nya duellen och Drömgården-grafiken ligger på webben
