@@ -42,7 +42,8 @@ Duellen: `node tools/prov-duellregler.mjs` (förmågorna + 4 000 simulerade duel
 
 ## Väntar på
 - **Apple:** granskningen av 1.0 (fortfarande WAITING_FOR_REVIEW vid koll 19 dec ~18:10 och ~22:20; tornets väckningar för p4 kl. 18:07 och 22:16
-  kunde därför inte göra PPO-testet). Inget annat väntar. Inget jobb ligger i byggkön eller på grafikkortet, och inga
+  kunde därför inte göra PPO-testet). Väckningen 20 dec 02:18: fortfarande WAITING_FOR_REVIEW, `asc-ppo.mjs skapa` gav samma 409
+  PPO_CREATE_ONLY_ALLOWED_WITH_APP_STORE_DISTRIBUTION. Väck inte p4 igen förrän koll visar READY_FOR_SALE. Inget annat väntar. Inget jobb ligger i byggkön eller på grafikkortet, och inga
   bakgrundsskal eller vakter körs från den här sessionen.
 
 ## Öppna frågor
