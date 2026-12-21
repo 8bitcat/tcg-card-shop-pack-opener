@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><title>eventbild</title>
+<style>body{margin:0;background:#34507e}canvas{image-rendering:pixelated;display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script src="../js/kit.js"></script>
+<script type="module">
+// Bilderna till App Store-händelsen Frostglans (app/tools/asc-event.mjs, rapporten s2): spelets egna frostkort
+// i heltalsskala på en frostbakgrund, utan knappar. ?typ=kort (320×180 → 1920×1080) eller ?typ=sida (180×320 → 1080×1920).
+import * as G from '../js/grafik.js';
+import { KORT, TEMAN } from '../js/kort.js';
+const q = new URLSearchParams(location.search), TYP = q.get('typ') || 'kort', S = 6;
+const [W, H] = TYP === 'kort' ? [320, 180] : [180, 320];
+const c = document.getElementById('c'); c.width = W; c.height = H; c.style.width = W * S + 'px'; c.style.height = H * S + 'px';
+const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+const r = TEMAN[0].ramp;   // ljus → mörk
+// himmel i platta band, mörkast uppe (ljuset kommer uppifrån vänster men natten är mörk), snötäckt mark nere
+const band = [r[4], '#3e5e8c', r[3], '#6c98c8', r[2]];
+const bh = Math.ceil(H * 0.7 / band.length);
+band.forEach((f, i) => { g.fillStyle = f; g.fillRect(0, i * bh, W, bh); });
+const mark = Math.floor(H * 0.7);
+g.fillStyle = r[1]; g.fillRect(0, mark, W, H - mark);
+g.fillStyle = r[0]; g.fillRect(0, mark, W, 2);
+g.fillStyle = r[2]; for (let x = 0; x < W; x += 9) g.fillRect(x + ((x * 7) % 5), mark + 6 + ((x * 13) % 11), 3, 1);
+// norrsken: trappsteg i två toner
+for (let x = 0; x < W; x++) { const y = Math.round(18 + 8 * Math.sin(x / 23) + 4 * Math.sin(x / 9)); g.fillStyle = '#5ab8a8'; g.fillRect(x, y, 1, 3); g.fillStyle = '#8ee0c8'; g.fillRect(x, y + 1, 1, 1); }
+// snöflingor (plustecken) och glitter
+let s = 7; const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+for (let i = 0; i < (W * H) / 260; i++) {
+  const x = Math.floor(rnd() * W), y = Math.floor(rnd() * mark);
+  g.fillStyle = '#f4fcff';
+  if (rnd() < 0.3) { g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); } else g.fillRect(x, y, 1, 1);
+}
+// korten: frostseriens kort, det legendariska i mitten och lite högre
+const frost = Object.keys(KORT).map(Number).filter((id) => KORT[id].tema === 0);
+const leg = frost.filter((id) => KORT[id].sallsynt === 'legend'), ovr = frost.filter((id) => KORT[id].sallsynt !== 'legend');
+const plats = (id, x, y) => {
+  // markskugga under kortet
+  g.fillStyle = r[2]; g.fillRect(x + 4, mark + 2, 40, 3); g.fillRect(x + 8, mark + 5, 32, 1);
+  g.drawImage(G.kortBild(id), x, y);
+};
+if (TYP === 'kort') {
+  const ids = [ovr[1], ovr[5], leg[0] ?? ovr[0], ovr[9], ovr[12]];
+  const x0 = Math.floor((W - (5 * 48 + 4 * 10)) / 2);
+  ids.forEach((id, i) => plats(id, x0 + i * 58, mark - 64 - (i === 2 ? 10 : i % 2 ? 4 : 0)));
+} else {
+  // detaljsidan: App Store lägger texten nertill, så korten står i övre halvan
+  const ids = [ovr[1], leg[0] ?? ovr[0], ovr[9]];
+  const x0 = Math.floor((W - (3 * 48 + 2 * 10)) / 2);
+  ids.forEach((id, i) => plats(id, x0 + i * 58, mark - 64 - (i === 1 ? 10 : 0)));
+  const ids2 = [ovr[5], ovr[12]];
+  const x1 = Math.floor((W - (2 * 48 + 10)) / 2);
+  // andra raden står på en egen snöhylla högre upp
+  const hy = mark - 90;
+  g.fillStyle = r[1]; g.fillRect(0, hy, W, 3); g.fillStyle = r[0]; g.fillRect(0, hy, W, 1);
+  ids2.forEach((id, i) => { g.fillStyle = r[2]; g.fillRect(x1 + i * 58 + 4, hy + 3, 40, 1); g.drawImage(G.kortBild(id), x1 + i * 58, hy - 64); });
+}
+window.klar = { frost: frost.length, leg: leg.length };
+</script></body></html>

@@ -655,6 +655,13 @@ anpassa();
 addEventListener('resize', anpassa);
 musikNu();
 requestAnimationFrame(bildruta);
+// App Store-händelsen (s2) länkar till ?open=handelse: öppna månadens glansserie direkt för den som klarat guiden
+// (väntar tills startens egna rutor, t.ex. dagens gåva, är stängda; högst en minut)
+try {
+  if (new URLSearchParams(location.search).get('open') === 'handelse' && S.guide.klar) {
+    let n = 0; const h = setInterval(() => { if (++n > 120) clearInterval(h); else if (!oppen() && G.var === 'butik') { clearInterval(h); visa('handelse'); } }, 500);
+  }
+} catch { /* ok */ }
 // byten (s3): kolla inkomna bud strax efter start och var femte minut i butiken
 setTimeout(() => { if (!nySpelare) synkaByten(); }, 6000);
 setInterval(() => { if (G.var === 'butik') synkaByten(); }, 300000);
