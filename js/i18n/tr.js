@@ -522,4 +522,5 @@ export default {
   "Your life": "Senin canın",
   "Opponent": "Rakip",
   "Turns": "Turlar",
+  "Coming soon. This purchase opens in the App Store shortly.": "Çok yakında. Bu satın alma kısa süre içinde App Store’da açılacak.",
 };

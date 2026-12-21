@@ -17,7 +17,7 @@ import { utseende, figur } from './figurer.js';
 import { R, visa, ovanpa, stang, oppen, ritaRuta, handlingar, timmar } from './rutor.js';
 import * as ljud from './ljud.js';
 import { ritaGuide, guideTryck, guideHandelse, guideHandlingar, guideAktiv, guideSteg, startaOm } from './guide.js';
-import { startShop, buy, restore, priceText } from './shop.js';
+import { startShop, buy, restore, priceText, iButiken } from './shop.js';
 import { startNotify, canAsk, askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { happyMoment } from './rate.js';
 import { shareInvite, shareDrag } from './share.js';
@@ -315,6 +315,7 @@ function erbjudanden() {
 async function kop(k) {
   if (ager(k)) return;
   st8('kop_tryck_' + k);
+  if (!iButiken(k)) { ovanpa('info', { titel: T(KOP[k].namn), text: T(['Coming soon. This purchase opens in the App Store shortly.', 'Kommer snart. Köpet öppnar i App Store inom kort.']) }); return; }
   const r = await buy(k);
   if (r === 'ok') { st8(`kop:${k}:d${speldagar()}`); kopt(k); }
   else if (r === 'web') visa('info', { titel: T(['In the app', 'I appen']), text: T(['Purchases are made in the iPhone and iPad app.', 'Köpen görs i appen på iPhone och iPad.']) });

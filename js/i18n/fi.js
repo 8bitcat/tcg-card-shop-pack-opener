@@ -522,4 +522,5 @@ export default {
   "Your life": "Sinun elämäsi",
   "Opponent": "Vastustaja",
   "Turns": "Vuorot",
+  "Coming soon. This purchase opens in the App Store shortly.": "Tulossa pian. Tämä osto avautuu App Storessa piakkoin.",
 };

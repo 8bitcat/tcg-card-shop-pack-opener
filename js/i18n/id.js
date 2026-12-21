@@ -522,4 +522,5 @@ export default {
   "Your life": "Nyawamu",
   "Opponent": "Lawan",
   "Turns": "Giliran",
+  "Coming soon. This purchase opens in the App Store shortly.": "Segera hadir. Pembelian ini akan segera tersedia di App Store.",
 };

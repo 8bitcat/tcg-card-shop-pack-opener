@@ -522,4 +522,5 @@ export default {
   "Your life": "Ta vie",
   "Opponent": "Adversaire",
   "Turns": "Tours",
+  "Coming soon. This purchase opens in the App Store shortly.": "Bientôt disponible. Cet achat arrive très vite sur l’App Store.",
 };
