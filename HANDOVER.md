@@ -28,7 +28,7 @@
 ## Väntar på Apple
 1. **p4 PPO «Paketet först»** (test 13e9ddd4-2ce4-46d5-8187-cfd4fafa2f71, inskick 788a679f-b675-4f78-bfd7-452cbdbbfe1b):
    **godkänd och startad 22 dec** (50 %). Läget: `asc-ppo.mjs lista`.
-2. **s2 händelsen «Frostglans» januari 2027** (id 6850100276, inskick b682a55f-e9c1-44ff-bcf3-582b70754a50): WAITING_FOR_REVIEW.
+2. **s2 händelsen «Frostglans» januari 2027** (id 6850100276, inskick b682a55f-e9c1-44ff-bcf3-582b70754a50): **godkänd, PUBLISHED 22 dec**.
    Syns från 22 dec, pågår 1–31 jan. Inget att göra när den godkänns, den publiceras själv. Läget: `node app/tools/asc-event.mjs lage`.
    **Februari:** lägg till en ny händelse i `EVENTS` i app/tools/asc-event.mjs (Frostglans feb, publish tidigast 14 dagar före
    1 feb, alltså från 18 jan), `skapa`, `bilder <id> app/store/event/frost`, `skicka`. I mars byts temat till Blomsterglans
