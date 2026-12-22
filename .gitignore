@@ -17,3 +17,4 @@ app/ios/App/App/public/
 __pycache__/
 # skärmbilderna till App Store görs om med tools/storebilder.mjs och behövs inte på Pages
 app/store/skarmbilder/
+tools/out/
