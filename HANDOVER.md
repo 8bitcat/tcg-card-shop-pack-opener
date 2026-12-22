@@ -1,4 +1,20 @@
-# Överlämning – TCG Card Shop: Pack Opener (2026-12-21)
+# Överlämning – TCG Card Shop: Pack Opener (2026-12-22)
+
+## Omritningen är klar och ute (22 dec, Opus 5.6)
+- **Självuppdatering 1.0.3** (b9802d6, tagg v1.0.3). version.json och paketet på GitHub Pages är kontrollerade (200, rätt sha256).
+- Omritat: rummet, möblerna, inredningen, 240 kort, varelserna, bakgrunderna, ryggarna, paketen, lådorna, ikonerna, duellbordet,
+  paketöppningen, rutorna, köpens bilder, appikonen och startbilden. **Inte omritat:** figurerna (`js/folk.js`, Drömgårdens modul).
+- Nytt i koden: `js/mobler.js` (rummet och möblerna), `cell` i skarm.js, `kopBild`, `bordKort`, `landskap` och `temaIkon` i grafik.js.
+- Tornsidan: https://kingensdator.taildec823.ts.net/rapport/tcg-card-shop-pack-opener-omritning/ (`python tools/omritning-sida.py`).
+- Prov: `bash tools/alla-prov.sh` kör alla 28 på två minuter. `prov-hylla` beror på slumpen och kan falla när datorn är hårt
+  belastad (1 av 5 gånger 22 dec). Kör det då ensamt. `tools/omritning-matt.mjs` fotar iPhone SE, Pro Max och iPad.
+
+## 1.1 väntar på PPO-testet
+- **«Paketet först» är godkänt och startade 22 dec 2026 kl. 01.32.** Det kan pågå i högst 90 dagar, alltså till omkring 22 mars 2027.
+  En ny appversion avbryter det, så skicka inte in 1.1 innan testet har gett ett svar eller slutat (`node app/tools/asc-ppo.mjs lista`).
+- **Skicka in då:** nytt bygge 1.1 med den nya appikonen och startbilden (ligger klara i assets/ui), nya App Store-bilder på alla 15
+  språk (`node tools/storebilder.mjs alla`, visar den gamla grafiken i dag) och köpen rygg, vintertema och pass, som väntar på samma
+  inskick. Läs APPLE-FEL.md och kör likhetskollen först. Resten står under «Nästa appversion» nedan.
 
 ## Läget
 - **1.0 är godkänd och ute** (READY_FOR_SALE, 174 länder, utan Kina). Kolla med `node tools/asc-app.mjs koll` (från `app/`).
@@ -11,8 +27,7 @@
 
 ## Väntar på Apple
 1. **p4 PPO «Paketet först»** (test 13e9ddd4-2ce4-46d5-8187-cfd4fafa2f71, inskick 788a679f-b675-4f78-bfd7-452cbdbbfe1b):
-   WAITING_FOR_REVIEW. **När den är godkänd:** `node app/tools/asc-ppo.mjs starta`, sedan
-   `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport tcg-card-shop-pack-opener --klar p4`. Läget: `asc-ppo.mjs lista`.
+   **godkänd och startad 22 dec** (50 %). Läget: `asc-ppo.mjs lista`.
 2. **s2 händelsen «Frostglans» januari 2027** (id 6850100276, inskick b682a55f-e9c1-44ff-bcf3-582b70754a50): WAITING_FOR_REVIEW.
    Syns från 22 dec, pågår 1–31 jan. Inget att göra när den godkänns, den publiceras själv. Läget: `node app/tools/asc-event.mjs lage`.
    **Februari:** lägg till en ny händelse i `EVENTS` i app/tools/asc-event.mjs (Frostglans feb, publish tidigast 14 dagar före
