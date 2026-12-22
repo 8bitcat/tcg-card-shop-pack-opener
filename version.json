@@ -1,6 +1,6 @@
 {
-  "version": "1.0.2",
-  "title": "Länken från App Store-händelsen öppnar Frostglans, och köp som snart kommer visar «Kommer snart»",
-  "zip": "app-paket/tcgcardshop-1.0.2.zip",
-  "sha256": "b0293a5e0e644c3449d49092e08af9ef10b396f297eaae87b34911e79b01561f"
+  "version": "1.0.3",
+  "title": "Hela spelet är omritat: butiken, korten, paketen, duellen och alla menyer",
+  "zip": "app-paket/tcgcardshop-1.0.3.zip",
+  "sha256": "7c88c4eb533451766028bbd68d615b6ac69bc928340683ab4a090bf57c09f2c8"
 }
