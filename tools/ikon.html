@@ -5,11 +5,11 @@
 // Drömgården-stilen: ikonen är 128×128 bildpunkter som förstoras ×8 (startbilden ×16) med heltal och utan utjämning.
 // Motivet: det glänsande Inferno Roc sticker upp ur ett uppslitet paket mot strålar i Drömgårdens vattenblå ramp (2026-12-19, Drömgården-grafiken).
 import * as GR from '../js/grafik.js';
-function motiv() {
-  const N = 128, P = window.ARK.Pix(N, N);
+function motiv(N = 128) {   // större N ger mer bakgrund runt motivet (startbilden)
+  const o = (N - 128) / 2, P = window.ARK.Pix(N, N);
   // bakgrund: strålar i vatten-rampen (ljus kärna → mörk kant), platta band utan gradient
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const dx = x - 64, dy = y - 44, a = Math.atan2(dy, dx), r = Math.hypot(dx, dy);
+    const dx = x - 64 - o, dy = y - 44 - o, a = Math.atan2(dy, dx), r = Math.hypot(dx, dy);
     const stråle = Math.floor((a + Math.PI) / (Math.PI / 8)) % 2 === 0;
     let c = stråle ? 0x2a70b0 : 0x1e4c84;
     if (r < 46) c = stråle ? 0x3e9ad0 : 0x2a70b0;
@@ -18,11 +18,14 @@ function motiv() {
   }
   const k = document.createElement('canvas'); k.width = N; k.height = N; const g = k.getContext('2d');
   g.drawImage(P.canvas(), 0, 0);
+  g.translate(o, o);
   // kortet med en guldkant runt
   const kort = GR.kortBild(8), kx = 40, ky = 10;
   g.fillStyle = '#f6d050'; g.fillRect(kx - 2, ky - 1, 52, 66); g.fillRect(kx - 1, ky - 2, 50, 68);
   g.fillStyle = '#fff0a0'; g.fillRect(kx - 1, ky - 1, 50, 1);
   g.drawImage(kort, kx, ky);
+  // ikonen är språklös: rader i stället för förmågans namn
+  g.fillStyle = '#f8ead0'; g.fillRect(kx + 5, ky + 37, 38, 14); g.fillStyle = '#b07842'; g.fillRect(kx + 9, ky + 40, 22, 1); g.fillStyle = '#d0a870'; g.fillRect(kx + 9, ky + 43, 29, 1); g.fillRect(kx + 9, ky + 46, 25, 1);
   // paketet (uppslitet) framför kortets nedre del
   const p = GR.paket(0, 1);
   g.drawImage(p, Math.round(64 - p.width / 2), 128 - p.height - 8);
@@ -40,6 +43,6 @@ function upp(src, skala, W, H, bg) {
 }
 window.__ut = {
   ikon: () => upp(motiv(), 8, 1024, 1024, '#1e4c84'),
-  splash: () => upp(motiv(), 16, 2732, 2732, '#1e4c84'),
+  splash: () => upp(motiv(172), 16, 2732, 2732, '#1e4c84'),
 };
 </script></body></html>

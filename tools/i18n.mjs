@@ -18,7 +18,7 @@ function samla() {
     const src = fs.readFileSync(path.join(JS, f), 'utf8');
     for (const m of src.matchAll(PAR)) {
       const en = avEsc(m[1]), sv = avEsc(m[2]);
-      if (!/[A-Za-z]/.test(en) || /^\d+$/.test(en)) continue;
+      if (en.startsWith('#') || !/[A-Za-z]/.test(en) || /^\d+$/.test(en)) continue;
       if (f === 'main.js' && /^\d{10}$/.test(en)) continue;
       if (!ut.has(en)) ut.set(en, { en, sv, fil: f });
     }
