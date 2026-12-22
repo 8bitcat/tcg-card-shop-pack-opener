@@ -1,8 +1,8 @@
 // TCG Card Shops köp i App Store Connect via App Store Connect API – kopierad från Burrowbright 2026-12-19.
 // Priser i USD med USA som basland (Apple räknar om övriga länder), samma som js/data.js KOP (BESLUT.md 18 dec).
 // Alla länder utom Kina. Spelets sida: js/data.js (KOP) + js/shop.js. Namn och text: tools/i18n/butik-*.json.
-// Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut. Verktyget skickar aldrig in något
-// (köpen följer med 1.0 i samma reviewSubmission: node app/tools/asc-app.mjs skicka).
+// Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut. De första köpen
+// följde med 1.0 (asc-app.mjs skicka); senare köp skickas ensamma med «skicka» nedan.
 //   node app/tools/asc-iap.mjs lista            vad som finns: produkter, språk, pris, länder, bild
 //   node app/tools/asc-iap.mjs allt             skapa det som saknas: produkter, språk, pris, länder, bild, Review Notes
 //   node app/tools/asc-iap.mjs bild <fil> [del av produkt-id]   byt/lägg granskningsbild (JPEG 1242×2208)
@@ -139,10 +139,39 @@ if (cmd === 'bild') {
     console.log(iap.attributes.productId, await laddaUppBild(iap.id, fil));
   }
 }
+// Skickar köp som står READY_TO_SUBMIT till granskning ENSAMMA (utan appversion): en reviewSubmission med en
+// reviewSubmissionItem per inAppPurchaseVersion. Går när appen redan har ett godkänt köp av samma typ och koden för
+// köpet finns i den släppta versionen eller självuppdateringen (som Pixel Zoos dekorpaket; här rygg, vintertema och pass 22 dec).
+//   node app/tools/asc-iap.mjs skicka <köp,köp> [--torr]
+if (cmd === 'skicka') {
+  const filt = process.argv[3], delar = (filt || '').split(','), torr = process.argv.includes('--torr');
+  if (!filt || filt.startsWith('--')) throw new Error('ange köpet: node app/tools/asc-iap.mjs skicka <del av produkt-id> [--torr]');
+  const valda = (await befintliga()).filter((x) => delar.some((d) => x.attributes.productId.endsWith('.' + d)) && x.attributes.state === 'READY_TO_SUBMIT');
+  if (!valda.length) { console.log(`- inget köp som matchar «${filt}» står READY_TO_SUBMIT`); process.exit(0); }
+  const rader = [];
+  for (const iap of valda) {
+    const s = await status(iap);
+    console.log(s, '\n  Review Notes:', iap.attributes.reviewNote || '(saknas)');
+    if (s.lander.includes('MED KINA')) throw new Error(`${s.sku} är tillgängligt i Kina – stäng av CHN först`);
+    if (s.bild !== 'COMPLETE') throw new Error(`${s.sku} saknar färdig granskningsbild`);
+    const iv = (await alla(`/v2/inAppPurchases/${iap.id}/versions?limit=20`)).find((x) => ['PREPARE_FOR_SUBMISSION', 'READY_TO_SUBMIT', 'REJECTED', 'DEVELOPER_REJECTED'].includes(x.attributes.state));
+    if (!iv) throw new Error(`${s.sku}: ingen version att skicka`);
+    rader.push({ iap, iv });
+  }
+  if (torr) { console.log(`(torrkörning) skulle skicka: ${rader.map((r) => r.iap.attributes.productId).join(', ')}`); process.exit(0); }
+  const rs = (await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: APP } } } } })).data;
+  console.log(`✓ nytt inskick ${rs.id}`);
+  for (const { iap, iv } of rader) {
+    await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: rs.id } }, inAppPurchaseVersion: { data: { type: 'inAppPurchaseVersions', id: iv.id } } } } });
+    console.log(`✓ köp i inskicket: ${iap.attributes.productId}`);
+  }
+  await call('PATCH', `/v1/reviewSubmissions/${rs.id}`, { data: { type: 'reviewSubmissions', id: rs.id, attributes: { submitted: true } } });
+  console.log(`✓ inskickat till App Review: ${rs.id}`);
+}
 if (cmd === 'not') {
   const text = process.argv[3];
-  if (!text) throw new Error('ange texten: node app/tools/asc-iap.mjs not "…"');
-  for (const iap of await befintliga()) {
+  if (!text) throw new Error('ange texten: node app/tools/asc-iap.mjs not "…" [del av produkt-id]');
+  for (const iap of (await befintliga()).filter((x) => x.attributes.productId.includes(process.argv[4] || ''))) {
     await call('PATCH', `/v2/inAppPurchases/${iap.id}`, { data: { type: 'inAppPurchases', id: iap.id, attributes: { reviewNote: text } } });
     console.log(`✓ Review Notes: ${iap.attributes.productId}`);
   }

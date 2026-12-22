@@ -237,9 +237,10 @@ const RUTA = {
 
   // ===== säsongspasset (rapporten p7, grundregel 14) =====
   pass(d) {
-    const p = passNu(), steg = passSteg(), hm = H.handelse.nu().m, tm = TEMAN[hm];
+    const p = passNu(), visaPass = p.betalt || !H.synligt || H.synligt('pass');   // utan passpåret tills köpet är godkänt
+    const steg = passSteg(), hm = H.handelse.nu().m, tm = TEMAN[hm];
     const intro = T(['Open packs and win duels to climb. Points: pack 1, Glimmer pack 2, duel win 3. Starts over every month.', 'Öppna paket och vinn dueller för att klättra. Poäng: paket 1, glanspaket 2, vunnen duell 3. Börjar om varje månad.']);
-    const iw0 = Math.min(240, V.W - 10) - 20, behov = 14 + wrap(intro, iw0).length * LINE + 4 + 22 + 11 + PASS_STEG * 24 + (p.betalt ? 10 : 40);
+    const iw0 = Math.min(240, V.W - 10) - 20, behov = 14 + wrap(intro, iw0).length * LINE + 4 + 22 + 11 + PASS_STEG * 24 + (p.betalt || !visaPass ? 10 : 40);
     const r = ram(240, behov, T(['Season pass', 'Säsongspasset']), { bandFarg: tm.ramp[3] });
     let y = r.iy;
     y += stycke(intro, r.ix, y, r.iw, { color: ink2 }) + 4;
@@ -248,13 +249,13 @@ const RUTA = {
     rect(r.ix, y, mw, 8, PAL.kontur); rect(r.ix + 1, y + 1, mw - 2, 6, PAL.gr1); rect(r.ix + 1, y + 1, Math.round((mw - 2) * f), 6, PAL.gul3);
     skriv(T(['{0} points', '{0} poäng'], p.p), r.ix + r.iw, y + 10, { align: 'r', color: ink2 });
     y += 22;
-    const kol = Math.floor((r.iw - 24) / 2), xg = r.ix + 22, xb = xg + kol + 2;
+    const kol = visaPass ? Math.floor((r.iw - 24) / 2) : r.iw - 22, xg = r.ix + 22, xb = xg + kol + 2;
     skriv(T(['Free', 'Gratis']), xg + kol / 2, y, { align: 'c', color: ink });
-    skriv(T(['Pass', 'Pass']), xb + kol / 2, y, { align: 'c', color: PAL.ora3 });
+    if (visaPass) skriv(T(['Pass', 'Pass']), xb + kol / 2, y, { align: 'c', color: PAL.ora3 });
     y += 11;
     const text = (b) => (b.mynt ? tal(b.mynt) : b.paket ? T(['{0} pack(s)', '{0} paket'], b.paket) : b.tema ? T(['{0} Glimmer', '{0} glans'], b.tema) : T(['Legendary card', 'Legendariskt kort']));
     const radH = 24, total = PASS_STEG * radH;
-    const nedre = p.betalt ? r.y + r.h - 10 : r.y + r.h - 40;
+    const nedre = p.betalt || !visaPass ? r.y + r.h - 10 : r.y + r.h - 40;
     const RR = rulla(r.ix - 2, y, r.iw + 4, nedre - y, total);
     let yy = y + RR.dy;
     for (let i = 0; i < PASS_STEG; i++) {
@@ -262,6 +263,7 @@ const RUTA = {
       rect(r.ix - 2, yy, r.iw + 4, radH - 2, nadd ? PAL.gul0 : PAL.gr0);
       skriv(String(i + 1), r.ix + 8, yy + 7, { align: 'c', color: nadd ? PAL.gul4 : ink2 });
       for (const [spar, x, lista] of [['g', xg, PASS_GRATIS], ['b', xb, PASS_BETALT]]) {
+        if (spar === 'b' && !visaPass) continue;
         const tagen = p[spar].includes(i), kan = passKanTa(spar, i), las = spar === 'b' && !p.betalt;
         const etikett = tagen ? '✓ ' + text(lista[i]) : text(lista[i]);
         knapp(`pass_${spar}${i}`, x, yy + 1, kol, radH - 4, etikett, () => { const ut = passTa(spar, i); if (ut) H.passTagen?.(ut); else if (las) H.kop?.('pass'); },
@@ -270,7 +272,7 @@ const RUTA = {
       yy += radH;
     }
     rullaSlut(RR);
-    if (!p.betalt) knapp('pass_kop', r.ix, r.y + r.h - 34, r.iw, 24, T(['Unlock the pass track: {0}', 'Lås upp passpåret: {0}'], H.pris?.('pass') || KOP.pass.usd), () => H.kop?.('pass'), { farg: 'ora', ljud: null });
+    if (!p.betalt && visaPass) knapp('pass_kop', r.ix, r.y + r.h - 34, r.iw, 24, T(['Unlock the pass track: {0}', 'Lås upp passpåret: {0}'], H.pris?.('pass') || KOP.pass.usd), () => H.kop?.('pass'), { farg: 'ora', ljud: null });
   },
 
   // ===== albumet =====
@@ -615,7 +617,7 @@ const RUTA = {
     const r0w = Math.min(244, V.W - 10), iw = r0w - 20;
     const hojd = (k) => 40 + wrap(T(KOP[k].text), iw - 4).length * LINE + 3;
     const MYNT = ['myntficka', 'myntpase', 'myntkista'];
-    const rader = ['startlada', 'butiksagare', 'glanshylla', 'samlarparm', 'rygg', 'vintertema'].sort((a, b) => ager(a) - ager(b));
+    const rader = ['startlada', 'butiksagare', 'glanshylla', 'samlarparm', 'rygg', 'vintertema'].filter((k) => ager(k) || !H.synligt || H.synligt(k)).sort((a, b) => ager(a) - ager(b));
     const kvar = ladaErbjudande();
     const not = T(['No subscriptions and no ads. Packs are only bought with coins, and every card can be found by playing. Purchases never make a card stronger.', 'Inga prenumerationer och ingen reklam. Paket köps bara med mynt, och alla kort går att få genom att spela. Köp gör aldrig ett kort starkare.']);
     const MH = 86;

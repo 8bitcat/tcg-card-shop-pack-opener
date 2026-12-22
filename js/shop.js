@@ -14,6 +14,10 @@ let laddat = false;   // App Store har svarat med produkterna
 // Finns köpet i App Store? Ett nytt köp som Apple inte har godkänt än saknas i svaret (1.0.1 har rygg, vintertema
 // och pass före deras granskning) och ska då inte ge «Köpet gick inte igenom».
 export const iButiken = (k) => !plug() || TEST || !laddat || !!prices[k];
+// Köp som skickats till Apple efter 1.0 (inskicket 22 dec 2026): visas i appen först när App Store svarar med dem,
+// alltså när de är godkända. Granskaren ser dem, eftersom Apples testmiljö har dem redan före godkännandet.
+const NYA = ['rygg', 'vintertema', 'pass'];
+export const synligt = (k) => !NYA.includes(k) || !plug() || TEST || !!prices[k];
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 let kopPagar = false;
 export const priceText = (k) => prices[k] || (canBuy() ? KOP[k].usd : KOP[k].usd);

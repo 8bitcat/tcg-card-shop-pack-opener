@@ -17,7 +17,7 @@ import { utseende, figur } from './figurer.js';
 import { R, visa, ovanpa, stang, oppen, ritaRuta, handlingar, timmar } from './rutor.js';
 import * as ljud from './ljud.js';
 import { ritaGuide, guideTryck, guideHandelse, guideHandlingar, guideAktiv, guideSteg, startaOm } from './guide.js';
-import { startShop, buy, restore, priceText, iButiken } from './shop.js';
+import { startShop, buy, restore, priceText, iButiken, synligt } from './shop.js';
 import { startNotify, canAsk, askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { happyMoment } from './rate.js';
 import { shareInvite, shareDrag } from './share.js';
@@ -387,7 +387,7 @@ handlingar({
     const text = res.mynt ? T(['{0} free packs of the {1} and {2} coins!', '{0} gratispaket av {1} och {2} mynt!'], res.paket, T(ELEMENT[res.e].serie), tal(res.mynt)) : T(['{0} free pack(s) of the {1}!', '{0} gratispaket av {1}!'], res.paket, T(ELEMENT[res.e].serie));
     visa('beloning', { titel: T(['Free pack!', 'Gratispaket!']), bild: GR.paket(res.e, 0), text, knapp: T(['Open it!', 'Öppna det!']), sedan: () => oppnaPaket(res.e) });
   },
-  pris: (k) => priceText(k), kop,
+  pris: (k) => priceText(k), synligt, kop,
   aterstall: async () => { const n = await restore(false); if (n === 'web') toast(T(['Purchases are made in the app.', 'Köpen görs i appen.'])); else if (n === 'error') toast(T(['Could not reach the App Store.', 'Kunde inte nå App Store.']), PAL.rod0); else toast(n ? T(['Purchases restored!', 'Köpen återställda!']) : T(['No purchases to restore.', 'Inga köp att återställa.'])); },
   nollstall: async () => { const r = await vanner.nollstall(); toast(r.ok ? T(['Friend code erased. You got a new one.', 'Kompiskoden är raderad. Du har fått en ny.']) : T(['No connection right now.', 'Inget nät just nu.'])); st8('kod_nollstalld'); },
   minKod: () => vanner.kod(), bjudIn: () => { const k = vanner.kod(); if (k) { st8('bjud_in'); shareInvite(k); } else toast(T(['No connection right now.', 'Inget nät just nu.'])); },
