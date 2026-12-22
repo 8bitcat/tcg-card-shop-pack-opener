@@ -7,6 +7,7 @@ import { KORT, ELEMENT, SALLSYNT, GLANSER, ODDS, oppnaPaket, TEMAN, TEMA_START, 
 import { S, laggTillKort, geXp, spara, ryggNu } from './lager.js';
 import { XP } from './data.js';
 import { T, tal } from './sprak.js';
+import { spelmatta } from './mobler.js';
 
 export const O = { aktiv: false, e: 0, kort: [], fas: 'paket', rivT: 0, vandT: 0, i: 0, nya: [], t0: 0, gnistor: [], upp: 0 };
 let H = {};
@@ -21,28 +22,25 @@ function storPaket(e, rivet, kanter = true) {
   const steg = Math.round(rivet * 4), k = (tm ? 't' + O.tema : e) + ':' + steg + (kanter ? '' : 'u');
   if (storCache.has(k)) return storCache.get(k);
   const P = window.ARK.Pix(64, 92), r = (tm ? tm.ramp : ELEMENT[e].ramp).map(hexi);
-  const topp = 6 + steg * 3;   // var toppen slutar (rivs av uppifrån)
-  for (let y = topp; y < 90; y++) for (let x = 2; x < 62; x++) {
-    const band = (x + Math.floor(y / 3)) % 14;
-    let c = x < 6 ? r[0] : x > 57 ? r[3] : band < 2 ? r[0] : band < 9 ? r[1] : r[2];
-    if (y > 82) c = r[3];
-    P.px(x, y, c);
-  }
-  // svetsfogar med tandning
-  const fog = (y0, f) => { for (let x = 2; x < 62; x++) { P.rect(x, y0, 1, 5, f[1]); P.px(x, y0 + (x % 2 ? 0 : 4), -1); P.px(x, y0 + 1, f[0]); } };
-  if (steg === 0) fog(2, [r[0], r[2]]); else { for (let x = 2; x < 62; x++) if ((x + steg) % 3) P.px(x, topp, r[0]); }
-  fog(86, [r[1], r[3]]);
-  // fönster med seriens legend
-  P.rect(10, 22, 44, 36, 0x2c1d2e); P.rect(11, 23, 42, 34, 0xfff8ec); P.rect(12, 24, 40, 32, r[0]);
-  // stjärnor och etikett
-  P.rect(10, 62, 44, 9, 0x2c1d2e); P.rect(11, 63, 42, 7, 0xf2b33d); P.rect(11, 63, 42, 1, 0xfff0a0);
-  for (let i = 0; i < 5; i++) { const sx = 16 + i * 8; P.px(sx, 66, 0xfff8ec); P.px(sx - 1, 66, 0xfff0a0); P.px(sx + 1, 66, 0xfff0a0); P.px(sx, 65, 0xfff0a0); P.px(sx, 67, 0xfff0a0); }
-  P.rect(14, 75, 36, 2, r[0]); P.rect(18, 79, 28, 1, r[0]);
-  if (steg > 0 && kanter) for (let i = 0; i < 4; i++) P.rect(8 + i * 13, topp - 2, 10, 3, 0xfff8ec);   // kortkanter sticker upp
+  const topp = 7 + steg * 3, H = hexi, { mix } = window.ARK;   // var toppen slutar (rivs av uppifrån)
+  GR.folie(P, 2, topp, 60, 86 - topp, r); GR.fog(P, 2, 84, 60, 6, r, false);
+  if (steg === 0) GR.fog(P, 2, 3, 60, 6, r, true); else for (let x = 2; x < 62; x++) if ((x * 7) % 3) P.px(x, topp - 1, r[(x & 1) ? 0 : 2]);
+  // hängöglan i toppfogen
+  if (steg === 0) { P.rect(28, 4, 8, 3, r[4]); P.rect(27, 5, 10, 1, r[4]); }
+  // fönstret: guldram, landskapet och seriens legend i en strålkrans
+  P.rect(8, 16, 48, 40, r[4]); P.rect(9, 17, 46, 38, H('#dca434')); P.rect(9, 17, 46, 1, H('#fff8c8')); P.rect(9, 17, 1, 38, H('#fadc68')); P.rect(54, 18, 1, 37, H('#a06a20')); P.rect(9, 54, 46, 1, H('#a06a20')); P.rect(11, 19, 42, 34, H('#5c3c14'));
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 40; x++) { const a = Math.atan2(y - 17, x - 20), d = Math.hypot(x - 20, y - 17); P.px(12 + x, 20 + y, d < 9 ? H('#fffbe0') : Math.floor((a + Math.PI) / (Math.PI / 9)) % 2 ? (d < 16 ? H('#fff0c4') : r[0]) : (d < 16 ? r[0] : mix(r[0], r[1], 0.6))); }
+  for (const [x, y, sx, sy] of [[9, 17, 1, 1], [54, 17, -1, 1], [9, 54, 1, -1], [54, 54, -1, -1]]) for (let i = 0; i < 6; i++) { P.px(x + sx * i, y + sy, H('#fff0a0')); P.px(x + sx, y + sy * i, H('#fff0a0')); if (i < 4) P.px(x + sx * (i + 1), y + sy * (4 - i), H('#fadc68')); }
+  // namnbandet med fem stjärnor och flikar i sidorna
+  P.rect(1, 59, 62, 15, H('#2a1642')); P.rect(2, 60, 60, 13, H('#52307c')); P.rect(2, 60, 60, 1, H('#b890dc')); P.rect(2, 72, 60, 1, H('#3a2058')); P.rect(4, 62, 56, 1, H('#dca434')); P.rect(4, 70, 56, 1, H('#dca434'));
+  for (let i = 0; i < 5; i++) { const x = 10 + i * 8; P.px(x + 2, 64, H('#fff8dc')); P.rect(x, 65, 5, 1, H('#fff0a0')); P.rect(x + 1, 66, 3, 1, H('#fadc68')); P.rect(x + 1, 67, 1, 1, H('#dca434')); P.rect(x + 3, 67, 1, 1, H('#dca434')); }
+  P.rect(12, 77, 40, 1, r[3]); P.rect(12, 78, 40, 1, r[0]); P.rect(20, 80, 24, 1, r[3]);
+  if (steg > 0 && kanter) for (let i = 0; i < 4; i++) { P.rect(8 + i * 12, topp - 4 + (i % 2), 12, 4, H('#fff8ec')); P.rect(8 + i * 12, topp - 4 + (i % 2), 12, 1, H('#dca434')); }   // kortkanter sticker upp
   P.kontur();
-  const c = P.canvas();
+  const c = P.canvas(), cg = c.getContext('2d');
   const v = GR.varelse(tm ? TEMA_START + O.tema * 15 + tm.e * 3 + 2 : maskot(e) + 2);
-  if (v) c.getContext('2d').drawImage(v, Math.round(32 - v.width / 2), Math.round(40 - v.height / 2));
+  if (v) { cg.save(); cg.beginPath(); cg.rect(11, 19, 42, 34); cg.clip(); cg.drawImage(v, Math.round(32 - v.width / 2), 52 - v.height); cg.restore(); }
+  if (!tm) cg.drawImage(GR.elementIkon(e), 50, 63);
   storCache.set(k, c);
   return c;
 }
@@ -113,11 +111,9 @@ export function ritaOppning(t, dt) {
   // bakgrund: disken i mörkt trä med en grön spelmatta (Drömgården-stilen: platta ytor, ljus kant uppe till vänster, inga gradienter)
   trabalk(0, 0, W, V.H, true);
   const my0 = top + 22, my1 = bot - 44;
+  g.globalAlpha = 0.35; rect(7, my1, W - 12, 3, PAL.kontur); g.globalAlpha = 1;
   rect(5, my0 - 1, W - 10, my1 - my0 + 2, PAL.kontur);
-  rect(6, my0, W - 12, my1 - my0, PAL.filt3);
-  rect(6, my0, W - 12, 1, PAL.filt2); rect(6, my0, 1, my1 - my0, PAL.filt2); rect(6, my1 - 1, W - 12, 1, PAL.filt4);
-  for (let y = my0 + 3; y < my1 - 2; y += 4) for (let x = 9 + ((y >> 2) % 2) * 3; x < W - 8; x += 6) px(x, y, PAL.filt2);
-  rect(10, my0 + 4, W - 20, 1, PAL.filt4); rect(10, my1 - 5, W - 20, 1, PAL.filt4);   // mattans sydda kant
+  bild(spelmatta(W - 12, my1 - my0, 'gron', false), 6, my0);
   skriv(O.tema != null ? T(TEMAN[O.tema].namn) : T(ELEMENT[O.e].serie), W / 2, top + 10, { align: 'c', color: PAL.gul1, shadow: PAL.kontur });
   const cx = Math.round(W / 2), cy = Math.round(V.H * 0.42);
 
@@ -144,7 +140,7 @@ export function ritaOppning(t, dt) {
   if (O.fas === 'riv') { if (rivAnimation(t - O.rivT, cx, cy)) { O.fas = 'vand'; O.vandT = t; } else return; }
 
   // de vända korten i en solfjäder nedtill, det senaste stort i mitten
-  const n = O.kort.length, rad = bot - 104, steg = Math.min(40, Math.floor((W - 56) / Math.max(1, n - 1)));
+  const n = O.kort.length, rad = bot - 114, steg = Math.min(40, Math.floor((W - 56) / Math.max(1, n - 1)));
   const x0 = Math.round(cx - ((n - 1) * steg + 48) / 2);
   for (let i = 0; i < O.i - (O.fas === 'vand' && !O.laddar ? 1 : 0); i++) {
     const id = O.kort[i];
@@ -208,19 +204,23 @@ function vandBild(id, cx, y, a) {
 }
 function glod(cx, cy, t, s) {
   const f = s === 'legend' ? PAL.gul1 : PAL.plo0;
+  // strålarna: kilar som vidgas utåt och vrider sig sakta, i två toner
   for (let i = 0; i < 12; i++) {
-    const a = i / 12 * Math.PI * 2 + t * 0.6, r1 = 34, r2 = 52 + Math.sin(t * 3 + i) * 4;
-    for (let r = r1; r < r2; r += 2) px(cx + Math.cos(a) * r, cy + Math.sin(a) * r, f);
+    const a = i / 12 * Math.PI * 2 + t * 0.35, r2 = (i % 2 ? 52 : 62) + Math.round(Math.sin(t * 3 + i) * 3);
+    for (let r = 30; r < r2; r += 2) { if (Math.sin(a) * r > 38) break; const b = 1 + Math.floor((r - 30) / 7); g.globalAlpha = r < r2 - 12 ? 0.75 : 0.35; rect(cx + Math.cos(a) * r - b / 2, cy + Math.sin(a) * r - b / 2, b + 1, b + 1, r < 44 ? PAL.gul0 : f); }
   }
+  g.globalAlpha = 1;
 }
 function nyMarke(x, y) {
   const s = T(['NEW', 'NY']), w = textW(s) + 6;
   rect(x - w / 2, y - 3, w, 10, PAL.kontur); rect(x - w / 2 + 1, y - 2, w - 2, 8, PAL.ora2);
   skriv(s, x, y - 2, { align: 'c', color: PAL.vit });
 }
+// sällsynthetens färg, ljusad så att den går att läsa på den gröna mattan
+const ljusare = (f) => '#' + window.ARK.mix(hexi(f), 0xffffff, 0.5).toString(16).padStart(6, '0');
 function kortText(id, cx, y) {
   const c = KORT[id], sa = SALLSYNT[c.sallsynt];
   skriv(c.namn, cx, y + 4, { align: 'c', color: PAL.vit, shadow: PAL.kontur });
-  skriv(T(sa.namn) + ' · ' + T(ELEMENT[c.e].namn), cx, y + 15, { align: 'c', color: sa.farg });
+  skriv(T(sa.namn) + ' · ' + T(ELEMENT[c.e].namn), cx, y + 15, { align: 'c', color: ljusare(sa.farg), shadow: PAL.kontur });
   if (O.nya.includes(id)) nyMarke(cx, y - 8);
 }

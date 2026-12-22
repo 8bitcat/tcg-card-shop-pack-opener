@@ -523,7 +523,11 @@ function ritaVimpel(t, sy) {
   // smal nog att inte nå skylten (W 195 → x ≥ 131); långa temanamn bryts på två rader
   const h = handelseNu(), tm = TEMAN[h.m], dagar = Math.max(1, Math.ceil(h.kvar / 864e5));
   const w = 60, x = V.W - w - 4, y = sy + 4, rader = wrap(T(tm.namn), w - 4), hh = rader.length * LINE + 13;
-  rect(x, y, w, hh, PAL.kontur); rect(x + 1, y + 1, w - 2, hh - 2, tm.ramp[3]); rect(x + 1, y + 1, w - 2, 1, tm.ramp[1]);
+  // en vimpel i tyg på en mässingsstång, med guldkant och två flikar nertill
+  rect(x + 1, y, w - 2, hh + 1, PAL.kontur); rect(x + 2, y + 1, w - 4, hh - 1, tm.ramp[3]);
+  for (let i = 0; i < 6; i++) { const b = Math.round((w / 2 - 1) * (1 - i / 6)); rect(x + 1, y + hh + i, b, 1, PAL.kontur); rect(x + w - 1 - b, y + hh + i, b, 1, PAL.kontur); if (b > 2) { rect(x + 2, y + hh + i, b - 2, 1, tm.ramp[3]); rect(x + w + 1 - b - 1, y + hh + i, b - 2, 1, tm.ramp[3]); } }
+  rect(x + 2, y + 2, 1, hh + 1, PAL.gul2); rect(x + w - 3, y + 2, 1, hh + 1, PAL.gul3); rect(x + 4, y + 2, 1, hh, tm.ramp[2]);
+  rect(x - 1, y - 1, w + 2, 4, PAL.kontur); rect(x, y, w, 2, PAL.gul2); rect(x, y, w, 1, PAL.gul0);
   for (let i = 0; i < 4; i++) { const gx = x + 4 + ((i * 17 + Math.floor(t * 3) * 7) % (w - 8)), gy = y + 3 + ((i * 5 + Math.floor(t * 3)) % (hh - 6)); px(gx, gy, PAL.vit); }
   rader.forEach((s, i) => skriv(s, x + w / 2, y + 3 + i * LINE, { align: 'c', color: PAL.vit, shadow: PAL.kontur }));
   skriv(T(['{0} d left', '{0} d kvar'], dagar), x + w / 2, y + 3 + rader.length * LINE, { align: 'c', color: tm.ramp[0] });
@@ -572,10 +576,10 @@ function ritaNav(t, y) {
   NAV.forEach(([id, ik, namn, f], i) => {
     const x = 4 + i * bw;
     knapp('nav_' + id, x + 1, y + 3, bw - 2, NAV_H - 6, '', f, { farg: id === 'butik' ? 'ora' : id === 'oppna' ? 'gul' : 'papp', nyp: 2 });
-    const ic = GR.ikon(ik);
-    bild(ic, x + Math.floor((bw - ic.width) / 2), y + 6);
+    const ic = GR.ikon(ik, true);
+    bild(ic, x + Math.floor((bw - ic.width) / 2), y + 4);
     const s = T(namn);
-    skriv(s, x + bw / 2, y + 20, { align: 'c', color: id === 'butik' ? PAL.vit : PAL.ink });
+    skriv(s, x + bw / 2, y + 21, { align: 'c', color: id === 'butik' ? PAL.vit : PAL.ink });
     if (id === 'oppna' && totaltLager() > 0) { const s2 = String(Math.min(99, totaltLager())), w = textW(s2) + 5; rect(x + bw - w - 2, y + 1, w, 9, PAL.kontur); rect(x + bw - w - 1, y + 2, w - 2, 7, PAL.ora2); skriv(s2, x + bw - 2 - w / 2, y + 2, { align: 'c', color: PAL.vit }); }
     if (id === 'butik' && ladaErbjudande() && !ager('startlada')) { const s2 = timmar(ladaErbjudande()).replace(/ \d+ min$/, ''), w = textW(s2) + 5; rect(x + bw - w - 2, y + 1, w, 9, PAL.kontur); rect(x + bw - w - 1, y + 2, w - 2, 7, PAL.gul2); skriv(s2, x + bw - 2 - w / 2, y + 2, { align: 'c', color: PAL.ink }); }
     if (id === 'album') { const s2 = `${albumAntal()}/${ANTAL}`, w = textW(s2) + 5; rect(x + bw - w - 2, y + 1, w, 9, PAL.kontur); rect(x + bw - w - 1, y + 2, w - 2, 7, PAL.plo2); skriv(s2, x + bw - 2 - w / 2, y + 2, { align: 'c', color: PAL.vit }); }

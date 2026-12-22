@@ -1,7 +1,7 @@
 // TCG Card Shop – alla rutor och menyer, ritade som kortpapp i plommonram med guldhörn (skarm.js panel/band/knapp).
 // En ruta i taget; nästa i kön visas när den förra stängs. main.js ger handlingarna (H), så att modulerna inte
 // importerar varandra i cirkel. All grafik ritas i sin egen storlek (en bildpunkt överallt, pixelstil.md).
-import { g, V, PAL, rect, px, panel, band, knapp, zon, skriv, stycke, textW, wrap, LINE, stapel, pek, zonAntal, klippZoner, bild, prick } from './skarm.js';
+import { g, V, PAL, rect, px, panel, band, knapp, zon, skriv, stycke, textW, wrap, LINE, stapel, pek, zonAntal, klippZoner, bild, prick, cell } from './skarm.js';
 import * as GR from './grafik.js';
 import { S, spara, ager, niva, rykte, serieOppen, ladaPris, kopLada, hyllPris, kanBygga, byggt, bygg, vitrinPlatser, vitrinLagg, vitrinTa,
   albumAntal, temaAntal, TEMA_PRIS, kortVarde, kanGraderas, GRAD_PRIS, harKort, antalAv, dubbletter, saljDubbletter, sidaAntal, sidaKomplett, bastaLeken, LEK_STORLEK, gavaKlar, svitNu, utmanareKlar, nyasteSerie, totaltLager, ladaErbjudande, passNu, passSteg, passKanTa, passTa, passNagotAttTa, PASS_STEG, PASS_POANG, PASS_GRATIS, PASS_BETALT, marknad, hetSerie, dubVarde, dagIndex, harInred, inreda, kanNagotInredas } from './lager.js';
@@ -66,7 +66,7 @@ function rullaSlut(r) {
     rect(r.x + r.w + 3, r.y, 2, r.h, PAL.gr2); rect(r.x + r.w + 3, ly, 2, lh, PAL.plo1);
   }
 }
-function rad(x, y, w, h, markerad = false) { rect(x, y, w, h, markerad ? PAL.gul0 : PAL.gr0); rect(x, y, w, 1, PAL.gr3); rect(x, y + h - 1, w, 1, PAL.gr3); }
+function rad(x, y, w, h, markerad = false) { cell(x, y, w, h, markerad ? PAL.gul0 : PAL.gr0, PAL.gr4); }
 const mynt = () => GR.ikon('mynt');
 const kanKopa = (c) => S.mynt >= c;
 // ett nät av 48×64-kort med rullning. o.rita(id, x, y), o.tryck(id)
@@ -218,7 +218,7 @@ const RUTA = {
     skriv(T(['Page reward {0}', 'Sidans pris {0}'], tal(10000)), r.ix + r.iw, y, { align: 'r', color: S.sidor['t' + h.m] ? PAL.filt3 : ink2 });
     y += 14;
     const rad = (text, id, knappText, gor, o) => {
-      rect(r.ix - 2, y, r.iw + 4, 26, PAL.gr1);
+      cell(r.ix - 2, y, r.iw + 4, 28, PAL.gr0, PAL.gr4);
       stycke(text, r.ix + 2, y + (wrap(text, r.iw - 84).length > 1 ? 3 : 8), r.iw - 84, { color: ink });
       knapp(id, r.ix + r.iw - 76, y + 3, 76, 20, knappText, gor, o);
       y += 30;
@@ -280,7 +280,7 @@ const RUTA = {
     // flikarna: en per serie (sjätte = Stjärnfallet, sjunde och åttonde = Kristall och Korall) och sist månadens
     // glansserie (s2), som har e = 't'. Två rader, så att siffrorna får plats.
     const tw = Math.floor((r.iw - 8) / 5), fx = (n) => r.ix + (n % 5) * (tw + 2), fy = (n) => r.iy - 4 + Math.floor(n / 5) * 22;
-    { const x = fx(N), yy = fy(N), vald = e === 't'; knapp('flik_t', x, yy, tw, 20, '', () => { d.e = 't'; d.sy = 0; }, { farg: vald ? 'gul' : 'papp' }); rect(x + 4, yy + 6, 8, 8, TEMAN[hm].ramp[2]); px(x + 6, yy + 8, PAL.vit); px(x + 9, yy + 11, PAL.vit); skriv(`${temaAntal(hm)}`, x + tw - 4, yy + 5, { align: 'r', color: temaAntal(hm) === 15 ? PAL.filt3 : ink2 }); }
+    { const x = fx(N), yy = fy(N), vald = e === 't'; knapp('flik_t', x, yy, tw, 20, '', () => { d.e = 't'; d.sy = 0; }, { farg: vald ? 'gul' : 'papp' }); bild(GR.temaIkon(hm), x + 3, yy + 5); skriv(`${temaAntal(hm)}`, x + tw - 4, yy + 5, { align: 'r', color: temaAntal(hm) === 15 ? PAL.filt3 : ink2 }); }
     for (let i = 0; i < N; i++) {
       const x = fx(i), yy = fy(i), vald = i === e, komplett = sidaKomplett(i);
       knapp('flik_' + i, x, yy, tw, 20, '', () => { d.e = i; d.sy = 0; }, { farg: vald ? 'gul' : 'papp' });
@@ -388,8 +388,7 @@ const RUTA = {
     const bw = 92, bh = 13, lx = r.ix, rx = r.ix + r.iw - bw;
     // en plats i schemat: namnet, gult för vinnaren och grått för den som är ute
     const plats = (x, yy, namn, lage, jag) => {
-      rect(x, yy, bw, bh, PAL.kontur);
-      rect(x + 1, yy + 1, bw - 2, bh - 2, lage === 'vann' ? PAL.gul2 : lage === 'ute' ? '#d6c8b8' : '#fff8ec');
+      cell(x, yy, bw, bh, lage === 'vann' ? PAL.gul2 : lage === 'ute' ? '#d6c8b8' : '#fff8ec');
       skriv(namn, x + 4, yy + 3, { color: lage === 'ute' ? ink2 : jag ? PAL.filt3 : ink });
       if (lage === 'vann') skriv('✓', x + bw - 9, yy + 3, { color: PAL.gul4 });
     };
@@ -407,7 +406,7 @@ const RUTA = {
     plats(rx, yf + bh + 1, s2 ? ti.andra.namn : '?', fin < 0 ? '' : fin === 1 ? 'vann' : 'ute');
     // pokalen
     const px0 = rx + bw / 2 - 5, py0 = yf - 16;
-    if (fin === 0 || ti.pokaler) { rect(px0, py0, 10, 7, PAL.gul3); rect(px0 + 1, py0 + 1, 8, 1, PAL.gul1); rect(px0 + 3, py0 + 7, 4, 3, PAL.gul4); rect(px0 + 1, py0 + 10, 8, 2, PAL.gul4); }
+    if (fin === 0 || ti.pokaler) bild(GR.ikon('topp'), px0 - 1, py0);
     y = y2 + 2 * bh + 10;
     const text = ti.klar ? T(['You are tonight\'s champion!', 'Du är kvällens mästare!'])
       : tu.ut === 'silver' ? T(['Silver this time. Try again!', 'Silver den här gången. Försök igen!'])
@@ -433,7 +432,7 @@ const RUTA = {
       rad(r.ix - 2, y, r.iw + 4, 28);
       if (v) {
         const c = KORT[v.id];
-        g.drawImage(GR.kortBild(v.id), 0, 6, 48, 26, r.ix, y + 1, 48, 26);
+        rect(r.ix, y + 1, 42, 26, PAL.kontur); g.drawImage(GR.landskap(v.id), 0, 6, 40, 24, r.ix + 1, y + 2, 40, 24); { const vb = GR.varelse(v.id), hh = Math.min(24, vb.height); g.drawImage(vb, 0, 0, vb.width, hh, r.ix + 21 - (vb.width >> 1), y + 26 - hh, vb.width, hh); }
         skriv(c.namn, r.ix + 52, y + 4, { color: ink });
         skriv(T(['Value about {0}', 'Värde runt {0}'], tal(c.varde)), r.ix + 52, y + 15, { color: SALLSYNT[c.sallsynt].farg });
         knapp('vt_' + i, r.ix + r.iw - 44, y + 4, 44, 18, T(['Take', 'Ta ut']), () => vitrinTa(i), { farg: 'papp' });
@@ -572,7 +571,7 @@ const RUTA = {
     if (!inr && kanNagotInredas() && !S.sett?.inredSett) prick(r.ix + fw + 4 + fw - 6, r.iy + 2);
     const top = r.iy + 20;
     if (inr) {
-      const radH = 40, total = INREDORDNING.length * radH + 30;
+      const radH = 44, total = INREDORDNING.length * radH + 30;
       const RR = rulla(r.ix - 2, top, r.iw + 4, r.h - 50, total);
       let y = top + RR.dy;
       y += stycke(T(['Things for the empty floor. Each one brings a few more customers.', 'Saker till det tomma golvet. Varje sak lockar lite fler kunder.']), r.ix, y, r.iw, { color: ink2 }) + 4;
@@ -580,12 +579,12 @@ const RUTA = {
         const b = INRED[k], har = harInred(k), oppnad = niva() >= b.rykte;
         rad(r.ix - 2, y, r.iw + 4, radH - 4, har);
         const ib = GR.inred(k === 'matta' ? 'mattaIkon' : k);
-        bild(ib, r.ix + 2 + Math.round((34 - ib.width) / 2), y + Math.max(1, Math.round((radH - 4 - ib.height) / 2)));
-        skriv(T(b.namn), r.ix + 40, y + 6, { color: oppnad ? ink : PAL.ink3 });
-        skriv(T(['+{0}% customers', '+{0} % kunder'], Math.round(b.kunder * 100)), r.ix + 40, y + 18, { color: PAL.filt3 });
-        if (har) skriv(T(['In the shop ✓', 'I butiken ✓']), r.ix + r.iw - 4, y + 14, { color: PAL.filt3, align: 'r' });
-        else if (!oppnad) { bild(GR.ikon('las'), r.ix + r.iw - 70, y + 11); skriv(T(['Rep. {0}', 'Rykte {0}'], b.rykte), r.ix + r.iw - 54, y + 13, { color: PAL.ora3 }); }
-        else knapp('inred_' + k, r.ix + r.iw - 70, y + 8, 70, 20, tal(b.kost), () => { if (inreda(k)) H.inredd?.(k); else H.saknas?.(); }, { farg: kanKopa(b.kost) ? 'gron' : 'gra', ikon: mynt(), ljud: null });
+        bild(ib, r.ix + 1 + Math.round((42 - ib.width) / 2), y + Math.max(1, Math.round((radH - 4 - ib.height) / 2)));
+        skriv(T(b.namn), r.ix + 47, y + 8, { color: oppnad ? ink : PAL.ink3 });
+        skriv(T(['+{0}% customers', '+{0} % kunder'], Math.round(b.kunder * 100)), r.ix + 47, y + 20, { color: PAL.filt3 });
+        if (har) skriv(T(['In the shop ✓', 'I butiken ✓']), r.ix + r.iw - 4, y + (textW(T(b.namn)) + textW(T(['In the shop ✓', 'I butiken ✓'])) > r.iw - 58 ? 28 : 8), { color: PAL.filt3, align: 'r' });
+        else if (!oppnad) { bild(GR.ikon('las'), r.ix + r.iw - 70, y + 20); skriv(T(['Rep. {0}', 'Rykte {0}'], b.rykte), r.ix + r.iw - 54, y + 22, { color: PAL.ora3 }); }
+        else knapp('inred_' + k, r.ix + r.iw - 70, y + 17, 70, 20, tal(b.kost), () => { if (inreda(k)) H.inredd?.(k); else H.saknas?.(); }, { farg: kanKopa(b.kost) ? 'gron' : 'gra', ikon: mynt(), ljud: null });
         y += radH;
       }
       rullaSlut(RR);
@@ -613,27 +612,27 @@ const RUTA = {
     // ordningen (rapporten u4): Startlådan först med nedräkning, mynten i en rad med bilder, sedan engångsköpen.
     // Samma sju köp och samma priser.
     const maxH = V.H - V.top - V.bot - 30;
-    const r0w = Math.min(244, V.W - 10), iw = r0w - 20, textB = iw - 84;
-    const hojd = (k) => Math.max(46, 18 + wrap(T(KOP[k].text), textB).length * LINE + 6);
+    const r0w = Math.min(244, V.W - 10), iw = r0w - 20;
+    const hojd = (k) => 40 + wrap(T(KOP[k].text), iw - 4).length * LINE + 3;
     const MYNT = ['myntficka', 'myntpase', 'myntkista'];
     const rader = ['startlada', 'butiksagare', 'glanshylla', 'samlarparm', 'rygg', 'vintertema'].sort((a, b) => ager(a) - ager(b));
     const kvar = ladaErbjudande();
     const not = T(['No subscriptions and no ads. Packs are only bought with coins, and every card can be found by playing. Purchases never make a card stronger.', 'Inga prenumerationer och ingen reklam. Paket köps bara med mynt, och alla kort går att få genom att spela. Köp gör aldrig ett kort starkare.']);
-    const MH = 70;
+    const MH = 86;
     const total = rader.reduce((a, k) => a + hojd(k) + 4, 0) + MH + 4 + 26 + wrap(not, iw).length * LINE + 4;
     const r = ram(r0w, Math.min(maxH, total + 34), T(['Buy', 'Köp']), { bandFarg: PAL.ora3 });
     const RR = rulla(r.ix - 2, r.iy + 4, r.iw + 4, r.h - 28, total);
     let y = r.iy + 4 + RR.dy;
     const rad = (k) => {
       const p = KOP[k], ag = ager(k), h = hojd(k);
-      rect(r.ix - 2, y, r.iw + 4, h, PAL.kontur); rect(r.ix - 1, y + 1, r.iw + 2, h - 2, p.basta || (k === 'startlada' && kvar && !ag) ? PAL.gul0 : PAL.gr0); rect(r.ix - 1, y + 1, r.iw + 2, 1, PAL.vit);
-      bild(kopIkon(k), r.ix + 2, y + 4);
-      skriv(T(p.namn), r.ix + 18, y + 4, { color: ink });
+      cell(r.ix - 2, y, r.iw + 4, h, p.basta || (k === 'startlada' && kvar && !ag) ? PAL.gul0 : PAL.gr0);
+      bild(kopIkon(k), r.ix, y + 4);
+      skriv(T(p.namn), r.ix + 36, y + 4, { color: ink });
       const tagg = k === 'startlada' && kvar ? T(['{0} left', '{0} kvar'], timmar(kvar).replace(/ \d+ min$/, '')) : p.basta ? T(['Best value', 'Bäst värde']) : null;
-      if (tagg && !ag) { const w = textW(tagg) + 6; rect(r.ix + r.iw - w, y + 3, w, 10, PAL.ora2); skriv(tagg, r.ix + r.iw - w / 2, y + 4, { align: 'c', color: PAL.vit }); }
-      stycke(T(p.text), r.ix + 18, y + 16, textB, { color: ink2 });
+      if (tagg && !ag) { const w = textW(tagg) + 6; rect(r.ix + 36, y + 20, w, 11, PAL.ora3); rect(r.ix + 36, y + 20, w, 10, PAL.ora2); skriv(tagg, r.ix + 36 + w / 2, y + 21, { align: 'c', color: PAL.vit }); }
+      stycke(T(p.text), r.ix + 2, y + 39, r.iw - 4, { color: ink2 });
       const pris = ag ? T(['Owned', 'Köpt']) : H.pris?.(k) || p.usd;
-      knapp('kop_' + k, r.ix + r.iw - 66, y + h - 26, 66, 22, pris, () => H.kop?.(k), { farg: ag ? 'gra' : 'gron', av: ag, ljud: null });
+      knapp('kop_' + k, r.ix + r.iw - 66, y + 15, 66, 22, pris, () => H.kop?.(k), { farg: ag ? 'gra' : 'gron', av: ag, ljud: null });
       y += h + 4;
     };
     // Startlådan först (om den inte är köpt)
@@ -643,10 +642,10 @@ const RUTA = {
       const tw = Math.floor((r.iw + 4 - 8) / 3);
       MYNT.forEach((k, i) => {
         const p = KOP[k], x = r.ix - 2 + i * (tw + 4);
-        rect(x, y, tw, MH, PAL.kontur); rect(x + 1, y + 1, tw - 2, MH - 2, PAL.gr0); rect(x + 1, y + 1, tw - 2, 1, PAL.vit);
-        const ic = kopIkon(k); bild(ic, x + Math.round((tw - ic.width) / 2), y + 5);
-        skriv(tal(p.mynt), x + tw / 2, y + 22, { align: 'c', color: ink });
-        if (p.popular) { const tg = T(['Popular', 'Populärast']), w = Math.min(tw - 4, textW(tg) + 6); rect(x + (tw - w) / 2, y + 32, w, 10, PAL.ora2); skriv(tg, x + tw / 2, y + 33, { align: 'c', color: PAL.vit }); }
+        cell(x, y, tw, MH, PAL.gr0); rect(x + 1, y + 1, tw - 2, 1, PAL.vit);
+        const ic = kopIkon(k); bild(ic, x + Math.round((tw - ic.width) / 2), y + 4);
+        skriv(tal(p.mynt), x + tw / 2, y + 38, { align: 'c', color: ink });
+        if (p.popular) { const tg = T(['Popular', 'Populärast']), w = Math.min(tw - 4, textW(tg) + 6); rect(x + (tw - w) / 2, y + 49, w, 10, PAL.ora2); skriv(tg, x + tw / 2, y + 50, { align: 'c', color: PAL.vit }); }
         knapp('kop_' + k, x + 3, y + MH - 25, tw - 6, 22, H.pris?.(k) || p.usd, () => H.kop?.(k), { farg: 'gron', ljud: null });
       });
       y += MH + 4;
@@ -665,7 +664,7 @@ const RUTA = {
     GAVOR.forEach((gv, i) => {
       const x = r.ix + (i % 4) * (cw + 2) + (i >= 4 ? Math.floor(cw / 2) : 0), y = r.iy + Math.floor(i / 4) * (ch + 4);
       const nu = i === dagIdx;
-      rect(x, y, cw, ch, PAL.kontur); rect(x + 1, y + 1, cw - 2, ch - 2, nu && klar ? PAL.gul0 : i < dagIdx ? PAL.gr2 : PAL.gr0);
+      cell(x, y, cw, ch, nu && klar ? PAL.gul0 : i < dagIdx ? PAL.gr2 : PAL.gr0);
       skriv(T(['Day {0}', 'Dag {0}'], i + 1), x + cw / 2, y + 3, { align: 'c', color: ink2 });
       const ik = gv.paket > 1 ? GR.lada(e) : GR.ikon('oppna');
       bild(ik, x + Math.floor((cw - ik.width) / 2), y + 13 + Math.floor((22 - ik.height) / 2));
@@ -882,10 +881,10 @@ const RUTA = {
   // ===== erbjudanden, notiser och belöningar =====
   erbjudande(d) {
     const k = d.k, p = KOP[k];
-    const r = ram(226, 212, T(['Special offer', 'Erbjudande']), { bandFarg: PAL.ora3 });
-    bild(kopIkon(k), V.W / 2 - 6, r.iy);
-    skriv(T(p.namn), V.W / 2, r.iy + 16, { align: 'c', color: ink });
-    let y = r.iy + 29;
+    const r = ram(226, 232, T(['Special offer', 'Erbjudande']), { bandFarg: PAL.ora3 });
+    bild(kopIkon(k), V.W / 2 - 16, r.iy);
+    skriv(T(p.namn), V.W / 2, r.iy + 36, { align: 'c', color: ink });
+    let y = r.iy + 49;
     if (d.skal) y += stycke(d.skal, r.ix, y, r.iw, { color: PAL.ora3, align: 'c' }) + 3;
     stycke(T(p.text), r.ix, y, r.iw, { color: ink2, align: 'c' });
     if (d.kvar) skriv(T(['Offer ends in {0}', 'Erbjudandet slutar om {0}'], timmar(d.kvar())), V.W / 2, r.y + r.h - 70, { align: 'c', color: PAL.ora3 });
@@ -899,7 +898,7 @@ const RUTA = {
     knapp('notis_nej', r.ix, r.y + r.h - 30, r.iw, 20, T(['Not now', 'Inte nu']), () => { stang(); H.notisNej?.(); }, { farg: 'papp' });
   },
   beloning(d, t) {
-    const ik = d.bild || GR.ikon(d.ikon || 'mynt');
+    const ik = d.bild || GR.kopBild(d.ikon || 'mynt') || GR.ikon(d.ikon || 'mynt');
     const tx = d.text || '', rader = wrap(tx, 190).length;
     const r = ram(214, 78 + ik.height + rader * LINE, d.titel || T(['Reward!', 'Belöning!']), { stang: false, bandFarg: PAL.gul3 });
     bild(ik, V.W / 2 - Math.floor(ik.width / 2), r.iy + 2);
@@ -918,5 +917,5 @@ const RUTA = {
 
 // köpens ikoner
 function kopIkon(k) {
-  return GR.ikon({ startlada: 'gava', myntficka: 'mynt', myntpase: 'mynt', glanshylla: 'butik', samlarparm: 'album', butiksagare: 'topp', myntkista: 'kassa', rygg: 'lek', vintertema: 'butik', pass: 'kalender' }[k] || 'mynt');
+  return GR.kopBild(k) || GR.ikon({ startlada: 'gava', myntficka: 'mynt', myntpase: 'mynt', glanshylla: 'butik', samlarparm: 'album', butiksagare: 'topp', myntkista: 'kassa', rygg: 'lek', vintertema: 'butik', pass: 'kalender' }[k] || 'mynt');
 }

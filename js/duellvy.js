@@ -4,7 +4,8 @@
 //   · Tryck på ett kort på handen och sedan på din sida av bordet för att lägga ut det (eller tryck två gånger).
 //   · Tryck på ett av dina kort på bordet och sedan på det du vill anfalla: ett kort eller motståndarens hjälte.
 //   · Motståndaren spelar sin tur ett drag i taget, så att man ser vad som händer.
-import { g, V, PAL, rect, px, bild, skriv, stycke, knapp, zon, textW, platta, wrap, LINE } from './skarm.js';
+import { g, V, PAL, rect, px, bild, skriv, stycke, knapp, zon, textW, platta, wrap, LINE, cell, trabalk } from './skarm.js';
+import { spelmatta } from './mobler.js';
 import * as GR from './grafik.js';
 import { KORT, ELEMENT, FORMER, statsAv, stilAv, slar } from './kort.js';
 import { kanSpela, spela, kanAnfalla, malFor, anfallMed, slutaTur, motSteg, anfall, MAX_ENERGI, MAX_BORD } from './duell.js';
@@ -78,13 +79,13 @@ export function ritaDuell(t, dt) {
   if (D.laget === 'slut' && !DV.slutT) DV.slutT = t + 0.3;
 
   // bordet
-  rect(0, 0, W, V.H, PAL.tra3);
-  for (let y = 0; y < V.H; y += 6) rect(0, y, W, 1, PAL.tra4);
-  rect(3, fy0 - 3, W - 6, fy1 - fy0 + 6, PAL.kontur); rect(4, fy0 - 2, W - 8, fy1 - fy0 + 4, PAL.tra1);
-  rect(6, fy0, W - 12, fy1 - fy0, PAL.filt2);
-  for (let y = fy0; y < fy1; y += 3) for (let x = 6 + (y % 2) * 2; x < W - 6; x += 5) px(x, y, PAL.filt1);
+  trabalk(0, 0, W, V.H, true);
   const mitt = Math.round((fy0 + fy1) / 2);
-  rect(10, mitt, W - 20, 1, PAL.filt3);
+  g.globalAlpha = 0.35; rect(5, fy1 + 3, W - 8, 2, PAL.kontur); g.globalAlpha = 1;
+  rect(3, fy0 - 3, W - 6, fy1 - fy0 + 6, PAL.kontur); rect(4, fy0 - 2, W - 8, fy1 - fy0 + 4, PAL.gul3); rect(4, fy0 - 2, W - 8, 1, PAL.gul0);
+  bild(spelmatta(W - 12, mitt - fy0 - 1, 'vin'), 6, fy0); bild(spelmatta(W - 12, fy1 - mitt - 1, 'gron'), 6, mitt + 1);
+  rect(5, mitt - 1, W - 10, 2, PAL.gul2); rect(5, mitt - 1, W - 10, 1, PAL.gul0);
+  { const k = Math.round(W / 2); for (let i = 0; i < 6; i++) rect(k - 6 + i, mitt - i, 12 - i * 2, i * 2 + 1, i < 1 ? PAL.kontur : i < 3 ? PAL.gul2 : PAL.bla1); px(k - 1, mitt - 1, PAL.vit); }
 
   // motståndarens rad överst
   const mal = DV.anf != null ? malFor(D, 'jag', DV.anf) : [];
@@ -92,14 +93,14 @@ export function ritaDuell(t, dt) {
     const sk = skakar('h_mot', t), y = top + 2;
     const kanMal = mal.includes('hjalte');
     if (kanMal) { const f = Math.floor(t * 4) % 2 ? PAL.rod1 : PAL.gul0; rect(2, y - 1, W - 4, 28, f); }
-    rect(3 + sk, y, W - 6, 26, PAL.kontur); rect(4 + sk, y + 1, W - 8, 24, PAL.plo3);
+    cell(3 + sk, y, W - 6, 26, '#7c4a2a');
     bild(figur(DV.mot.look, 0, 0), 2 + sk, y - 4);   // Drömgårdens figur (folk.js) har luft runt sig
     skriv(DV.mot.namn, 30 + sk, y + 3, { color: PAL.vit, shadow: PAL.kontur });
     skriv(T(ELEMENT[DV.mot.e].namn), 30 + sk, y + 14, { color: ELEMENT[DV.mot.e].ramp[0] });
     hjarta(W - 44 + sk, y + 5, D.mot.liv, D.mot.max);
     // energi och kort på handen
     const hx = W - 74;
-    for (let i = 0; i < Math.min(5, D.mot.hand.length); i++) { rect(hx - i * 4, y + 6, 6, 9, PAL.kontur); rect(hx - i * 4 + 1, y + 7, 4, 7, PAL.plo1); }
+    for (let i = 0; i < Math.min(5, D.mot.hand.length); i++) bild(GR.miniRygg(), hx - 2 - i * 4, y + 6);
     skriv(String(D.mot.hand.length), hx + 9, y + 7, { color: PAL.vit1 });
     DV.hjalte.mot = { x: W - 34, y: y + 12 };
     zon('mal_hjalte', 3, y, W - 6, 26, () => {
@@ -147,19 +148,18 @@ export function ritaDuell(t, dt) {
       zon('bord_jag', 6, mitt + 2, W - 12, fy1 - mitt - 2, () => lagg(DV.vald), { ljud: null });
     }
   }
-  if (D.mot.bord.length === 0 && D.jag.bord.length === 0 && D.tur <= 2) skriv(T(['The board is empty', 'Bordet är tomt']), W / 2, mitt - 12, { align: 'c', color: PAL.filt0 });
+  if (D.mot.bord.length === 0 && D.jag.bord.length === 0 && D.tur <= 2) skriv(T(['The board is empty', 'Bordet är tomt']), W / 2, mitt - 18, { align: 'c', color: PAL.vit1, shadow: PAL.kontur });
 
   // din rad: liv, energi och Avsluta tur
   {
     const sk = skakar('h_jag', t);
-    rect(3 + sk, by, W - 6, 22, PAL.kontur); rect(4 + sk, by + 1, W - 8, 20, PAL.plo3);
+    cell(3 + sk, by, W - 6, 22, '#7c4a2a');
     hjarta(8 + sk, by + 3, D.jag.liv, D.jag.max);
     DV.hjalte.jag = { x: 22, y: by + 10 };
     const ex = 42;
     for (let i = 0; i < MAX_ENERGI; i++) {
       const x = ex + i * 8, finns = i < D.jag.maxEnergi, full = i < D.jag.energi;
-      rect(x, by + 6, 7, 9, PAL.kontur); rect(x + 1, by + 7, 5, 7, !finns ? PAL.plo4 : full ? PAL.bla1 : PAL.plo2);
-      if (full) px(x + 2, by + 8, PAL.bla0);
+      bild(GR.kristall(!finns ? 0 : full ? 2 : 1), x, by + 5);
     }
     skriv(`${D.jag.energi}/${D.jag.maxEnergi}`, ex + MAX_ENERGI * 8 + 2, by + 7, { color: PAL.bla0 });
   }
@@ -174,7 +174,7 @@ export function ritaDuell(t, dt) {
   }
 
   // handen
-  rect(0, hy - 4, W, bot - hy + 4 + V.bot, PAL.plo4); rect(0, hy - 4, W, 1, PAL.plo1);
+  trabalk(0, hy - 4, W, bot - hy + 4 + V.bot, true);
   const hand = D.jag.hand, n = hand.length, handPos = {};
   const hsteg = Math.min(KB + 3, Math.floor((W - 12 - KB) / Math.max(1, n - 1)));
   const hx0 = Math.round((W - ((n - 1) * hsteg + KB)) / 2);
@@ -196,9 +196,9 @@ export function ritaDuell(t, dt) {
 
   // raden som förklarar: lärduellens steg, ett meddelande, det valda kortet eller vad man kan göra nu
   const coach = DV.coach && minTur ? coachSteg(D) : null;
-  const ruta = (text, farg = PAL.vit1, bak = PAL.plo4) => { rect(4, iy, W - 8, 38, PAL.kontur); rect(5, iy + 1, W - 10, 36, bak); stycke(text, 8, iy + 3, W - 16, { color: farg }); };
+  const ruta = (text, farg = PAL.vit1, bak = PAL.plo4) => { panel38(iy, W, bak); stycke(text, 8, iy + 3, W - 16, { color: farg }); };
   if (coach) {
-    rect(4, iy, W - 8, 38, PAL.kontur); rect(5, iy + 1, W - 10, 36, PAL.vit1); rect(5, iy + 1, W - 10, 1, PAL.gul1);
+    panel38(iy, W, PAL.vit1);
     stycke(coach.text, 8, iy + 3, W - 16, { color: PAL.ink });
     const puls = Math.floor(t * 4) % 2 ? PAL.gul0 : PAL.gul2;
     const m = coach.mal === 'kort' ? { ...handPos[coach.id], w: KB, h: KH } : coach.mal === 'klar' ? { x: W - kw - 5, y: by + 1, w: kw, h: 20 }
@@ -209,7 +209,7 @@ export function ritaDuell(t, dt) {
   else if (DV.info != null || DV.vald != null) {
     const inf = DV.vald != null ? { id: DV.vald } : DV.info, c = KORT[inf.id], f = FORMER[c.form];
     const k = inf.uid != null ? D[inf.s]?.bord.find((x) => x.uid === inf.uid) : null, st = statsAv(c.id);
-    rect(4, iy, W - 8, 38, PAL.kontur); rect(5, iy + 1, W - 10, 36, PAL.plo4);
+    panel38(iy, W, PAL.plo4);
     skriv(c.namn, 8, iy + 3, { color: PAL.gul0 });
     const a = k ? anfall(D, inf.s, k) : st.atk, l = k ? k.liv : st.liv;
     skriv(T(['{0} atk · {1} life', '{0} anf · {1} liv'], a, l) + (k ? '' : ' · ' + T(['cost {0}', 'kostar {0}'], c.kost)), W - 8, iy + 3, { align: 'r', color: PAL.vit1 });
@@ -244,6 +244,8 @@ export function ritaDuell(t, dt) {
   }
 }
 
+// förklaringsrutan: mörkt trä eller papper i en tunn guldram
+function panel38(y, W, bak) { rect(5, y, W - 10, 38, PAL.kontur); rect(4, y + 1, W - 8, 36, PAL.kontur); rect(5, y + 1, W - 10, 36, PAL.gul3); rect(5, y + 1, W - 10, 1, PAL.gul1); rect(6, y + 2, W - 12, 34, bak); }
 function lagg(id) {
   const D = DV.D;
   if (!kanSpela(D, 'jag', id)) { H.ljud?.('close'); return; }
@@ -272,31 +274,23 @@ function hjarta(x, y, liv, max) {
 
 // ett kort på bordet: varelsen i en ram med anfall och liv
 function token(k, x, y, s, t, o = {}) {
-  const c = KORT[k.id], st = statsAv(k.id), ramp = (stilAv(c) || ELEMENT[c.e]).ramp, f = c.form;
+  const c = KORT[k.id], st = statsAv(k.id), f = c.form;
   const vakt = f === 'bjorn' && !k.smyg;
   if (k.smyg && !o.spok) g.globalAlpha = 0.6;
   if (o.vald) rect(x - 3, y - 3, TW + 6, TH + 6, PAL.gul0);
   else if (o.mal) rect(x - 3, y - 3, TW + 6, TH + 6, Math.floor(t * 4) % 2 ? PAL.rod1 : PAL.gul0);
   else if (o.valbar) rect(x - 2, y - 2, TW + 4, TH + 4, Math.floor(t * 3) % 2 ? PAL.filt0 : PAL.filt4);
-  rect(x, y, TW, TH, PAL.kontur);
-  rect(x + 1, y + 1, TW - 2, TH - 2, vakt ? PAL.gul2 : ramp[2]);
-  rect(x + 1, y + 1, TW - 2, 1, vakt ? PAL.gul0 : ramp[1]);
-  const wx = x + (vakt ? 3 : 2), wy = y + (vakt ? 3 : 2), ww = TW - (vakt ? 6 : 4), wh = 34 - (vakt ? 1 : 0);
-  rect(wx, wy, ww, wh, ramp[4]);
-  const v = GR.varelse(k.id);
-  g.save(); g.beginPath(); g.rect(wx, wy, ww, wh); g.clip();
-  bild(v, Math.round(wx + ww / 2 - v.width / 2), wy + wh - v.height);
-  g.restore();
+  bild(GR.bordKort(k.id, vakt), x, y);
   if (k.skold) { rect(x - 1, y - 1, TW + 2, 1, PAL.bla0); rect(x - 1, y + TH, TW + 2, 1, PAL.bla0); rect(x - 1, y, 1, TH, PAL.bla0); rect(x + TW, y, 1, TH, PAL.bla0); }
-  bild(GR.elementIkon(c.e), x + TW / 2 - 4, y + 38);
   // anfall och liv
   const a = DV.D ? anfall(DV.D, s, k) : k.atk;
-  ruta(x + 1, y + 37, a, PAL.ora2, a > st.atk ? PAL.filt0 : PAL.vit);
-  ruta(x + TW - 14, y + 37, Math.max(0, k.liv), PAL.rod2, k.liv < k.max ? PAL.rod0 : PAL.vit);
+  ruta(x + 1, y + 37, a, false, a > st.atk ? '#c8ff9c' : PAL.vit);
+  ruta(x + TW - 13, y + 37, Math.max(0, k.liv), true, k.liv < k.max ? PAL.gul0 : PAL.vit);
   if (!k.redo && s === 'jag' && DV.D?.vem === 'jag' && !o.spok) skriv('z', x + TW - 6, y + 3, { color: PAL.vit1, shadow: PAL.kontur });
   g.globalAlpha = 1;
 }
-function ruta(x, y, n, bak, farg) {
-  rect(x, y, 13, 12, PAL.kontur); rect(x + 1, y + 1, 11, 10, bak);
-  skriv(String(n), x + 7, y + 2, { align: 'c', color: farg, shadow: PAL.kontur });
+const markeBild = {};
+function ruta(x, y, n, liv, farg) {   // samma sköld och hjärta som på korten
+  const b = markeBild[liv] ||= (() => { const P = window.ARK.Pix(14, 14); GR.markeStat(P, 1, 1, liv); return P.canvas(); })();
+  bild(b, x - 1, y - 1); skriv(String(n), x + 6, y + (liv ? 1 : 1), { align: 'c', color: farg, outline: '#5e1c1c' });
 }
