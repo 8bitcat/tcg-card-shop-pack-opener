@@ -73,90 +73,150 @@ export function skugga(cx, cy, rx, ry = Math.max(1, Math.round(rx * 0.4))) {
 }
 
 // ---------- paneler ----------
-// typ: 'papp' kortpapp i plommonram · 'plo' mörk plommonpanel (duellen, natt) · 'mork' halvgenomskinlig
+// Träytor ritas en gång per storlek och sparas (omritningen 2026-12-22): långa brädor med ådring, kvistar och en ton per
+// bräda, låg kontrast i fogarna så att de läses som trä och inte som tegel.
+const traytor = new Map();
+export function malaBrador(P, X, Y, w, h, rh, [ljus, bas, mrk, fog], fro = 0) {
+  const { hash, mix } = window.ARK, px = (x, y, c) => { if (x >= 0 && y >= 0 && x < w && y < h) P.px(X + x, Y + y, c); };
+  for (let r = 0, y0 = 0; y0 < h; r++, y0 += rh) {
+    let x0 = -Math.floor(hash(r, 3, 9 + fro) * 70);
+    for (let i = 0; x0 < w; i++) {
+      const L = 74 + Math.floor(hash(r, i, 4 + fro) * 58), ton = hash(i, r, 7 + fro), c = mix(bas, ton < 0.5 ? mrk : ljus, Math.abs(ton - 0.5) * 0.7);
+      for (let y = 0; y < rh; y++) for (let x = 0; x < L; x++) px(x0 + x, y0 + y, y === 0 ? mix(c, ljus, 0.55) : y === rh - 1 ? fog : c);
+      for (let a = 0; a < 5; a++) {   // ådring: långa mjuka streck som följer brädan
+        const ay = 2 + Math.floor(hash(i + a, r, 21 + fro) * (rh - 4)), ax = Math.floor(hash(a, r + i, 22 + fro) * (L - 26)) + 3, al = 9 + Math.floor(hash(a, i, 23 + fro) * 20);
+        for (let x = 0; x < al; x++) px(x0 + ax + x, y0 + ay + (x > al * 0.6 ? 1 : 0), mix(c, a % 2 ? mrk : ljus, 0.42));
+      }
+      if (hash(r, i, 31 + fro) > 0.7) { const qx = x0 + 14 + Math.floor(hash(r, i, 32) * (L - 30)), qy = y0 + (rh >> 1), k = mix(c, mrk, 0.8); for (let q = -1; q < 3; q++) { px(qx + q, qy - 1, k); px(qx + q, qy + 1, k); } px(qx - 2, qy, k); px(qx + 3, qy, k); px(qx, qy, fog); px(qx + 1, qy, fog); }
+      for (let y = 0; y < rh; y++) { px(x0 + L - 1, y0 + y, fog); if (y && y < rh - 1) px(x0, y0 + y, mix(c, ljus, 0.4)); }
+      for (const [a, b] of [[2, 3], [2, rh - 4], [L - 4, 3], [L - 4, rh - 4]]) px(x0 + a, y0 + b, mix(c, fog, 0.8));   // spikar
+      x0 += L;
+    }
+  }
+}
+export function brador(w, h, mork = false, rh = 11) {
+  const k = w + 'x' + h + (mork ? 'm' : 'l') + rh;
+  if (traytor.has(k)) return traytor.get(k);
+  if (traytor.size > 60) traytor.clear();
+  const P = window.ARK.Pix(w, h);
+  malaBrador(P, 0, 0, w, h, rh, mork ? [0x8a5632, 0x74452a, 0x633821, 0x4a2a1a] : [0xbf8450, 0xa86e3e, 0x965e34, 0x74462a]);
+  const c = P.canvas(); traytor.set(k, c); return c;
+}
+// typ: 'papp' pergament i träpärm · 'plo' mörk träpanel (duellen, natt) · 'mork' halvgenomskinlig
 export function panel(x, y, w, h, typ = 'papp') {
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
-  if (typ === 'mork') { g.globalAlpha = 0.84; rect(x, y, w, h, PAL.plo4); g.globalAlpha = 1; rect(x, y, w, 1, PAL.plo3); rect(x, y + h - 1, w, 1, PAL.kontur); return; }
+  if (typ === 'mork') {
+    g.globalAlpha = 0.9; rect(x + 1, y, w - 2, h, PAL.plo4); rect(x, y + 1, w, h - 2, PAL.plo4); g.globalAlpha = 1;
+    rect(x + 2, y + 1, w - 4, 1, PAL.plo2); rect(x + 1, y + 2, 1, h - 4, PAL.plo3); rect(x + 2, y + h - 2, w - 4, 1, PAL.kontur);
+    px(x + 2, y + 2, PAL.gul3); px(x + w - 3, y + 2, PAL.gul3); px(x + 2, y + h - 3, PAL.gul3); px(x + w - 3, y + h - 3, PAL.gul3);
+    return;
+  }
   const mork = typ === 'plo';
+  // skuggan rutan kastar nedåt höger
+  g.globalAlpha = 0.28; rect(x + 3, y + h, w - 3, 3, PAL.kontur); rect(x + w, y + 3, 2, h - 2, PAL.kontur); g.globalAlpha = 1;
   // träpärmen: mörkbrun kant, ljus överkant och vänsterkant, skuggad underkant (ljus uppifrån vänster)
   rect(x + 2, y, w - 4, h, PAL.kontur); rect(x, y + 2, w, h - 4, PAL.kontur); rect(x + 1, y + 1, w - 2, h - 2, PAL.kontur);
   rect(x + 2, y + 1, w - 4, h - 2, PAL.plo2); rect(x + 1, y + 2, w - 2, h - 4, PAL.plo2);
   rect(x + 3, y + 1, w - 6, 1, PAL.plo0); rect(x + 1, y + 3, 1, h - 7, PAL.plo1);
   rect(x + 1, y + h - 3, w - 2, 1, PAL.plo3); rect(x + w - 2, y + 3, 1, h - 6, PAL.plo3);
-  // pergamentet (eller mörkt trä) med 1 bildpunkt mörkbrun kant, ljus överkant och mörk underkant
+  for (let i = 12; i < w - 20; i += 29) { rect(x + i, y + 2, 9, 1, PAL.plo1); rect(x + i + 11, y + h - 4, 7, 1, PAL.plo3); }   // ådring
+  // pergamentet (eller mörkt trä) med 1 bildpunkt mörkbrun kant
   rect(x + 3, y + 3, w - 6, h - 7, mork ? PAL.kontur : PAL.plo4);
-  rect(x + 4, y + 4, w - 8, h - 9, mork ? PAL.plo3 : PAL.gr1);
-  rect(x + 4, y + 4, w - 8, 1, mork ? PAL.plo2 : PAL.gr0);
-  rect(x + 4, y + h - 7, w - 8, 2, mork ? PAL.plo4 : PAL.gr2);
-  if (!mork) {   // små hörnprydnader i pergamentet, som Drömgårdens rutor
-    for (const [hx, hy, sx, sy] of [[x + 6, y + 6, 1, 1], [x + w - 7, y + 6, -1, 1], [x + 6, y + h - 9, 1, -1], [x + w - 7, y + h - 9, -1, -1]]) {
-      px(hx, hy, PAL.gr3); px(hx + sx, hy, PAL.gr3); px(hx + sx * 2, hy, PAL.gr2); px(hx, hy + sy, PAL.gr3); px(hx, hy + sy * 2, PAL.gr2);
+  if (mork) { rect(x + 4, y + 4, w - 8, h - 9, PAL.plo3); rect(x + 4, y + 4, w - 8, 1, PAL.plo2); rect(x + 4, y + h - 7, w - 8, 2, PAL.plo4); }
+  else {
+    rect(x + 4, y + 4, w - 8, h - 9, '#f6e6c2');
+    rect(x + 4, y + 4, w - 8, 1, PAL.gr2); rect(x + 4, y + 5, 1, h - 11, PAL.gr1);       // pärmens skugga på papperet
+    rect(x + 4, y + h - 7, w - 8, 2, PAL.gr2); rect(x + 4, y + h - 8, w - 8, 1, PAL.gr1); rect(x + w - 5, y + 5, 1, h - 12, PAL.gr2);
+    // en tunn tryckt linje innanför kanten, med rutor i hörnen
+    const lx = x + 6, ly = y + 7, lw = w - 12, lh = h - 17;
+    rect(lx + 5, ly, lw - 10, 1, PAL.gr2); rect(lx + 5, ly + lh, lw - 10, 1, PAL.gr2); rect(lx, ly + 5, 1, lh - 9, PAL.gr2); rect(lx + lw - 1, ly + 5, 1, lh - 9, PAL.gr2);
+    for (const [hx, hy, sx, sy] of [[lx, ly, 1, 1], [lx + lw - 1, ly, -1, 1], [lx, ly + lh, 1, -1], [lx + lw - 1, ly + lh, -1, -1]]) {
+      px(hx + sx * 2, hy + sy, PAL.gr3); px(hx + sx, hy + sy * 2, PAL.gr3); px(hx + sx * 3, hy + sy * 2, PAL.gr3); px(hx + sx * 2, hy + sy * 3, PAL.gr3); px(hx + sx * 2, hy + sy * 2, PAL.gul3);
+      px(hx + sx * 4, hy, PAL.gr3); px(hx, hy + sy * 4, PAL.gr3);
     }
   }
-  // guldhörn på pärmen, som på Drömgårdens bok
-  for (const [hx, hy, sx, sy] of [[x + 1, y + 1, 1, 1], [x + w - 2, y + 1, -1, 1], [x + 1, y + h - 3, 1, -1], [x + w - 2, y + h - 3, -1, -1]]) {
-    px(hx + sx, hy, PAL.gul1); px(hx, hy + sy, PAL.gul2); px(hx + sx, hy + sy, PAL.gul2); px(hx + sx * 2, hy, PAL.gul2); px(hx, hy + sy * 2, PAL.gul3);
+  // mässingsbeslag i hörnen, som på Drömgårdens bok
+  for (const [hx, hy, sx, sy] of [[x, y, 1, 1], [x + w - 1, y, -1, 1], [x, y + h - 2, 1, -1], [x + w - 1, y + h - 2, -1, -1]]) {
+    for (let i = 1; i < 8; i++) { px(hx + sx * i, hy + sy, i < 7 ? PAL.gul1 : PAL.gul3); px(hx + sx, hy + sy * i, i < 7 ? PAL.gul2 : PAL.gul3); }
+    for (let i = 2; i < 6; i++) { px(hx + sx * i, hy + sy * 2, PAL.gul2); px(hx + sx * 2, hy + sy * i, PAL.gul3); }
+    px(hx + sx * 3, hy + sy * 3, PAL.gul3); px(hx + sx * 2, hy + sy * 2, PAL.gul0); px(hx + sx * 5, hy + sy * 2, PAL.gul4); px(hx + sx * 2, hy + sy * 5, PAL.gul4);
   }
 }
-// en bjälke av brädor i tra-rampen (HUD, verktygsraden, navigeringen): fogar mellan brädorna, ljus överkant, mörk underkant
+// en bjälke av brädor (HUD, verktygsraden, navigeringen): ljus list upptill, mörk underkant
 export function trabalk(x, y, w, h, mork = false) {
-  x = Math.round(x); y = Math.round(y);
-  const [l, b, s, m] = mork ? [PAL.plo2, PAL.plo3, PAL.plo4, PAL.kontur] : [PAL.plo1, PAL.plo2, PAL.plo3, PAL.plo4];
-  rect(x, y, w, h, b);
-  for (let yy = y + 7; yy < y + h - 1; yy += 8) { rect(x, yy, w, 1, s); rect(x, yy + 1, w, 1, l); }
-  for (let yy = y, r = 0; yy < y + h; yy += 8, r++) for (let xx = x + ((r * 23) % 37); xx < x + w; xx += 37) rect(xx, yy, 1, Math.min(7, y + h - yy), s);
-  rect(x, y, w, 1, l); rect(x, y + h - 1, w, 1, m);
+  x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
+  if (w < 1 || h < 1) return;
+  g.drawImage(brador(w, h, mork), x, y);
+  rect(x, y, w, 1, mork ? PAL.plo2 : PAL.plo0); rect(x, y + 1, w, 1, mork ? '#8a5632' : PAL.plo1);
+  rect(x, y + h - 2, w, 1, mork ? PAL.plo4 : PAL.plo3); rect(x, y + h - 1, w, 1, PAL.kontur);
 }
-// en liten pergamentlapp (HUD:ens mynt och rykte): 1 bildpunkt mörkbrun kant, ljus överkant, mörk underkant
+// en liten pergamentlapp (HUD:ens mynt och rykte): 1 bildpunkt mörkbrun kant, ljus överkant, mörk underkant och nitar
+// en ruta i en lista eller ett rutnät: rundade hörn, ljus kant upptill och skugga nertill
+export function cell(x, y, w, h, f = PAL.gr0, kant = PAL.kontur) {
+  rect(x + 1, y, w - 2, h, kant); rect(x, y + 1, w, h - 2, kant); rect(x + 1, y + 1, w - 2, h - 2, f);
+  g.globalAlpha = 0.6; rect(x + 1, y + 1, w - 2, 1, PAL.vit); g.globalAlpha = 0.35; rect(x + 1, y + 2, 1, h - 4, PAL.vit);
+  g.globalAlpha = 0.16; rect(x + 1, y + h - 3, w - 2, 2, PAL.plo4); rect(x + w - 2, y + 2, 1, h - 5, PAL.plo4); g.globalAlpha = 1;
+}
 export function lapp(x, y, w, h) {
   x = Math.round(x); y = Math.round(y);
+  g.globalAlpha = 0.3; rect(x + 1, y + h, w - 1, 1, PAL.kontur); g.globalAlpha = 1;
   rect(x + 1, y, w - 2, h, PAL.kontur); rect(x, y + 1, w, h - 2, PAL.kontur);
-  rect(x + 1, y + 1, w - 2, h - 2, PAL.gr1); rect(x + 1, y + 1, w - 2, 1, PAL.gr0); rect(x + 1, y + h - 3, w - 2, 2, PAL.gr2);
+  rect(x + 1, y + 1, w - 2, h - 2, PAL.gr1); rect(x + 1, y + 1, w - 2, 1, PAL.vit); rect(x + 1, y + 2, 1, h - 5, PAL.gr0);
+  rect(x + 1, y + h - 3, w - 2, 1, PAL.gr2); rect(x + 1, y + h - 2, w - 2, 1, PAL.gr3); rect(x + w - 2, y + 2, 1, h - 5, PAL.gr2);
+  for (const [a, b] of [[2, 2], [w - 3, 2], [2, h - 4], [w - 3, h - 4]]) px(x + a, y + b, PAL.gr3);
 }
-// ett band med rubrik: en träskylt i tra-rampen (Drömgårdens band), centrerat
+// ett band med rubrik: en träskylt med mässingsnitar och vikta ändar, centrerat
 export function band(cx, y, s, f = PAL.plo2) {
   const w = textW(s) + 22, x = Math.round(cx - w / 2);
-  rect(x - 6, y + 4, 7, 10, PAL.kontur); rect(x + w - 1, y + 4, 7, 10, PAL.kontur);
-  rect(x - 5, y + 5, 6, 8, PAL.plo3); rect(x + w - 1, y + 5, 6, 8, PAL.plo3); rect(x - 5, y + 5, 6, 1, PAL.plo2); rect(x + w - 1, y + 5, 6, 1, PAL.plo2);
-  px(x - 5, y + 9, PAL.kontur); px(x + w + 4, y + 9, PAL.kontur);
-  rect(x + 1, y, w - 2, 16, PAL.kontur); rect(x, y + 1, w, 14, PAL.kontur);
-  rect(x + 1, y + 1, w - 2, 14, f);
-  rect(x + 1, y + 1, w - 2, 1, PAL.plo0); rect(x + 1, y + 2, 1, 11, PAL.plo1); rect(x + 1, y + 13, w - 2, 1, PAL.plo3);
-  px(x + 3, y + 4, PAL.plo3); px(x + w - 4, y + 4, PAL.plo3); px(x + 3, y + 11, PAL.plo3); px(x + w - 4, y + 11, PAL.plo3);   // spikar
+  for (const [ex, v] of [[x - 8, 1], [x + w - 1, -1]]) {   // ändarna, vikta bakåt med ett hack
+    rect(ex, y + 4, 9, 11, PAL.kontur); rect(ex + (v > 0 ? 1 : 0), y + 5, 8, 9, PAL.plo3); rect(ex + (v > 0 ? 1 : 0), y + 5, 8, 1, PAL.plo2); rect(ex + (v > 0 ? 1 : 0), y + 12, 8, 2, PAL.plo4);
+    const hx = v > 0 ? ex : ex + 8; px(hx, y + 9, PAL.plo1); px(hx, y + 8, PAL.kontur); px(hx, y + 10, PAL.kontur); px(hx + v, y + 9, PAL.kontur);
+    rect(v > 0 ? x - 2 : x + w, y + 6, 2, 7, PAL.plo4);
+  }
+  rect(x + 1, y, w - 2, 17, PAL.kontur); rect(x, y + 1, w, 15, PAL.kontur);
+  rect(x + 1, y + 1, w - 2, 15, f);
+  g.globalAlpha = 0.45; rect(x + 1, y + 1, w - 2, 1, PAL.vit); g.globalAlpha = 0.22; rect(x + 1, y + 2, 1, 12, PAL.vit); rect(x + 5, y + 3, Math.round(w * 0.3), 1, PAL.vit); rect(x + Math.round(w * 0.62), y + 12, Math.round(w * 0.25), 1, PAL.vit);
+  g.globalAlpha = 0.28; rect(x + 1, y + 13, w - 2, 3, PAL.kontur); rect(x + w - 2, y + 2, 1, 11, PAL.kontur); g.globalAlpha = 1;
+  for (const [a, b] of [[3, 4], [w - 5, 4], [3, 10], [w - 5, 10]]) { px(x + a, y + b, PAL.gul1); px(x + a + 1, y + b, PAL.gul3); px(x + a, y + b + 1, PAL.gul3); px(x + a + 1, y + b + 1, PAL.kontur); }
   text(g, s, cx, y + 4, { align: 'c', color: PAL.vit, shadow: PAL.plo4 });
 }
 
 // ---------- knappar: runda brickor med en läpp som försvinner när man trycker ----------
+// ljus, yta, ytans skugga, läpp, text
 const FARG = {
-  gul: [PAL.gul0, PAL.gul2, PAL.gul4, PAL.ink], ora: [PAL.ora0, PAL.ora2, PAL.ora4, PAL.vit],
-  gron: [PAL.filt0, PAL.filt2, PAL.filt4, PAL.vit], plo: [PAL.plo0, PAL.plo2, PAL.plo4, PAL.vit],
-  bla: [PAL.bla0, PAL.bla2, PAL.bla4, PAL.vit], gra: [PAL.sten1, PAL.sten2, PAL.sten4, PAL.vit2],
-  papp: [PAL.gr0, PAL.gr2, PAL.gr4, PAL.ink], rod: [PAL.rod0, PAL.rod2, PAL.rod3, PAL.vit],
+  gul: [PAL.gul0, '#f8c448', '#e8a42e', '#a8661c', PAL.ink], ora: [PAL.ora0, '#e4704a', '#cc5434', '#8a3024', PAL.vit],
+  gron: [PAL.filt0, '#52a058', '#3e8648', '#255a34', PAL.vit], plo: [PAL.plo0, '#b07442', '#965e34', '#5e361f', PAL.vit],
+  bla: [PAL.bla0, '#4c9ed2', '#3684ba', '#214e84', PAL.vit], gra: ['#c4bcac', '#9a9286', '#867e74', '#58524c', PAL.vit2],
+  papp: [PAL.vit, '#f0dcae', '#e0c68e', '#a8824e', PAL.ink], rod: [PAL.rod0, '#d44c44', '#b83a38', '#7a2230', PAL.vit],
 };
 export function platta(x, y, w, h, farg = 'gul', nere = false) {
-  const [l, b, m] = FARG[farg] || FARG.gul, lapp = nere ? 0 : 2;
+  const [l, b, s, m] = FARG[farg] || FARG.gul, lapp = nere ? 0 : 2;
   x = Math.round(x); y = Math.round(y) + (nere ? 2 : 0); h -= 2;
   rect(x + 2, y, w - 4, h + lapp, PAL.kontur); rect(x, y + 2, w, h + lapp - 4, PAL.kontur); rect(x + 1, y + 1, w - 2, h + lapp - 2, PAL.kontur);
   rect(x + 2, y + 1, w - 4, h + lapp - 2, m); rect(x + 1, y + 2, w - 2, h + lapp - 4, m);
   rect(x + 2, y + 1, w - 4, h - 2, b); rect(x + 1, y + 2, w - 2, h - 4, b);
-  rect(x + 3, y + 1, w - 6, 1, l); rect(x + 1, y + 3, 1, h - 6, l);
+  const sk = h > 14 ? 3 : 2;                                        // ytans undre del är en ton mörkare
+  rect(x + 1, y + h - 2 - sk, w - 2, sk, s); rect(x + 2, y + h - 2, w - 4, 1, s); rect(x + w - 2, y + 3, 1, h - 5, s);
+  rect(x + 3, y + 1, w - 6, 1, l); rect(x + 1, y + 3, 1, h - 6, l); px(x + 2, y + 2, l);
+  if (w > 24) { px(x + w - 4, y + 2, l); px(x + w - 5, y + 2, l); }   // reflexen uppe till höger
   return y;
 }
 export function knappRita(x, y, w, h, s, o = {}) {
-  const farg = o.farg || 'gul', [, , , tf] = FARG[farg] || FARG.gul, nere = !!o.nere;
+  const farg = o.farg || 'gul', tf = (FARG[farg] || FARG.gul)[4], nere = !!o.nere;
   const yy = platta(x, y, w, h, o.av ? 'gra' : farg, nere);
-  const ty = yy + Math.round((h - 2 - 7) / 2) - 1;
+  const ty = yy + Math.round((h - 2 - 7) / 2) - 1, sk = tf === PAL.ink ? 'rgba(255,248,236,0.55)' : 'rgba(42,28,30,0.45)';
   if (o.ikon) {
     const iw = o.ikon.width, tw = s ? textW(s) + 3 : 0, x0 = Math.round(x + (w - iw - tw) / 2);
     g.drawImage(o.ikon, x0, Math.round(yy + (h - 2 - o.ikon.height) / 2));
-    if (s) text(g, s, x0 + iw + 3, ty, { color: tf, shadow: o.av ? null : 'rgba(42,28,30,0.3)' });
-  } else if (s) text(g, s, x + w / 2, ty, { align: 'c', color: o.av ? PAL.sten3 : tf, shadow: o.av ? null : 'rgba(42,28,30,0.3)' });
+    if (s) text(g, s, x0 + iw + 3, ty, { color: o.av ? '#4a443e' : tf, shadow: o.av ? null : sk });
+  } else if (s) text(g, s, x + w / 2, ty, { align: 'c', color: o.av ? '#4a443e' : tf, shadow: o.av ? null : sk });
 }
 export function stapel(x, y, w, h, del, f = PAL.gul2, bak = PAL.plo4) {
   rect(x, y, w, h, PAL.kontur); rect(x + 1, y + 1, w - 2, h - 2, bak);
   const fw = Math.round((w - 2) * Math.max(0, Math.min(1, del)));
   rect(x + 1, y + 1, fw, h - 2, f);
-  if (fw > 1) rect(x + 1, y + 1, fw, 1, 'rgba(255,248,236,0.4)');
+  if (fw > 1) { rect(x + 1, y + 1, fw, 1, 'rgba(255,248,236,0.55)'); rect(x + 1, y + h - 2, fw, 1, 'rgba(42,28,30,0.22)'); }
+  for (let i = 1; i < 5; i++) rect(x + Math.round(w * i / 5), y + 1, 1, h - 2, 'rgba(42,28,30,0.18)');   // delstreck
 }
 // en röd prick (något väntar)
 export function prick(x, y) { rect(x - 1, y - 2, 4, 6, PAL.kontur); rect(x - 2, y - 1, 6, 4, PAL.kontur); rect(x - 1, y - 1, 4, 4, PAL.ora2); px(x, y - 1, PAL.ora0); }
