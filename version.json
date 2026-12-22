@@ -1,6 +1,6 @@
 {
-  "version": "1.0.3",
-  "title": "Hela spelet är omritat: butiken, korten, paketen, duellen och alla menyer",
-  "zip": "app-paket/tcgcardshop-1.0.3.zip",
-  "sha256": "7c88c4eb533451766028bbd68d615b6ac69bc928340683ab4a090bf57c09f2c8"
+  "version": "1.0.4",
+  "title": "Nya köp visas först när de finns i App Store",
+  "zip": "app-paket/tcgcardshop-1.0.4.zip",
+  "sha256": "c79a6ecd003c79756418a0c949a85a83b6724b38d00b6c3172f0c17ad1b27bc1"
 }
