@@ -25,7 +25,7 @@ function motiv(N = 128) {   // större N ger mer bakgrund runt motivet (startbil
   g.fillStyle = '#fff0a0'; g.fillRect(kx - 1, ky - 1, 50, 1);
   g.drawImage(kort, kx, ky);
   // ikonen är språklös: rader i stället för förmågans namn
-  g.fillStyle = '#f8ead0'; g.fillRect(kx + 5, ky + 37, 38, 14); g.fillStyle = '#b07842'; g.fillRect(kx + 9, ky + 40, 22, 1); g.fillStyle = '#d0a870'; g.fillRect(kx + 9, ky + 43, 29, 1); g.fillRect(kx + 9, ky + 46, 25, 1);
+  g.fillStyle = '#f8ead0'; g.fillRect(kx + 5, ky + 36, 38, 15); g.fillStyle = '#b07842'; g.fillRect(kx + 9, ky + 40, 22, 1); g.fillStyle = '#d0a870'; g.fillRect(kx + 9, ky + 43, 29, 1); g.fillRect(kx + 9, ky + 46, 25, 1);
   // paketet (uppslitet) framför kortets nedre del
   const p = GR.paket(0, 1);
   g.drawImage(p, Math.round(64 - p.width / 2), 128 - p.height - 8);

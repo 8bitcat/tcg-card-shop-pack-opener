@@ -284,13 +284,13 @@ function token(k, x, y, s, t, o = {}) {
   if (k.skold) { rect(x - 1, y - 1, TW + 2, 1, PAL.bla0); rect(x - 1, y + TH, TW + 2, 1, PAL.bla0); rect(x - 1, y, 1, TH, PAL.bla0); rect(x + TW, y, 1, TH, PAL.bla0); }
   // anfall och liv
   const a = DV.D ? anfall(DV.D, s, k) : k.atk;
-  ruta(x + 1, y + 37, a, false, a > st.atk ? PAL.filt0 : PAL.vit);
-  ruta(x + TW - 13, y + 37, Math.max(0, k.liv), true, k.liv < k.max ? PAL.rod0 : PAL.vit);
+  ruta(x + 1, y + 37, a, false, a > st.atk ? '#c8ff9c' : PAL.vit);
+  ruta(x + TW - 13, y + 37, Math.max(0, k.liv), true, k.liv < k.max ? PAL.gul0 : PAL.vit);
   if (!k.redo && s === 'jag' && DV.D?.vem === 'jag' && !o.spok) skriv('z', x + TW - 6, y + 3, { color: PAL.vit1, shadow: PAL.kontur });
   g.globalAlpha = 1;
 }
 const markeBild = {};
 function ruta(x, y, n, liv, farg) {   // samma sköld och hjärta som på korten
   const b = markeBild[liv] ||= (() => { const P = window.ARK.Pix(14, 14); GR.markeStat(P, 1, 1, liv); return P.canvas(); })();
-  bild(b, x - 1, y - 1); skriv(String(n), x + 6, y + (liv ? 1 : 1), { align: 'c', color: farg, shadow: PAL.kontur });
+  bild(b, x - 1, y - 1); skriv(String(n), x + 6, y + (liv ? 1 : 1), { align: 'c', color: farg, outline: '#5e1c1c' });
 }
