@@ -30,7 +30,7 @@ const API = 'https://api.appstoreconnect.apple.com';
 async function call(method, p, body, forsok = 0) {
   const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   const txt = await r.text();
-  if (r.status === 429 && forsok < 6) { console.log(`  (Apple: för många anrop – väntar ${30 * (forsok + 1)} s)`); await new Promise((ok) => setTimeout(ok, 30_000 * (forsok + 1))); return call(method, p, body, forsok + 1); }
+  if (r.status === 429 && forsok < 14) { const s = Math.min(300, 30 * (forsok + 1)); console.log(`  (Apple: för många anrop – väntar ${s} s)`); await new Promise((ok) => setTimeout(ok, s * 1000)); return call(method, p, body, forsok + 1); }
   let j = null; try { j = JSON.parse(txt); } catch { /* tomt svar */ }
   if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${txt.slice(0, 700)}`); e.status = r.status; throw e; }
   return j;

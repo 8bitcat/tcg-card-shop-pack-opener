@@ -9,12 +9,18 @@
 - Prov: `bash tools/alla-prov.sh` kör alla 28 på två minuter. `prov-hylla` beror på slumpen och kan falla när datorn är hårt
   belastad (1 av 5 gånger 22 dec). Kör det då ensamt. `tools/omritning-matt.mjs` fotar iPhone SE, Pro Max och iPad.
 
+## Köpen rygg, vintertema och pass är inskickade (22 dec)
+- **Inskick 1334f091-4520-4686-a74e-0d99accdd31e**, WAITING_FOR_REVIEW, bara köpen och ingen appversion (`asc-iap.mjs skicka`).
+  Det går eftersom appen redan har godkända köp av båda typerna och köpflödet i 1.0 hämtar produkterna ur js/data.js.
+- PPO-testet lästes av före och direkt efter: oförändrat, 50 %, samma start. Priserna på köpen som är ute är orörda.
+- **1.0.4** (e905913): i appen syns köpen först när App Store svarar med dem (`synligt` i js/shop.js). Inget mer behövs när de
+  godkänns. På webben, där inget går att köpa, syns de som förut. Får de nej: läs svaret och rätta, prov: `prov-kommersnart.mjs`.
+
 ## 1.1 väntar på PPO-testet
 - **«Paketet först» är godkänt och startade 22 dec 2026 kl. 01.32.** Det kan pågå i högst 90 dagar, alltså till omkring 22 mars 2027.
-  En ny appversion avbryter det, så skicka inte in 1.1 innan testet har gett ett svar eller slutat (`node app/tools/asc-ppo.mjs lista`).
+  Apple skriver att en ny appversion kan påverka resultatet, och OMRITNING.md säger att testet ska få gå klart. Alltså: skicka inte in 1.1 innan testet har gett ett svar eller slutat (`node app/tools/asc-ppo.mjs lista`).
 - **Skicka in då:** nytt bygge 1.1 med den nya appikonen och startbilden (ligger klara i assets/ui), nya App Store-bilder på alla 15
-  språk (`node tools/storebilder.mjs alla`, visar den gamla grafiken i dag) och köpen rygg, vintertema och pass, som väntar på samma
-  inskick. Läs APPLE-FEL.md och kör likhetskollen först. Resten står under «Nästa appversion» nedan.
+  språk (`node tools/storebilder.mjs alla`, visar den gamla grafiken i dag). Läs APPLE-FEL.md och kör likhetskollen först. Resten står under «Nästa appversion» nedan.
 
 ## Läget
 - **1.0 är godkänd och ute** (READY_FOR_SALE, 174 länder, utan Kina). Kolla med `node tools/asc-app.mjs koll` (från `app/`).
@@ -35,9 +41,6 @@
    (nya bilder: `tools/eventbild.html` tar temat ur `TEMAN[0]`, byt till rätt tema).
 
 ## Nästa appversion (1.1, nytt bygge) – inget är påbörjat
-- **De nya köpen** `rygg`, `vintertema` och `pass` är klara i App Store Connect (pris, 15 språk, länder utom Kina,
-  granskningsbild, anteckning) men **inte inskickade**. De ska med i samma reviewSubmission som 1.1. Till dess visar spelet
-  «Kommer snart» när man trycker på dem (1.0.2).
 - **Nya skärmbilder:** app/store/skarmbilder/ visar den gamla duellen. Ta om dem med `node tools/storebilder.mjs alla` och ladda upp.
 - **Ikon och startbild:** assets/ui/appicon.png och splash.png (vattenblå strålar) följer med bygget.
 - Lägg till `@capacitor/share` och `@capacitor/filesystem` i `app/package.json` och i hemmabyggets plugin-listor
