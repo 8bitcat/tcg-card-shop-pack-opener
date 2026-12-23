@@ -9,7 +9,14 @@ const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53';
 const p8 = fs.readFileSync('C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8', 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 const jwt = () => { const now = Math.floor(Date.now() / 1000); const h = b64({ alg: 'ES256', kid: KID, typ: 'JWT' }), p = b64({ iss: ISS, iat: now - 60, exp: now + 540, aud: 'appstoreconnect-v1' }); return `${h}.${p}.${crypto.sign('sha256', Buffer.from(`${h}.${p}`), { key: p8, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`; };
-async function asc(method, p, body) {
+// 429 (nyckeln delas av alla sessioner): vänta och försök igen, som asc-app.mjs
+async function asc(method, p, body, varv = 0) {
+  try { return await asc1(method, p, body); } catch (e) {
+    if (e.status !== 429 || varv >= 12) throw e;
+    const s = Math.min(300, 60 + varv * 30); console.log(`  (429 – väntar ${s} s)`); await new Promise((r) => setTimeout(r, s * 1000)); return asc(method, p, body, varv + 1);
+  }
+}
+async function asc1(method, p, body) {
   const r = await fetch('https://api.appstoreconnect.apple.com' + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   const t = await r.text(); if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${t.slice(0, 400)}`); e.status = r.status; throw e; } return t ? JSON.parse(t) : null;
 }
