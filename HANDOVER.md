@@ -1,4 +1,4 @@
-# Överlämning – TCG Card Shop: Pack Opener (2026-12-22)
+# Överlämning – TCG Card Shop: Pack Opener (2026-12-23)
 
 ## Omritningen är klar och ute (22 dec, Opus 5.6)
 - **Självuppdatering 1.0.3** (b9802d6, tagg v1.0.3). version.json och paketet på GitHub Pages är kontrollerade (200, rätt sha256).
@@ -16,11 +16,22 @@
 - **1.0.4** (e905913): i appen syns köpen först när App Store svarar med dem (`synligt` i js/shop.js). Inget mer behövs när de
   godkänns. På webben, där inget går att köpa, syns de som förut. Får de nej: läs svaret och rätta, prov: `prov-kommersnart.mjs`.
 
-## 1.1 väntar på PPO-testet
-- **«Paketet först» är godkänt och startade 22 dec 2026 kl. 01.32.** Det kan pågå i högst 90 dagar, alltså till omkring 22 mars 2027.
-  Apple skriver att en ny appversion kan påverka resultatet, och OMRITNING.md säger att testet ska få gå klart. Alltså: skicka inte in 1.1 innan testet har gett ett svar eller slutat (`node app/tools/asc-ppo.mjs lista`).
-- **Skicka in då:** nytt bygge 1.1 med den nya appikonen och startbilden (ligger klara i assets/ui), nya App Store-bilder på alla 15
-  språk (`node tools/storebilder.mjs alla`, visar den gamla grafiken i dag). Läs APPLE-FEL.md och kör likhetskollen först. Resten står under «Nästa appversion» nedan.
+## 1.1 är inskickad (23 dec)
+- **Version 1.1, bygge 3, inskick 45b37e05-6af5-44ca-bcac-dda64fdd015c**, WAITING_FOR_REVIEW, AFTER_APPROVAL, 174 länder utan Kina.
+  Bara appversionen ligger i inskicket. Köpen ligger kvar i 1334f091. Inga priser är ändrade.
+- Nytt: ikonen och startbilden, 270 nya App Store-bilder (15 språk × 3 storlekar), texterna (duellen tur för tur, 180 kort),
+  granskningsnoterna, tilläggen share och filesystem («Dela ditt drag» med bild) och alla 15 språk i Info.plist.
+- Spelet har inget Game Center, så det finns inga prestationsbilder att byta.
+- **PPO-testet «Paketet först» stoppas inte av en ny version** (Imperiums och Computer Store Tycoons test stod kvar efter släpp).
+  Före och direkt efter inskicket: APPROVED, 50 %, start 2026-12-21T16:32:35-08:00. **Siffror från före och efter bildbytet går
+  inte att jämföra rakt av.** Testets egen variant visar de gamla bilderna, medan originalet får de nya när 1.1 är ute.
+- **Gör när 1.1 är ute:** kör `node app/tools/asc-ppo.mjs lista` och kontrollera att testet står kvar. Skriv datumet för bildbytet här.
+- Medan 1.1 granskas: bygg ändringar till TestFlight (1.1 bygge 4 och uppåt), men koppla inte om bygget.
+
+## Ej godkänt ljud låg ute i 1.0.1–1.0.4 (rättat 23 dec i 1.0.5)
+- `audio/` var undantaget i git, men `app/build.mjs` kopierade mappen till paketet ändå. 1.0.5 och bygge 3 saknar ljudfilerna och
+  spelar syntljud, utan musik. `build.mjs` tar nu bara med audio/ när den är incheckad, alltså när Carl har godkänt ljudet.
+- Paketet för 1.0.4 (med ljudet) ligger kvar på GitHub Pages till nästa självuppdatering.
 
 ## Läget
 - **1.0 är godkänd och ute** (READY_FOR_SALE, 174 länder, utan Kina). Kolla med `node tools/asc-app.mjs koll` (från `app/`).
@@ -40,21 +51,11 @@
    1 feb, alltså från 18 jan), `skapa`, `bilder <id> app/store/event/frost`, `skicka`. I mars byts temat till Blomsterglans
    (nya bilder: `tools/eventbild.html` tar temat ur `TEMAN[0]`, byt till rätt tema).
 
-## Nästa appversion (1.1, nytt bygge) – inget är påbörjat
-- **Nya skärmbilder:** app/store/skarmbilder/ visar den gamla duellen. Ta om dem med `node tools/storebilder.mjs alla` och ladda upp.
-- **Ikon och startbild:** assets/ui/appicon.png och splash.png (vattenblå strålar) följer med bygget.
-- Lägg till `@capacitor/share` och `@capacitor/filesystem` i `app/package.json` och i hemmabyggets plugin-listor
-  (`mobilfabriken/ios-linux/forbered.sh`, `mall/Package.swift`, `XtoolPluginer.swift`). Utan dem faller «Dela ditt drag» (s9)
-  tillbaka på navigator.share eller en kopierad länk.
-- Ett eget URL-schema (t.ex. `tcgcardshop://`) så att händelserna kan öppna appen direkt i stället för webbspelet.
-- Bygg hemma: `wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/mobilfabriken/ios-linux/bygg.sh <variant> 1.1`, sedan
-  `asc-testflight.mjs --bundle io.eightbitcat.tcgcardshoppackopener` (Carl ska vara ACCEPTED/INSTALLED).
-
 ## Öppna frågor
 - Carl frågade 19 dec varför matchen inte var annorlunda. **Nu är svaret inaktuellt:** den nya duellen ligger i appen sedan
   självuppdateringen 1.0.1 (efter en omstart av appen, och en till). Det TestFlight-bygge jag erbjöd behövs inte längre.
-- `audio/` (otrackad) innehåller AI-ljud som inte är godkänt. Det går inte ut förrän Carl har sagt ja. Mappen ligger i
-  `.git/info/exclude` så att `tools/slapp.mjs` (som kör `git add -A`) inte tar med den.
+- `audio/` (otrackad) innehåller AI-ljud som inte är godkänt. Det går inte ut förrän Carl har sagt ja. Checka in mappen
+  när ljudet är godkänt, så följer den med i nästa släpp.
 - Inga andra frågor till Carl. De rekommenderade valen står i BESLUT.md.
 
 ## Inget pågår
