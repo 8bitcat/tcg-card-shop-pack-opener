@@ -35,11 +35,10 @@
 
 ## Läget
 - **1.0 är godkänd och ute** (READY_FOR_SALE, 174 länder, utan Kina). Kolla med `node tools/asc-app.mjs koll` (från `app/`).
-- **Självuppdateringarna är ute:** 1.0.1 (2832fc9, allt JS-arbete från rapporten, Drömgården-grafiken, nya duellen, Kristall och
-  Korall) och 1.0.2 (bf54f1b, «Kommer snart» på köp som inte är godkända än, länken ?open=handelse). Webben och
-  https://8bitcat.github.io/tcg-card-shop-pack-opener/version.json visar 1.0.2, och paketet svarar 200.
+- **Självuppdateringarna 1.0.1–1.0.5 är ute.** Webben och version.json visar 1.0.5 (3069c9a), och paketet svarar 200 med rätt sha256.
+- **Byggjobbet job-000483 är klart** (1.1 bygge 3, inskickat 23 dec). Inget ligger i byggkön, och inget väntar på att göras före Apples svar.
 - **Rapportvalen: 35 av 35 är byggda.** p4 (PPO) är inskickad till Apple och s2 har fått sin App Store-händelse, se nedan.
-- Allt är committat och pushat till 8bitcat/tcg-card-shop-pack-opener (master), taggarna v1.0.1 och v1.0.2 också.
+- Allt är committat och pushat till 8bitcat/tcg-card-shop-pack-opener (master), taggarna v1.0.1–v1.0.5 också.
 - Klart-notis skickad till tornet (`klart.mjs --typ slappt`) 21 dec.
 
 ## Väntar på Apple
