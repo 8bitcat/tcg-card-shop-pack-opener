@@ -1,6 +1,6 @@
 {
-  "version": "1.0.4",
-  "title": "Nya köp visas först när de finns i App Store",
-  "zip": "app-paket/tcgcardshop-1.0.4.zip",
-  "sha256": "c79a6ecd003c79756418a0c949a85a83b6724b38d00b6c3172f0c17ad1b27bc1"
+  "version": "1.0.5",
+  "title": "Rättade texter hos grossisten, bara godkänt ljud",
+  "zip": "app-paket/tcgcardshop-1.0.5.zip",
+  "sha256": "c0b12a5f111ae8d35ea6da97b141d2a7b29ab21d463e6582e97f040e7768d218"
 }

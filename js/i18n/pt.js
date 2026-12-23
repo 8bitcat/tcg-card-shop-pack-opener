@@ -166,7 +166,7 @@ export default {
   "Wholesaler": "Atacadista",
   "A box has {0} packs. Customers buy them from the shelves, and you can open packs yourself.": "Uma caixa tem {0} pacotes. Os clientes compram nas prateleiras, e você também pode abrir pacotes.",
   "In stock: {0}": "No estoque: {0}",
-  "Shelf price {0}": "Preço na prateleira {0}",
+  "Shelf price {0}": "Prateleira: {0}",
   "Reputation {0}": "Reputação {0}",
   "Last card in every pack: Rare {0}%, Shiny {1}%, Legendary {2}%. Packs are bought with coins only.": "Última carta de cada pacote: Rara {0}%, Brilhante {1}%, Lendária {2}%. Pacotes só são comprados com moedas.",
   "Open a pack": "Abrir um pacote",

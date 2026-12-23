@@ -167,7 +167,7 @@ export default {
   "Wholesaler": "Mayorista",
   "A box has {0} packs. Customers buy them from the shelves, and you can open packs yourself.": "Una caja trae {0} sobres. Los clientes los compran de los estantes, y tú también puedes abrir sobres.",
   "In stock: {0}": "En stock: {0}",
-  "Shelf price {0}": "Precio en estante {0}",
+  "Shelf price {0}": "En estante: {0}",
   "Reputation {0}": "Reputación {0}",
   "Last card in every pack: Rare {0}%, Shiny {1}%, Legendary {2}%. Packs are bought with coins only.": "Última carta de cada sobre: Rara {0} %, Brillante {1} %, Legendaria {2} %. Los sobres solo se compran con monedas.",
   "Open a pack": "Abrir un sobre",

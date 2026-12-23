@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './serve.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = 9100 + Math.floor(Math.random() * 300);
+const PORT = 10000 + (process.pid % 20000);   // egen port per process (två körningar krockade 23 dec)
 const IAP = process.argv[2] === 'iap';
 const ALLA = ['en', 'sv', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'da', 'nb', 'fi', 'pl', 'tr', 'id', 'ms'];
 const SPRAK = IAP ? ['en'] : process.argv[2] === 'alla' ? ALLA : process.argv[2] ? [process.argv[2]] : ['en', 'sv'];
@@ -71,7 +71,7 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
     throw new Error('hittar inte ' + id);
   }
   let n = 0;
-  const bild = async (vanta = 400) => { await pg.waitForTimeout(vanta); await pg.screenshot({ path: path.join(mapp, `${enh}-${++n}.png`) }); };
+  const bild = async (vanta = 400) => { await pg.waitForTimeout(vanta); await ev(() => { window.__G.toast = null; }); await pg.waitForTimeout(80); await pg.screenshot({ path: path.join(mapp, `${enh}-${++n}.png`) }); };
 
   // 1. butiken full av kunder (de kommer in medan spelet går)
   await pg.waitForTimeout(16000); await stang();
