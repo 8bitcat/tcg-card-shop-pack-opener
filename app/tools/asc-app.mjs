@@ -201,13 +201,7 @@ async function laddaUppBild(setId, fil) {
     if (!u.ok) throw new Error(`uppladdningen av ${fileName}: ${u.status} ${await u.text()}`);
   }
   await call('PATCH', `/v1/appScreenshots/${r.data.id}`, { data: { type: 'appScreenshots', id: r.data.id, attributes: { uploaded: true, sourceFileChecksum: crypto.createHash('md5').update(buf).digest('hex') } } });
-  for (let i = 0; i < 30; i++) {
-    await new Promise((res) => setTimeout(res, 3000));
-    const st = (await call('GET', `/v1/appScreenshots/${r.data.id}`)).data.attributes.assetDeliveryState;
-    if (st?.state === 'COMPLETE') return 'COMPLETE';
-    if (st?.state === 'FAILED') return `FAILED ${JSON.stringify(st.errors)}`;
-  }
-  return 'väntar fortfarande';
+  return 'uppladdad';   // läget läses för hela setet på en gång (färre anrop på den delade nyckeln)
 }
 async function bilder() {
   const app = await appen(), v = await versionAv(app);
@@ -234,9 +228,16 @@ async function bilderFor(sv, mapp) {
     if (!set) set = (await call('POST', '/v1/appScreenshotSets', { data: { type: 'appScreenshotSets', attributes: { screenshotDisplayType: B.typ }, relationships: { appStoreVersionLocalization: rel('appStoreVersionLocalizations', sv.id) } } })).data;
     const gamla = await alla(`/v1/appScreenshotSets/${set.id}/appScreenshots`);
     if (gamla.length && !args.includes('--om')) { console.log(`- ${B.typ}: ${gamla.length} bilder finns redan (--om byter ut dem)`); continue; }
+    // redan rätt bilder i rätt ordning (förra körningen kom så här långt): hoppa över
+    const md5 = filer.map((f) => crypto.createHash('md5').update(fs.readFileSync(path.join(mapp, f))).digest('hex'));
+    const klara = (g) => g.length === md5.length && g.every((x, i) => x.attributes.sourceFileChecksum === md5[i] && x.attributes.assetDeliveryState?.state === 'COMPLETE');
+    if (klara(gamla)) { console.log(`✓ ${B.typ}: redan rätt`); continue; }
     for (const g of gamla) await call('DELETE', `/v1/appScreenshots/${g.id}`);
     for (const f of filer) console.log(`  ${B.typ} ${f}: ${await laddaUppBild(set.id, path.join(mapp, f))}`);
-    console.log(`✓ ${B.typ}: ${filer.length} bilder`);
+    let nu = [];
+    for (let i = 0; i < 10; i++) { await new Promise((res) => setTimeout(res, 8000)); nu = await alla(`/v1/appScreenshotSets/${set.id}/appScreenshots`); if (klara(nu)) break; }
+    if (!klara(nu)) console.log(`✗ ${B.typ}: ${nu.map((x) => x.attributes.assetDeliveryState?.state).join(' ')} – kör om`);
+    else console.log(`✓ ${B.typ}: ${filer.length} bilder COMPLETE`);
   }
 }
 
