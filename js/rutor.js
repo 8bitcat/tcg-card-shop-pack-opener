@@ -572,9 +572,9 @@ const RUTA = {
     // tredje fliken (balansrundan): förbättringarna, som mynten kan gå till varje dag
     knapp('flik_forb', r.ix + 2 * (fw + 2), r.iy - 2, fw, 18, T(['Improve', 'Förbättra']), () => { d.flik = 2; d.sy = 0; }, { farg: forb ? 'gul' : 'papp', ljud: 'tap' });
     if (forb && !S.sett?.forbSett) { S.sett.forbSett = true; spara(); }
-    if (!forb && kanNagotForbattras() && !S.sett?.forbSett) prick(r.ix + r.iw - 6, r.iy + 2);
+    if (!forb && kanNagotForbattras() && !S.sett?.forbSett) prick(r.ix + r.iw - 4, r.iy - 3);
     if (inr && kanNagotInredas() && !S.sett?.inredSett) { S.sett.inredSett = true; spara(); }
-    if (!inr && kanNagotInredas() && !S.sett?.inredSett) prick(r.ix + fw + 2 + fw - 6, r.iy + 2);
+    if (!inr && kanNagotInredas() && !S.sett?.inredSett) prick(r.ix + fw + 2 + fw - 4, r.iy - 3);
     const top = r.iy + 20;
     if (inr) {
       const radH = 44, total = INREDORDNING.length * radH + 30;
@@ -596,15 +596,17 @@ const RUTA = {
       rullaSlut(RR);
       return;
     }
+    // raden växer när texten blir tre rader (balansrundan), så att inget sticker ut under ramen
+    const hojd = (s) => Math.max(44, 20 + wrap(s, r.iw - 78).length * LINE);
     if (forb) {
-      const radH = 44, total = NIVAORDNING.length * radH + 34, RR = rulla(r.ix - 2, top, r.iw + 4, r.h - 50, total);
+      const radText = (k) => T(NIVA[k].text, nivaProcent(k, Math.max(1, nivaAv(k)))), total = NIVAORDNING.reduce((a, k) => a + hojd(radText(k)), 34), RR = rulla(r.ix - 2, top, r.iw + 4, r.h - 50, total);
       let y = top + RR.dy;
       y += stycke(T(['Better every day. Three levels for each step of reputation.', 'Lite bättre varje dag. Tre nivåer för varje steg i rykte.']), r.ix, y, r.iw, { color: ink2 }) + 4;
       for (const k of NIVAORDNING) {
-        const b = NIVA[k], n = nivaAv(k), c = nivaKost(k, n), slut = b.max && n >= b.max;
+        const b = NIVA[k], n = nivaAv(k), radH = hojd(radText(k)), c = nivaKost(k, n), slut = b.max && n >= b.max;
         rad(r.ix - 2, y, r.iw + 4, radH - 4, slut);
         skriv(T(b.namn), r.ix + 2, y + 4, { color: ink });
-        stycke(T(b.text, nivaProcent(k, Math.max(1, n))), r.ix + 2, y + 15, r.iw - 78, { color: ink2 });
+        stycke(radText(k), r.ix + 2, y + 15, r.iw - 78, { color: ink2 });
         skriv(T(['Level {0}', 'Nivå {0}'], n), r.ix + r.iw - 35, y + 4, { align: 'c', color: PAL.filt3 });
         if (slut) skriv('✓', r.ix + r.iw - 38, y + 20, { color: PAL.filt3 });
         else if (!kanForbattra(k)) { bild(GR.ikon('las'), r.ix + r.iw - 70, y + 17); skriv(T(['Rep. {0}', 'Rykte {0}'], Math.max(2, Math.floor(nivaTak(k) / 3) + 1)), r.ix + r.iw - 54, y + 19, { color: PAL.ora3 }); }
@@ -614,11 +616,11 @@ const RUTA = {
       rullaSlut(RR);
       return;
     }
-    const radH = 44, total = BYGGORDNING.length * radH;
+    const total = BYGGORDNING.reduce((a, k) => a + hojd(T(BYGG[k].text)), 0);
     const RR = rulla(r.ix - 2, top, r.iw + 4, r.h - 50, total);
     let y = top + RR.dy;
     for (const k of [...BYGGORDNING].sort((a, b) => byggt(a) - byggt(b))) {   // det som är byggt hamnar sist
-      const b = BYGG[k], klar = byggt(k), oppnad = niva() >= b.rykte;
+      const b = BYGG[k], radH = hojd(T(b.text)), klar = byggt(k), oppnad = niva() >= b.rykte;
       rad(r.ix - 2, y, r.iw + 4, radH - 4, klar);
       skriv(T(b.namn), r.ix + 2, y + 4, { color: oppnad ? ink : PAL.ink3 });
       if (k === 'hall' && !klar && !oppnad && y + radH > RR.y && y < RR.y + RR.h) d.hallSedd = true;   // p5: hallen syns men är låst

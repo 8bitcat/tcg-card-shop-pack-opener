@@ -633,7 +633,7 @@ function ritaToast(nu) {
   if (!tt) return;
   const a = (nu - tt.t) / 1000;
   if (a > tt.d) { G.toast = null; return; }
-  const rader = Math.min(2, Math.ceil((textW(tt.s) + 20) / (V.W - 20)));
+  const delar = wrap(tt.s, V.W - 36), rader = delar.length;
   const w = Math.min(V.W - 20, textW(tt.s) + 20), x = Math.round((V.W - w) / 2), y = (G.var === 'duell' ? V.top + 34 : V.H - V.bot - NAV_H - 16 - rader * 11) + Math.round(Math.max(0, 0.15 - a) * 60);
   if (tt.kop && !S.kop.own?.[tt.kop]) {
     // lappen med Myntfickan: text överst, köpknapp under (pris från App Store)
@@ -651,8 +651,7 @@ function ritaToast(nu) {
     for (let i = 1; i < n; i++) { if ((i + fas) % 2) continue; const f = i / n; rect(Math.round(nx + (bp.x - nx) * f), Math.round(y - (y - bp.y) * f), 2, 2, PAL.gul1); }
     for (let i = 0; i < 3; i++) rect(nx - 2 + i, y - 1 - i, 5 - i * 2, 1, PAL.kontur);
   }
-  if (rader === 1) skriv(tt.s, V.W / 2, y + 6, { align: 'c', color: tt.f });
-  else { const ord = tt.s.split(' '), half = Math.ceil(ord.length / 2); skriv(ord.slice(0, half).join(' '), V.W / 2, y + 5, { align: 'c', color: tt.f }); skriv(ord.slice(half).join(' '), V.W / 2, y + 16, { align: 'c', color: tt.f }); }
+  delar.forEach((s, i) => skriv(s, V.W / 2, y + (rader === 1 ? 6 : 5) + i * 11, { align: 'c', color: tt.f }));
 }
 function bildruta(nu) {
   const dt = Math.min(0.1, (nu - forra) / 1000); forra = nu;
