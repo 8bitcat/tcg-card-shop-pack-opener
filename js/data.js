@@ -42,7 +42,32 @@ export const BYGG = {
   hylla3: { namn: ['Third shelf', 'Hylla 3'], text: ['Sell three series at once.', 'Sälj tre serier samtidigt.'], kost: 6000, rykte: 7, kunder: 0.05 },
   vitrin4: { namn: ['Display slot 4', 'Vitrinplats 4'], text: ['One more card for collectors.', 'Ett kort till för samlarna.'], kost: 7000, rykte: 8 },
   hall: { namn: ['Tournament hall', 'Turneringshall'], text: ['+25% customers and double Friday Tournament prizes.', '+25 % kunder och dubbla priser i fredagsturneringen.'], kost: 25000, rykte: 10, kunder: 0.25 },
+  // balansrundan 23 dec: byggena efter turneringshallen. De gör det roligare att vara i butiken och ökar inte försäljningen när man är borta.
+  klubb: { namn: ['Collectors\' club', 'Samlarklubb'], text: ['Collectors visit more often.', 'Samlare kommer oftare.'], kost: 15000, rykte: 8 },
+  express: { namn: ['Express grading', 'Expressgradering'], text: ['Graded cards are back in 30 minutes.', 'Graderade kort är tillbaka på 30 minuter.'], kost: 25000, rykte: 9 },
+  klippkort: { namn: ['Loyalty cards', 'Klippkort'], text: ['More customers in the shop buy several packs.', 'Fler kunder i butiken köper flera paket.'], kost: 35000, rykte: 10 },
+  gavobord: { namn: ['Gift table', 'Gåvobord'], text: ['One more free pack every day.', 'Ett gratispaket till varje dag.'], kost: 45000, rykte: 10 },
+  tavla: { namn: ['Task board', 'Uppdragstavla'], text: ['The daily task gives 2 Glimmer packs.', 'Dagens uppdrag ger 2 glanspaket.'], kost: 55000, rykte: 11 },
+  liga: { namn: ['Duel league', 'Duelliga'], text: ['Full rewards for 8 duel wins a day.', 'Full belöning för 8 vunna dueller om dagen.'], kost: 60000, rykte: 11 },
+  glansavtal: { namn: ['Glimmer deal', 'Glansavtal'], text: ['Glimmer packs cost 450 coins.', 'Glanspaket kostar 450 mynt.'], kost: 70000, rykte: 12 },
+  auktion: { namn: ['Auction evenings', 'Auktionskvällar'], text: ['Collectors make top bids twice as often.', 'Samlare lägger toppbud dubbelt så ofta.'], kost: 80000, rykte: 12 },
+  affisch: { namn: ['Challenger poster', 'Utmanaraffisch'], text: ['Double coins from the daily challenger.', 'Dubbla mynt från dagens utmanare.'], kost: 85000, rykte: 13 },
+  lashorna: { namn: ['Card library', 'Kortbibliotek'], text: ['New cards give double reputation.', 'Nya kort ger dubbelt rykte.'], kost: 95000, rykte: 13 },
+  kassa2: { namn: ['Second till', 'Andra kassan'], text: ['Room for 8 customers at once.', 'Plats för 8 kunder samtidigt.'], kost: 130000, rykte: 14 },
+  stjarna: { namn: ['Star in the city guide', 'Stjärna i stadsguiden'], text: ['Customers in the shop pay 25% more.', 'Kunder i butiken betalar 25 % mer.'], kost: 240000, rykte: 16 },
 };
+// förbättringarna (balansrundan 23 dec): nivåer som mynten kan gå till varje dag. Högst tre nivåer per ryktesnivå.
+// Allt gäller när man är i butiken, utom grossistavtalet som sänker lådans pris. Priset för nästa nivå: nivaKost.
+export const NIVA = {
+  service: { namn: ['Friendly service', 'Vänlig service'], text: ['Customers in the shop pay {0}% more.', 'Kunder i butiken betalar {0} % mer.'], per: 2, bas: 220 },
+  samlare: { namn: ['Collector talk', 'Samlarsnack'], text: ['Collectors bid {0}% more.', 'Samlare bjuder {0} % mer.'], per: 4, bas: 250 },
+  sortering: { namn: ['Card sorting', 'Kortsortering'], text: ['Duplicates sell for {0}% more.', 'Dubbletter ger {0} % mer.'], per: 5, bas: 190 },
+  duellpris: { namn: ['Duel purse', 'Duellkassa'], text: ['Duel wins give {0}% more coins.', 'Vunna dueller ger {0} % mer mynt.'], per: 5, bas: 230 },
+  avtal: { namn: ['Wholesale deal', 'Grossistavtal'], text: ['Boxes cost {0}% less.', 'Lådor kostar {0} % mindre.'], per: 1, max: 25, bas: 280 },
+};
+export const NIVAORDNING = ['service', 'samlare', 'sortering', 'duellpris', 'avtal'];
+export const NIVA_RYKTE = 2;   // förbättringarna öppnar vid rykte 2
+export const nivaKost = (k, n) => Math.round(NIVA[k].bas * (n + 1) ** 1.35 / 10) * 10;   // från nivå n till n + 1
 // inredningen (rapporten s6): saker på det tomma golvet. Varje sak ger lite fler kunder och står på sin egen plats.
 export const INRED = {
   matta: { namn: ['Round rug', 'Rund matta'], kost: 500, rykte: 2, kunder: 0.03 },
@@ -53,7 +78,8 @@ export const INRED = {
   staty: { namn: ['Dragon statue', 'Drakstaty'], kost: 8000, rykte: 7, kunder: 0.1 },
 };
 export const INREDORDNING = ['matta', 'vaxt', 'soffa', 'lampa', 'akvarium', 'staty'];
-export const BYGGORDNING = ['skylt', 'hylla2', 'bitrade', 'vitrin3', 'dekor', 'bord2', 'lampor', 'hylla3', 'vitrin4', 'hall'];
+export const BYGGORDNING = ['skylt', 'hylla2', 'bitrade', 'vitrin3', 'dekor', 'bord2', 'lampor', 'hylla3', 'vitrin4', 'hall',
+  'klubb', 'express', 'klippkort', 'gavobord', 'tavla', 'liga', 'glansavtal', 'auktion', 'affisch', 'lashorna', 'kassa2', 'stjarna'];
 
 // vad som låses upp på varje ryktesnivå (visas som «nästa mål»)
 export const UPPLAS = [
@@ -64,6 +90,8 @@ export const UPPLAS = [
   { niva: 9, typ: 'serie', e: 4 },
   { niva: 10, typ: 'hall', namn: ['Tournament hall', 'Turneringshall'] },
   { niva: 11, typ: 'serie', e: 5 },
+  { niva: 13, typ: 'serie', e: 6 },
+  { niva: 15, typ: 'serie', e: 7 },
 ];
 
 // kunderna: sekunder mellan två kunder i grunden, och hur många paket en kund köper
@@ -76,7 +104,7 @@ export const STAMKUNDER = [
   { namn: 'Leo', e: 0 }, { namn: 'Maja', e: 1 }, { namn: 'Otto', e: 2 }, { namn: 'Nora', e: 3 }, { namn: 'Vik', e: 4 },
   { namn: 'Esme', e: 0 }, { namn: 'Bruno', e: 1 }, { namn: 'Tilda', e: 2 }, { namn: 'Ravi', e: 3 }, { namn: 'Ines', e: 4 },
 ];
-export const DUELL_VINSTER_PER_DAG = 5;   // så många vinster om dagen ger full belöning
+export const DUELL_VINSTER_PER_DAG = 5, LIGA_VINSTER = 8;   // så många vinster om dagen ger full belöning
 
 // dagens gåva: sju dagar, sedan börjar det om. paket = paket ur den nyaste serien.
 export const GAVOR = [
@@ -88,7 +116,7 @@ export const GAVOR = [
 export const KOP = {
   startlada: { namn: ['Starter Box', 'Startlådan'], text: ['10,000 coins, an extra display slot and a shiny album cover.', '10 000 mynt, en extra vitrinplats och ett glansomslag till albumet.'], usd: '$1.99', mynt: 10000 },
   myntficka: { namn: ['Coin Pocket', 'Myntficka'], text: ['2,500 coins for the wholesaler.', '2 500 mynt till grossisten.'], usd: '$0.99', forbruk: true, mynt: 2500 },
-  myntpase: { namn: ['Coin Bag', 'Myntpåse'], text: ['8,000 coins for the wholesaler.', '8 000 mynt till grossisten.'], usd: '$2.99', forbruk: true, mynt: 8000, popular: true },
+  myntpase: { namn: ['Coin Bag', 'Myntpåse'], text: ['8,000 coins for the wholesaler.', '8 000 mynt till grossisten.'], usd: '$2.99', forbruk: true, mynt: 8000 },
   glanshylla: { namn: ['Golden Shelf', 'Glanshyllan'], text: ['A golden shelf that brings 50% more customers, and a gold stand in the display case.', 'En guldhylla som ger 50 % fler kunder, och ett guldställ i vitrinen.'], usd: '$4.99' },
   samlarparm: { namn: ['Collector Binder', 'Samlarpärmen'], text: ['The album shows how rare each missing card is, holo card backs and 40,000 coins.', 'Albumet visar hur sällsynt varje saknat kort är, holografiska kortryggar och 40 000 mynt.'], usd: '$7.99', mynt: 40000 },
   butiksagare: { namn: ['Shop Owner', 'Butiksägaren'], text: ['The Golden Shelf, double income forever, the tournament hall now and 60,000 coins.', 'Glanshyllan, dubbla intäkter för alltid, turneringshallen direkt och 60 000 mynt.'], usd: '$11.99', mynt: 60000, basta: true },
@@ -97,6 +125,6 @@ export const KOP = {
   vintertema: { namn: ['Winter Shop', 'Vinterbutiken'], text: ['Blue wallpaper with snowflakes, snow outside the window and a garland over the sign.', 'Blå tapet med snöflingor, snö utanför fönstret och en girlang över skylten.'], usd: '$1.99' },
   // rapporten p7 (grundregel 14): det betalda spåret i månadens säsongspass, gäller den kalendermånad det köps
   pass: { namn: ['Season Pass', 'Säsongspasset'], text: ['The paid track of this month\'s pass: glimmer packs, coins and a legendary card at step 10.', 'Det betalda spåret i månadens pass: glanspaket, mynt och ett legendariskt kort på steg 10.'], usd: '$2.99', forbruk: true, pass: true },
-  myntkista: { namn: ['Coin Chest', 'Myntkistan'], text: ['100,000 coins. Build the whole shop at once.', '100 000 mynt. Bygg ut hela butiken på en gång.'], usd: '$19.99', forbruk: true, mynt: 100000 },
+  myntkista: { namn: ['Coin Chest', 'Myntkistan'], text: ['100,000 coins for your shop.', '100 000 mynt till din butik.'], usd: '$19.99', forbruk: true, mynt: 100000 },
 };
 export const KOPORDNING = ['startlada', 'myntficka', 'myntpase', 'glanshylla', 'samlarparm', 'butiksagare', 'myntkista', 'rygg', 'vintertema', 'pass'];

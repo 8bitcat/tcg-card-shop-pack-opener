@@ -5,8 +5,8 @@ import { trabalk, lapp, g, V, PAL, anpassa, rect, px, bild, panel, skriv, textW,
 import * as GR from './grafik.js';
 import { S, nySpelare, spara, markeraDag, speldagar, idag, ager, niva, rykte, geXp, geMynt, nyasteSerie, serieOppen, totaltLager,
   gavaKlar, taGava, laggTillKort, taBortKort, vitrinSalj, lekGiltig, bastaLeken, sidaKomplett, albumAntal, duellDag, fullBelonning,
-  utmanareKlar, ladaErbjudande, svitNu, inkomstFaktor, byggt, kanNagotInredas, hetSerie, ladaPris, harKort, oppnaSerier, dubbletter, skickaGradering, graderingKlar, GRAD_PRIS, handelseNu, temaKomplett, temaGavaKlar, taTemaGava, kopTemaPaket, uppdragNu, taUppdrag, passPoang } from './lager.js';
-import { KOP, XP, LADA, UPPLAS, STAMKUNDER } from './data.js';
+  utmanareKlar, ladaErbjudande, svitNu, inkomstFaktor, byggt, kanNagotInredas, hetSerie, ladaPris, harKort, oppnaSerier, dubbletter, skickaGradering, graderingKlar, GRAD_PRIS, handelseNu, temaKomplett, temaGavaKlar, taTemaGava, kopTemaPaket, uppdragNu, taUppdrag, uppdragGer, passPoang, nyttPass, kanErbjuda, erbjudet, startVisad, permanentVisad, kanNagotForbattras, stamMynt, utmanarMynt, kvallMynt, gradTid } from './lager.js';
+import { KOP, XP, LADA, UPPLAS, STAMKUNDER, BYGG, INRED, BYGGORDNING } from './data.js';
 import { KORT, ELEMENT, GLANSER, FORSTA_PAKETET, TEMAN, oppnaTemaPaket, SERIE_ID, EXP, ANTAL } from './kort.js';
 import { L, layout, ritaScen, dorrOppnas } from './scen.js';
 import { B, butikHandelser, uppdateraButik, budKlart, krokSamlare, bortaForsaljning, flyttext } from './butik.js';
@@ -35,6 +35,7 @@ if (!S.nick) {
 // välkommen tillbaka (grundregel 15): en gåva efter 3, 7 eller 14 dagar borta
 const borta = (() => { const sista = S.dagar[S.dagar.length - 1]; if (!sista || sista === idag()) return 0; return Math.round((new Date(idag() + 'T12:00') - new Date(sista + 'T12:00')) / 864e5); })();
 markeraDag();
+nyttPass();                       // före ritningen, som skriver S.borta
 if (!S.sett.ab) { S.sett.ab = true; st8('ab_' + S.ab); spara(); }
 
 const G = { var: 'butik', byten: { in: [], ut: [] }, flygMynt: [], iLuften: 0, visMynt: null, myntStuds: 0, toast: null, vanLista: [], topp: null, fler: [], info: '', duell: null, krok: null, tomT: 0, nivaKo: [] };
@@ -50,15 +51,24 @@ function musikNu() {
   ljud.musik(kvallNu() ? 'kvall' : 'butik');
 }
 
+// lappen när mynten inte räcker. Köpknappen räknas som passets enda erbjudande (balansrundan).
+function ontOmMynt() {
+  const kop = kanErbjuda() && permanentVisad() ? 'myntficka' : null;
+  if (kop) erbjudet();
+  toast(T(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), PAL.ora0, kop ? { d: 4, kop } : {});
+}
+
 // ---------- ryktet ----------
 function nivaUpp(n) {
   if (!n) return;
-  ljud.spela('levelup'); st8('rykte_' + n);
+  ljud.spela('levelup'); st8('rykte_' + n); window.balans8?.niva(n);
   const u = UPPLAS.find((x) => x.niva === n);
   if (u?.typ === 'serie') { S.erbj.paseVantar = u.e; spara(); }   // p5: Myntpåsen om kassan inte räcker till en låda
   const text = u ? (u.typ === 'serie' ? T(['The wholesaler now sells the {0}! New cards, new customers.', 'Grossisten säljer nu {0}! Nya kort och nya kunder.'], T(ELEMENT[u.e].serie)) : T(['New: {0}!', 'Nytt: {0}!'], T(u.namn)))
     : T(['Word is spreading in Wickport. More customers find your shop.', 'Ryktet sprids i Wickport. Fler kunder hittar din butik.']);
-  visa('beloning', { titel: T(['Reputation {0}!', 'Rykte {0}!'], n), ikon: 'rykte', text });
+  // det nya som går att bygga och inreda på den här nivån (balansrundan)
+  const nytt = [BYGG, INRED].flatMap((l) => Object.entries(l).filter(([k, b]) => b.rykte === n && k !== 'hall' && !byggt(k)).map(([, b]) => T(b.namn)));
+  visa('beloning', { titel: T(['Reputation {0}!', 'Rykte {0}!'], n), ikon: 'rykte', text: nytt.length ? text + ' ' + T(['New in Build: {0}.', 'Nytt i Bygg ut: {0}.'], nytt.join(', ')) : text });
 }
 
 // ---------- paketöppningen ----------
@@ -213,16 +223,16 @@ function nyTurnering() {
 const turSpelbar = (tu) => !tu || (tu.ut && tu.ut !== 'guld');
 function turInfo() {
   const tu = turNu() || (kvallNu() ? nyTurnering() : null), namn = (i) => ({ namn: STAMKUNDER[i].namn, e: STAMKUNDER[i].e, figur: figur(stamLook(i), 0, 0) });
-  return { tu, mot: tu ? tu.mot.map(namn) : null, andra: tu ? namn(tu.andra) : null, oppen: kvallNu(), klar: kvallKlar(), mynt: 1500 * (byggt('hall') ? 2 : 1), pokaler: S.duell.pokaler || 0 };
+  return { tu, mot: tu ? tu.mot.map(namn) : null, andra: tu ? namn(tu.andra) : null, oppen: kvallNu(), klar: kvallKlar(), mynt: kvallMynt(), pokaler: S.duell.pokaler || 0 };
 }
 function duellVal() {
   const i = stamIndex(), st = STAMKUNDER[i];
   const ut = utmanaren();
   const om = nastaKvall(), dagar = Math.floor(om / 864e5);
   return {
-    stamkund: { figur: figur(stamLook(i), 0, 0), namn: st.namn, e: st.e, beloning: fullBelonning() ? T(['Win: a pack + {0}', 'Vinst: ett paket + {0}'], tal(40 + niva() * 15)) : T(['Win: {0} coins', 'Vinst: {0} mynt'], 20) },
-    utmanare: niva() < 2 ? { las: true } : { figur: figur(ut.look, 0, 0), namn: ut.namn, tema: T(['Plays {0}, tougher than the regulars', 'Spelar {0}, tuffare än stamkunderna'], T(ELEMENT[ut.e].namn)), mynt: 300 + niva() * 40 },
-    kvall: { oppen: kvallNu(), om: dagar ? T(['{0} d {1} h', '{0} d {1} h'], dagar, Math.floor(om / 36e5) % 24) : timmar(om), mynt: 1500 * (byggt('hall') ? 2 : 1), steg: turNu()?.steg || 0, ut: turNu()?.ut || null, klar: kvallKlar() },
+    stamkund: { figur: figur(stamLook(i), 0, 0), namn: st.namn, e: st.e, beloning: fullBelonning() ? T(['Win: a pack + {0}', 'Vinst: ett paket + {0}'], tal(stamMynt())) : T(['Win: {0} coins', 'Vinst: {0} mynt'], 20) },
+    utmanare: niva() < 2 ? { las: true } : { figur: figur(ut.look, 0, 0), namn: ut.namn, tema: T(['Plays {0}, tougher than the regulars', 'Spelar {0}, tuffare än stamkunderna'], T(ELEMENT[ut.e].namn)), mynt: utmanarMynt() },
+    kvall: { oppen: kvallNu(), om: dagar ? T(['{0} d {1} h', '{0} d {1} h'], dagar, Math.floor(om / 36e5) % 24) : timmar(om), mynt: kvallMynt(), steg: turNu()?.steg || 0, ut: turNu()?.ut || null, klar: kvallKlar() },
   };
 }
 function duell(typ) {
@@ -265,12 +275,12 @@ function duellSlut() {
     S.duell.vinster++; passPoang(3); if (!S.duell.forstaVinst) { S.duell.forstaVinst = Date.now(); st8('forsta_vinst'); }
     const v = S.duell.vecka?.v === veckaNr() ? S.duell.vecka : { v: veckaNr(), n: 0 }; v.n++; S.duell.vecka = v;
     vanner.rapportera({ dag: idag(), stjarnor: Math.min(99, v.n), tips: albumAntal(), streak: svitNu(), rang: niva() })?.catch?.(() => {});
-    if (typ === 'stamkund') { if (fullBelonning()) { paket = 1; mynt = 40 + niva() * 15; S.duell.idag++; } else mynt = 20; text = T(['{0} shakes your hand. "Good game! Again tomorrow?"', '{0} skakar din hand. «Bra spelat! Igen i morgon?»'], mot.namn); igenText = T(['Next regular', 'Nästa stamkund']); }
-    if (typ === 'utmanare') { paket = 1; mynt = 300 + niva() * 40; xp = XP.utmanare; S.duell.utmanare = idag(); text = T(['You beat today\'s challenger!', 'Du slog dagens utmanare!']); }
+    if (typ === 'stamkund') { if (fullBelonning()) { paket = 1; mynt = stamMynt(); S.duell.idag++; } else mynt = 20; text = T(['{0} shakes your hand. "Good game! Again tomorrow?"', '{0} skakar din hand. «Bra spelat! Igen i morgon?»'], mot.namn); igenText = T(['Next regular', 'Nästa stamkund']); }
+    if (typ === 'utmanare') { paket = 1; mynt = utmanarMynt(); xp = XP.utmanare; S.duell.utmanare = idag(); text = T(['You beat today\'s challenger!', 'Du slog dagens utmanare!']); }
     if (typ === 'kvall') {
       const tu = turNu();
       if (tu && tu.steg === 0) { tu.steg = 1; igen = true; igenText = T(['To the final', 'Till finalen']); text = T(['{0} is out! In the final you meet {1}.', '{0} är ute! I finalen möter du {1}.'], mot.namn, STAMKUNDER[tu.andra].namn); }
-      else { if (tu) { tu.steg = 2; tu.ut = 'guld'; } paket = LADA; mynt = 1500 * (byggt('hall') ? 2 : 1); xp = XP.kvall; S.duell.kvall = idag(); S.duell.pokaler = (S.duell.pokaler || 0) + 1; text = T(['Tournament champion! The trophy goes up on the wall.', 'Turneringens mästare! Pokalen hamnar på väggen.']); ljud.spela('cheer'); }
+      else { if (tu) { tu.steg = 2; tu.ut = 'guld'; } paket = LADA; mynt = kvallMynt(); xp = XP.kvall; S.duell.kvall = idag(); S.duell.pokaler = (S.duell.pokaler || 0) + 1; text = T(['Tournament champion! The trophy goes up on the wall.', 'Turneringens mästare! Pokalen hamnar på väggen.']); ljud.spela('cheer'); }
     }
     ljud.spela('win'); st8('duell_vinst_' + typ);
     if (S.duell.vinster >= 2) happyMoment('duell', speldagar());
@@ -298,14 +308,14 @@ function duellSlut() {
 
 // ---------- erbjudandena: en gång vid rätt tillfälle; sedan finns de kvar i butiken ----------
 function erbjudanden() {
-  if (guideAktiv() || oppen() || G.var !== 'butik') return;
-  const kvar = ladaErbjudande();
-  const visaE = (k, d = {}) => { st8('erbjudande_visat'); st8('erbj_' + k); visa('erbjudande', { k, ...d }); };
-  if (kvar && !S.erbj.ladaSedd) { S.erbj.ladaSedd = true; spara(); return visaE('startlada', { kvar: ladaErbjudande, skal: T(['A welcome gift for new shop owners, only for 72 hours.', 'En välkomstgåva till nya butiksägare, bara i 72 timmar.']) }); }
+  if (guideAktiv() || oppen() || G.var !== 'butik' || !kanErbjuda()) return;
+  const visaE = (k, d = {}) => { erbjudet(); st8('erbjudande_visat'); st8('erbj_' + k); visa('erbjudande', { k, ...d }); };
+  if (ladaErbjudande() && !S.erbj.ladaSedd) { S.erbj.ladaSedd = true; spara(); return visaE('startlada', { skal: T(['A good start for new shop owners.', 'En bra start för nya butiksägare.']) }); }
+  if (!startVisad()) return;
   // rapporten p5, som i konceptet: Glanshyllan när hyllan stått tom och kunder gått
   if (G.tomOchGick && niva() >= 3 && !S.erbj.hylla && !ager('glanshylla')) { G.tomOchGick = false; S.erbj.hylla = true; spara(); return visaE('glanshylla', { skal: T(['Customers left the empty shelf. A golden shelf draws a bigger crowd.', 'Kunder gick från den tomma hyllan. En guldhylla lockar fler.']) }); }
-  // Myntpåsen när en ny serie öppnar men kassan inte räcker till en låda
-  { const e = S.erbj.paseVantar; if (e != null) { S.erbj.paseVantar = null; spara(); if (S.mynt < ladaPris(e)) return visaE('myntpase', { skal: T(['The {0} is here! A box costs {1} coins.', '{0} har kommit! En låda kostar {1} mynt.'], T(ELEMENT[e].serie), tal(ladaPris(e))) }); } }
+  // Myntpåsen när en ny serie öppnar men kassan inte räcker till en låda (mynten sist, efter ett permanent köp)
+  if (permanentVisad()) { const e = S.erbj.paseVantar; if (e != null) { S.erbj.paseVantar = null; spara(); if (S.mynt < ladaPris(e)) return visaE('myntpase', { skal: T(['The {0} is here! A box costs {1} coins.', '{0} har kommit! En låda kostar {1} mynt.'], T(ELEMENT[e].serie), tal(ladaPris(e))) }); } }
   if (albumAntal() >= 50 && !S.erbj.parm && !ager('samlarparm')) { S.erbj.parm = true; spara(); return visaE('samlarparm', { skal: T(['50 cards in the album! The binder shows where the rest are.', '50 kort i albumet! Pärmen visar var resten finns.']) }); }
   // Butiksägaren när turneringshallen syns i Bygg ut men är låst
   if (G.hallSedd && niva() >= 5 && !S.erbj.agare && !ager('butiksagare')) { G.hallSedd = false; S.erbj.agare = true; spara(); return visaE('butiksagare', { skal: T(['The tournament hall is still locked. The Shop Owner opens it now.', 'Turneringshallen är fortfarande låst. Butiksägaren öppnar den direkt.']) }); }
@@ -340,8 +350,8 @@ handlingar({
   ljud: (n) => ljud.spela(n),
   handelse: { nu: handelseNu, oppna: () => { stang(); oppnaTema(); },
     gava: () => { if (taTemaGava()) { ljud.spela('box'); st8('handelse_gava'); toast(T(['A free Glimmer pack!', 'Ett gratis glanspaket!']), PAL.gul0); } },
-    uppdrag: () => { if (taUppdrag()) { ljud.spela('box'); st8('handelse_uppdrag'); toast(T(['Task done: a Glimmer pack!', 'Uppdraget klart: ett glanspaket!']), PAL.gul0); } },
-    kop: () => { if (kopTemaPaket()) { ljud.spela('kassa'); st8('handelse_kop'); } else { skaka(senastTryckt()); ljud.spela('warn'); toast(T(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), PAL.ora0, { d: 4, kop: 'myntficka' }); } },
+    uppdrag: () => { if (taUppdrag()) { ljud.spela('box'); st8('handelse_uppdrag'); toast(uppdragGer() > 1 ? T(['+{0} Glimmer pack(s)', '+{0} glanspaket'], uppdragGer()) : T(['Task done: a Glimmer pack!', 'Uppdraget klart: ett glanspaket!']), PAL.gul0); } },
+    kop: () => { if (kopTemaPaket()) { ljud.spela('kassa'); st8('handelse_kop'); } else { skaka(senastTryckt()); ljud.spela('warn'); ontOmMynt(); } },
     uppdragNu, gavaKlar: temaGavaKlar },
   visad: (namn, d) => {
     st8('ruta_' + namn);
@@ -361,14 +371,14 @@ handlingar({
     if (s) { toast(s, PAL.ora0); return; }
     // mynten räcker inte (rapporten a8): knappen skakar, myntet blinkar rött och lappen visar Myntfickan
     skaka(senastTryckt());
-    st8('mynt_saknas');
+    st8('mynt_saknas'); window.balans8?.valutaSlut();
     // rapporten p1: hos grossisten och i Bygg ut visas Myntfickan som erbjudande en gång om dagen, annars lappen
-    if ((R.namn === 'lager' || R.namn === 'bygg') && S.guide.klar && S.erbj.fickaDag !== idag()) {
-      S.erbj.fickaDag = idag(); spara(); st8('erbjudande_visat'); st8('erbj_myntficka_saknas');
+    if ((R.namn === 'lager' || R.namn === 'bygg') && S.guide.klar && S.erbj.fickaDag !== idag() && kanErbjuda() && permanentVisad()) {
+      S.erbj.fickaDag = idag(); erbjudet(); st8('erbjudande_visat'); st8('erbj_myntficka_saknas');
       setTimeout(() => ovanpa('erbjudande', { k: 'myntficka', skal: T(['Short on coins? The Coin Pocket gets the shop going again.', 'Ont om mynt? Myntfickan sätter fart på butiken igen.']) }), 420);
       return;
     }
-    toast(T(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), PAL.ora0, { d: 4, kop: 'myntficka' });
+    ontOmMynt();
   },
   passTagen: (b) => {
     ljud.spela(b.legend ? 'holo' : 'coins'); st8('pass_tagen');
@@ -376,6 +386,7 @@ handlingar({
     else toast(b.mynt ? T(['+{0} coins', '+{0} mynt'], tal(b.mynt)) : b.paket ? T(['+{0} pack(s) in stock', '+{0} paket i lagret'], b.paket) : T(['+{0} Glimmer pack(s)', '+{0} glanspaket'], b.tema), PAL.gul0);
   },
   inredd: (k) => { ljud.spela('build'); st8('inred_' + k); toast(T(['It is in the shop. More customers will come!', 'Den står i butiken. Fler kunder kommer!']), PAL.gul0); },
+  forbattrat: (k) => { ljud.spela('build'); st8('forb_' + k); },
   byggt: (k) => { ljud.spela('build'); st8('bygg_' + k); toast(T(['Built!', 'Byggt!']), PAL.gul0); },
   saltDub: (r) => { ljud.spela('coins'); toast(T(['Sold {0} cards: +{1}', 'Sålde {0} kort: +{1}'], r.antal, tal(r.summa)), PAL.gul0); st8('dubbletter_salda'); },
   toast: (s) => toast(s, PAL.gul0),
@@ -392,7 +403,7 @@ handlingar({
   nollstall: async () => { const r = await vanner.nollstall(); toast(r.ok ? T(['Friend code erased. You got a new one.', 'Kompiskoden är raderad. Du har fått en ny.']) : T(['No connection right now.', 'Inget nät just nu.'])); st8('kod_nollstalld'); },
   minKod: () => vanner.kod(), bjudIn: () => { const k = vanner.kod(); if (k) { st8('bjud_in'); shareInvite(k); } else toast(T(['No connection right now.', 'Inget nät just nu.'])); },
   vanLista: () => G.vanLista,
-  gradera: (id) => { if (skickaGradering(id)) { ljud.spela('box'); st8('gradering_skickad'); toast(T(['Sent to the grader. Back in 1 hour.', 'Skickat till graderaren. Tillbaka om 1 timme.']), PAL.gul0); } else { skaka(senastTryckt()); ljud.spela('warn'); toast(T(['Not enough coins yet.', 'Inte tillräckligt med mynt än.']), PAL.ora0, { d: 4, kop: 'myntficka' }); } },
+  gradera: (id) => { if (skickaGradering(id)) { ljud.spela('box'); st8('gradering_skickad'); toast(byggt('express') ? T(['Sent to the grader. Back in {0} minutes.', 'Skickat till graderaren. Tillbaka om {0} minuter.'], gradTid() / 60e3) : T(['Sent to the grader. Back in 1 hour.', 'Skickat till graderaren. Tillbaka om 1 timme.']), PAL.gul0); } else { skaka(senastTryckt()); ljud.spela('warn'); ontOmMynt(); } },
   // byten (rapporten s3)
   byte: {
     in: () => G.byten.in, dubbletter: () => dubbletter().filter((d) => d.id < 1000).map((d) => d.id),
@@ -477,7 +488,7 @@ function ritaButik(t) {
   VERKTYG.forEach(([id, ik, namn, f], i) => {
     const s = T(namn), x = 4 + i * tw, w = tw - 2, med = textW(s) + 19 <= w;
     knapp('vagg_' + id, x + 1, ty + 2, w, TB_H - 4, s, f, { farg: 'papp', ikon: med ? GR.ikon(ik) : null, nyp: 3 });
-    if (id === 'bygg' && (kanNagotByggas() || (kanNagotInredas() && !S.sett.inredSett))) prick(x + w - 2, ty + 3);
+    if (id === 'bygg' && (kanNagotByggas() || (kanNagotInredas() && !S.sett.inredSett) || (kanNagotForbattras() && !S.sett.forbSett))) prick(x + w - 2, ty + 3);
     if (id === 'vanner' && G.byten.in.length) prick(x + w - 2, ty + 3);
   });
   ritaHud(t);
@@ -549,7 +560,7 @@ function ritaGolvrad(t, sy, h) {
   ];
   chips.forEach(([id, ik, s, f, farg], i) => knapp(id, 4 + i * bw + 1, y, bw - 2, 16, s, f, { farg, ikon: textW(s) + 19 <= bw - 2 ? GR.ikon(ik) : null, nyp: 2 }));
 }
-const kanNagotByggas = () => ['skylt', 'hylla2', 'bitrade', 'vitrin3', 'dekor', 'bord2', 'lampor', 'hylla3', 'vitrin4', 'hall'].some((k) => !byggt(k) && niva() >= ({ skylt: 1, hylla2: 3, bitrade: 3, vitrin3: 4, dekor: 4, bord2: 5, lampor: 6, hylla3: 7, vitrin4: 8, hall: 10 })[k] && S.mynt >= ({ skylt: 400, hylla2: 1500, bitrade: 1200, vitrin3: 900, dekor: 2500, bord2: 3500, lampor: 5000, hylla3: 6000, vitrin4: 7000, hall: 25000 })[k]);
+const kanNagotByggas = () => BYGGORDNING.some((k) => !byggt(k) && niva() >= BYGG[k].rykte && S.mynt >= BYGG[k].kost);
 function ritaHud(t) {
   const y = V.top;
   trabalk(0, 0, V.W, y + HUD_H);
@@ -581,7 +592,6 @@ function ritaNav(t, y) {
     const s = T(namn);
     skriv(s, x + bw / 2, y + 21, { align: 'c', color: id === 'butik' ? PAL.vit : PAL.ink });
     if (id === 'oppna' && totaltLager() > 0) { const s2 = String(Math.min(99, totaltLager())), w = textW(s2) + 5; rect(x + bw - w - 2, y + 1, w, 9, PAL.kontur); rect(x + bw - w - 1, y + 2, w - 2, 7, PAL.ora2); skriv(s2, x + bw - 2 - w / 2, y + 2, { align: 'c', color: PAL.vit }); }
-    if (id === 'butik' && ladaErbjudande() && !ager('startlada')) { const s2 = timmar(ladaErbjudande()).replace(/ \d+ min$/, ''), w = textW(s2) + 5; rect(x + bw - w - 2, y + 1, w, 9, PAL.kontur); rect(x + bw - w - 1, y + 2, w - 2, 7, PAL.gul2); skriv(s2, x + bw - 2 - w / 2, y + 2, { align: 'c', color: PAL.ink }); }
     if (id === 'album') { const s2 = `${albumAntal()}/${ANTAL}`, w = textW(s2) + 5; rect(x + bw - w - 2, y + 1, w, 9, PAL.kontur); rect(x + bw - w - 1, y + 2, w - 2, 7, PAL.plo2); skriv(s2, x + bw - 2 - w / 2, y + 2, { align: 'c', color: PAL.vit }); }
     if (id === 'duell' && ((niva() >= 2 && !utmanareKlar()) || (kvallNu() && !kvallKlar()))) prick(x + bw - 6, y + 4);
   });
@@ -594,6 +604,7 @@ pekskarm({ tryck: (id) => guideTryck(id), ljud: (n) => { ljud.vacka(); ljud.spel
 document.addEventListener('visibilitychange', () => {
   ljud.tyst(document.hidden);
   if (document.hidden) { S.borta = Date.now(); spara(true); return; }
+  nyttPass();
   const res = bortaForsaljning();
   if (res && !guideAktiv() && res.sek > 600) { visa('bort', { res }); if (res.antal) st8('borta_forsaljning'); }
 });
@@ -647,6 +658,7 @@ function bildruta(nu) {
   const dt = Math.min(0.1, (nu - forra) / 1000); forra = nu;
   const t = nu / 1000;
   uppdateraButik(dt);
+  if (!document.hidden) window.balans8?.tick(dt);
   if (G.var === 'oppna') ritaOppning(t, dt);
   else if (G.var === 'duell') ritaDuell(t, dt);
   else ritaButik(t);

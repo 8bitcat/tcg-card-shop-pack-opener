@@ -1,4 +1,4 @@
-// Prov (rapporten p5): erbjudandena vid rätt ögonblick – Glanshyllan efter tom hylla, Myntpåsen vid ny serie, Butiksägaren när hallen syns låst.
+// Prov (rapporten p5, balansrundan): erbjudandena vid rätt ögonblick och högst ett per spelpass – Glanshyllan efter tom hylla, Myntpåsen vid ny serie, Butiksägaren när hallen syns låst.
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
 const PORT = 9400 + Math.floor(Math.random() * 300), srv = await startServer(PORT);
@@ -22,23 +22,26 @@ await pg.evaluate(() => { while (window.__R.namn) window.__stang(); });
 // A: en kund går från den tomma hyllan
 const a = await vanta('glanshylla'); await bild('1-glanshylla');
 await pg.evaluate(() => { while (window.__R.namn) window.__stang(); });
-// B: ny serie (rykte 5 → Stormserien) och kassan räcker inte till en låda
+// B: ny serie (rykte 5 → Stormserien) och kassan räcker inte till en låda. Samma pass: inget mer erbjudande. Nytt pass: Myntpåsen.
 await pg.waitForTimeout(400);
+const nyttPass = () => pg.evaluate(() => { window.__S.erbj.visat = 0; });
 await pg.evaluate(() => window.__nivaUpp(5));
 await pg.waitForTimeout(300);
 const bel = await pg.evaluate(() => window.__R.namn);
 await pg.evaluate(() => window.__stang());
+await pg.waitForTimeout(1500); const samma = await pg.evaluate(() => window.__R.namn);
+await nyttPass(); await pg.evaluate(() => { window.__visa('lager'); window.__stang(); });
 const b = await vanta('myntpase'); await bild('2-myntpase');
 await pg.evaluate(() => { while (window.__R.namn) window.__stang(); });
 // C: Bygg ut rullad längst ner så att turneringshallen syns låst
 await pg.waitForTimeout(400);
-await pg.evaluate(() => window.__visa('bygg', {}));
+await nyttPass(); await pg.evaluate(() => window.__visa('bygg', {}));
 await pg.waitForTimeout(200);
-await pg.evaluate(() => { window.__R.data.sy = 9999; });
+await pg.evaluate(() => { window.__R.data.sy = 264; });
 await pg.waitForTimeout(300);
 await pg.evaluate(() => window.__stang());
 const c = await vanta('butiksagare'); await bild('3-butiksagare');
-console.log('glanshylla', a, 'beloning', bel, 'myntpase', b, 'butiksagare', c);
-const ok = a && bel === 'beloning' && b && c && !fel.length;
+console.log('glanshylla', a, 'beloning', bel, 'myntpase', b, 'butiksagare', c, 'andra i samma pass:', samma);
+const ok = a && samma !== 'erbjudande' && bel === 'beloning' && b && c && !fel.length;
 console.log(ok ? 'GODKÄNT' : 'UNDERKÄNT', fel);
 await br.close(); srv.close(); process.exit(ok ? 0 : 1);

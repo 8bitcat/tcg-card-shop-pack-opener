@@ -4,8 +4,7 @@
 import { trabalk, g, V, PAL, rect, px, bild, skriv, stycke, knapp, zon, textW, pek } from './skarm.js';
 import * as GR from './grafik.js';
 import { KORT, ELEMENT, SALLSYNT, GLANSER, ODDS, oppnaPaket, TEMAN, TEMA_START, TEMA_ODDS, EXP, maskot } from './kort.js';
-import { S, laggTillKort, geXp, spara, ryggNu } from './lager.js';
-import { XP } from './data.js';
+import { S, laggTillKort, geXp, spara, ryggNu, nyttKortXp } from './lager.js';
 import { T, tal } from './sprak.js';
 import { spelmatta } from './mobler.js';
 
@@ -99,7 +98,7 @@ function vand(t) {
   const id = O.kort[O.i];
   O.i++; O.vandT = t; O.laddar = 0;
   const nya = laggTillKort([id]);
-  if (nya.length) { O.nya.push(id); const upp = geXp(XP.nyttKort); if (upp) O.upp = upp; }
+  if (nya.length) { O.nya.push(id); const upp = geXp(nyttKortXp()); if (upp) O.upp = upp; }
   const s = KORT[id].sallsynt;
   H.ljud?.(s === 'legend' ? 'holo' : s === 'glans' ? 'shine' : 'flip');
   if (GLANSER(s)) for (let i = 0; i < 40; i++) O.gnistor.push({ x: 0, y: 0, vx: (Math.random() - 0.5) * 140, vy: -Math.random() * 120 - 20, t: 0, f: [PAL.gul0, PAL.gul2, PAL.vit, PAL.plo0][i % 4] });
