@@ -79,12 +79,15 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
   // 2. paketet: sista kortet är legendariskt
   await ev(() => window.__oppna(2, [30, 33, 31, 32, 38]));
   await tryck('paket', 800);
-  for (let i = 0; i < 5; i++) await tryck('hog', 380);
+  // tryck tills sista kortet är vänt (rivningen tar en sekund och kan äta ett tryck)
+  for (let i = 0; i < 40 && (await ev(() => window.__O.fas)) !== 'klar'; i++) { if (await ev(() => !!window.__zon('hog'))) await tryck('hog', 380); else await pg.waitForTimeout(150); }
+  if ((await ev(() => window.__O.fas)) !== 'klar') throw new Error('paketet blev inte klart');
   await bild(1500);
   await ev(() => { window.__G.var = 'butik'; }); await stang();
   // 3. duellen tur för tur (Carl 19 dec): spelar tre turer så att bordet har kort på båda sidor, sedan bild
   await ev(() => window.__duell('stam'));
-  await pg.waitForTimeout(500); await stang();
+  // regelrutan kan komma upp efter en stund: stäng tills den är borta
+  for (let i = 0; i < 4; i++) { await pg.waitForTimeout(350); await stang(); }
   await ev(async () => { window.__DM = await import('/js/duell.js'); });
   for (let varv = 0; varv < 3; varv++) {
     await pg.waitForFunction(() => { const D = window.__DV.D; return D && (D.vem === 'jag' || D.laget !== 'spel'); }, null, { timeout: 15000 }).catch(() => {});
@@ -92,7 +95,9 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
     for (let n = 0; n < 4; n++) {
       const i = await ev(() => { const D = window.__DV.D; return D.jag.hand.findIndex((id) => window.__DM.kanSpela(D, 'jag', id)); });
       if (i < 0) break;
-      await tryck('hand' + i, 150); await tryck('bord_jag', 300);
+      for (let f = 0; f < 5 && !(await ev(() => !!window.__zon('bord_jag'))); f++) { await stang(); await tryck('hand' + i, 250); }
+      if (!(await ev(() => !!window.__zon('bord_jag')))) throw new Error('kortet gick inte att välja: ' + await ev((i) => JSON.stringify({ ruta: window.__R.namn, vem: window.__DV.D.vem, vald: window.__DV.vald, i, hand: window.__DV.D.jag.hand }), i));
+      await tryck('bord_jag', 300);
     }
     if (varv === 2) { const i = await ev(() => window.__DV.D.jag.bord.findIndex((k) => window.__DM.kanAnfalla(window.__DV.D, 'jag', k.uid))); if (i >= 0) await tryck('kort_jag_' + i, 200); break; }
     await tryck('duell_klar', 300);

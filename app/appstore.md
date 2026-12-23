@@ -30,11 +30,11 @@ Beställ lådor hos grossisten, ställ en serie på varje hylla och sätt priset
 SÄLJ TILL SAMLARE
 Ställ dina bästa kort i vitrinen. Samlare kommer in och lägger bud. Ta de 300 mynten, eller behåll det glänsande kortet till albumet och leken? Du bestämmer.
 
-DUELLERA I TRE BANOR
-Bygg en lek med åtta kort och utmana stamkunderna vid spelbordet. Lägg kort i tre banor under tre snabba rundor, använd de fem elementen (Eld, Mossa, Storm, Tidvatten och Skugga) och vinn två banor för att vinna duellen. En ny utmanare kommer varje dag, och varje fredagskväll har butiken duellkväll: vinn tre i rad och få en hel låda paket.
+DUELLERA TUR FÖR TUR
+Bygg en lek med åtta kort och utmana stamkunderna vid spelbordet. Använd energi för att lägga ut kort, anfall tur för tur och få ner motståndarens hjälte till noll liv. Varje varelse har en förmåga, till exempel Vakt, Sköld eller Gift, och de fem elementen (Eld, Mossa, Storm, Tidvatten och Skugga) slår varandra i en cirkel. En ny utmanare kommer varje dag, och varje fredagskväll har butiken en turnering där mästaren får en hel låda paket.
 
 FYLL ALBUMET
-75 egna varelser i fem serier, från den lilla Ember Newt till den legendariska Inferno Drake. Varje full albumsida ger en belöning från samlarklubben.
+180 egna varelser, från den lilla Ember Newt till den legendariska Inferno Drake. Varje full albumsida ger en belöning från samlarklubben.
 
 ETT GRATISPAKET VARJE DAG
 Ett nytt gratispaket väntar på disken varje dag, med större gåvor under veckan och en förlåtande svit.
@@ -56,7 +56,7 @@ samlarkort,kortspel,paket,samla,kortbutik,butik,duell,booster,glans,holo,tycoon,
 
 **What's New**
 ```
-Butiken har öppnat! Välkommen till Wickport Cards.
+Hela butiken har fått ny grafik: rummet, korten, varelserna, paketen och appikonen är omritade. Duellerna spelas nu tur för tur med energi, liv och förmågor. Albumet har vuxit till 180 kort, och du kan dela ditt bästa drag som en bild.
 ```
 
 **Support URL**

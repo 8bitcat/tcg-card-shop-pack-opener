@@ -3,21 +3,51 @@
   "name": "TCG Card Shop: Pack Opener",
   "subtitle": "Abre sobres, colecciona, juega",
   "promo": "Lleva tu propia tienda de cartas coleccionables junto al puerto. Abre sobres, busca las cartas brillantes, vende a coleccionistas y gana la Noche de duelos.",
-  "description": "Bienvenido a Wickport Cards, una pequeña y acogedora tienda de cartas junto al puerto, y es toda tuya. Llena los estantes de sobres de Glimmerbeasts, el juego de cartas coleccionables del que habla todo el pueblo, y convierte la tienda en el mejor sitio para coleccionar y batirse en duelo.\n\nABRE SOBRES\nToca un sobre para abrirlo y gira las cartas una a una. Cada sobre trae cinco cartas, y la última puede brillar. ¿Será Rara, Brillante o Legendaria? Las probabilidades siempre se muestran en el sobre.\n\nLLEVA LA TIENDA\nPide cajas al mayorista, pon una serie en cada estante y fija el precio. Los clientes entran, curiosean y pagan en el mostrador, y la tienda sigue vendiendo mientras no estás. Construye más estantes, pósteres, lámparas, una segunda mesa de juego y, por último, una sala de torneos.\n\nVENDE A COLECCIONISTAS\nPon tus mejores cartas en la vitrina. Los coleccionistas entran y hacen ofertas. ¿Aceptas las 300 monedas o te quedas la carta brillante para tu álbum y tu mazo? Tú decides.\n\nDUELOS EN TRES CARRILES\nArma un mazo de ocho cartas y reta a los habituales en la mesa de juego. Juega cartas en tres carriles durante tres rondas rápidas, usa los cinco elementos (Fuego, Musgo, Tormenta, Marea y Sombra) y gana dos carriles para ganar el duelo. Cada día llega un nuevo rival del día, y cada viernes por la noche la tienda celebra la Noche de duelos: gana tres seguidos y llévate una caja entera de sobres.\n\nCOMPLETA EL ÁLBUM\n75 criaturas originales en cinco series, desde el pequeño Ember Newt hasta el legendario Inferno Drake. Cada página completa del álbum da un premio del club de coleccionistas.\n\nUN SOBRE GRATIS CADA DÍA\nCada día te espera un sobre gratis nuevo en el mostrador, con regalos más grandes a lo largo de la semana y una racha que perdona un día perdido.\n\nJUEGA CON AMIGOS\nIntercambia un código de amigo de seis cifras y mira quién gana más duelos esta semana en el ranking semanal. Sin cuentas ni chat.\n\nPixel art cálido hecho a mano, música acogedora de tienda y partidas cortas que caben en una pausa para el café.\n\nGratis, sin anuncios, sin temporizadores de energía y sin rastreo. Los sobres solo se compran con las monedas que ganas en la tienda, y todas las cartas se pueden conseguir jugando. Compras opcionales: la Caja de inicio, el Estante dorado, la Carpeta de coleccionista, el pack Dueño de la tienda y packs de monedas.\n\n15 idiomas: inglés, sueco, alemán, francés, español, italiano, portugués, neerlandés, danés, noruego, finés, polaco, turco, indonesio y malayo.",
+  "description": "Bienvenido a Wickport Cards, una pequeña y acogedora tienda de cartas junto al puerto, y es toda tuya. Llena los estantes de sobres de Glimmerbeasts, el juego de cartas coleccionables del que habla todo el pueblo, y convierte la tienda en el mejor sitio para coleccionar y batirse en duelo.\n\nABRE SOBRES\nToca un sobre para abrirlo y gira las cartas una a una. Cada sobre trae cinco cartas, y la última puede brillar. ¿Será Rara, Brillante o Legendaria? Las probabilidades siempre se muestran en el sobre.\n\nLLEVA LA TIENDA\nPide cajas al mayorista, pon una serie en cada estante y fija el precio. Los clientes entran, curiosean y pagan en el mostrador, y la tienda sigue vendiendo mientras no estás. Construye más estantes, pósteres, lámparas, una segunda mesa de juego y, por último, una sala de torneos.\n\nVENDE A COLECCIONISTAS\nPon tus mejores cartas en la vitrina. Los coleccionistas entran y hacen ofertas. ¿Aceptas las 300 monedas o te quedas la carta brillante para tu álbum y tu mazo? Tú decides.\n\nDUELOS POR TURNOS\nArma un mazo de ocho cartas y reta a los habituales en la mesa de juego. Gasta energía para jugar cartas, ataca turno a turno y deja al héroe rival con cero de vida. Cada criatura tiene una habilidad, y los cinco elementos (Fuego, Musgo, Tormenta, Marea y Sombra) se vencen en círculo. Cada día llega un nuevo rival del día, y cada viernes por la noche la tienda celebra un torneo: quien gana se lleva una caja entera de sobres.\n\nCOMPLETA EL ÁLBUM\n180 criaturas originales, desde el pequeño Ember Newt hasta el legendario Inferno Drake. Cada página completa del álbum da un premio del club de coleccionistas.\n\nUN SOBRE GRATIS CADA DÍA\nCada día te espera un sobre gratis nuevo en el mostrador, con regalos más grandes a lo largo de la semana y una racha que perdona un día perdido.\n\nJUEGA CON AMIGOS\nIntercambia un código de amigo de seis cifras y mira quién gana más duelos esta semana en el ranking semanal. Sin cuentas ni chat.\n\nPixel art cálido hecho a mano, música acogedora de tienda y partidas cortas que caben en una pausa para el café.\n\nGratis, sin anuncios, sin temporizadores de energía y sin rastreo. Los sobres solo se compran con las monedas que ganas en la tienda, y todas las cartas se pueden conseguir jugando. Compras opcionales: la Caja de inicio, el Estante dorado, la Carpeta de coleccionista, el pack Dueño de la tienda y packs de monedas.\n\n15 idiomas: inglés, sueco, alemán, francés, español, italiano, portugués, neerlandés, danés, noruego, finés, polaco, turco, indonesio y malayo.",
   "keywords": "cartas coleccionables,sobres,coleccionista,juego de cartas,tienda,simulador,tycoon,holo,duelo,mazo",
-  "whatsNew": "¡La tienda está abierta! Bienvenido a Wickport Cards."
+  "whatsNew": "Toda la tienda tiene un aspecto nuevo: la sala, las cartas, las criaturas, los sobres y el icono de la app están redibujados. Los duelos ahora se juegan por turnos con energía, vida y habilidades. El álbum ha crecido hasta 180 cartas y puedes compartir tu mejor carta como imagen."
  },
  "iap": {
-  "startlada": ["Caja de inicio", "10 000 monedas, hueco de vitrina, portada"],
-  "myntficka": ["Bolsillo de monedas", "2 500 monedas para el mayorista"],
-  "myntpase": ["Bolsa de monedas", "8 000 monedas para el mayorista"],
-  "glanshylla": ["Estante dorado", "Un estante dorado: 50 % más de clientes"],
-  "samlarparm": ["Carpeta de coleccionista", "Pistas del álbum, reversos holo, 40 000"],
-  "butiksagare": ["Dueño de la tienda", "Ingresos dobles, sala, estante, 60 000"],
-  "myntkista": ["Cofre de monedas", "100 000 monedas"],
-  "rygg": ["Reversos estrellados", "Un cielo nocturno en cada reverso"],
-  "vintertema": ["Tienda de invierno", "Nieve, guirnalda y papel invernal"],
-  "pass": ["Pase de temporada", "Recompensas de pago del mes"]
+  "startlada": [
+   "Caja de inicio",
+   "10 000 monedas, hueco de vitrina, portada"
+  ],
+  "myntficka": [
+   "Bolsillo de monedas",
+   "2 500 monedas para el mayorista"
+  ],
+  "myntpase": [
+   "Bolsa de monedas",
+   "8 000 monedas para el mayorista"
+  ],
+  "glanshylla": [
+   "Estante dorado",
+   "Un estante dorado: 50 % más de clientes"
+  ],
+  "samlarparm": [
+   "Carpeta de coleccionista",
+   "Pistas del álbum, reversos holo, 40 000"
+  ],
+  "butiksagare": [
+   "Dueño de la tienda",
+   "Ingresos dobles, sala, estante, 60 000"
+  ],
+  "myntkista": [
+   "Cofre de monedas",
+   "100 000 monedas"
+  ],
+  "rygg": [
+   "Reversos estrellados",
+   "Un cielo nocturno en cada reverso"
+  ],
+  "vintertema": [
+   "Tienda de invierno",
+   "Nieve, guirnalda y papel invernal"
+  ],
+  "pass": [
+   "Pase de temporada",
+   "Recompensas de pago del mes"
+  ]
  },
  "server": {
   "van": "${n} ha ganado ${t} duelos esta semana. ¿Puedes superarlo?",

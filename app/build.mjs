@@ -5,11 +5,17 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { execFileSync } from 'child_process';
 
 const APP = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(APP, '..'), WWW = path.join(APP, 'www');
 fs.rmSync(WWW, { recursive: true, force: true });
 fs.mkdirSync(WWW, { recursive: true });
+// audio/ följer med först när den är incheckad i git, alltså när Carl har godkänt ljudet. Otrackat ljud är inte godkänt
+// (23 dec: det låg i alla självuppdateringar 1.0.1–1.0.4 fast det var undantaget i git). Utan mappen spelar syntljuden.
+const ljudOk = execFileSync('git', ['ls-files', 'audio'], { cwd: ROOT, encoding: 'utf8' }).trim() !== '';
+if (!ljudOk && fs.existsSync(path.join(ROOT, 'audio'))) console.log('- audio/ är inte incheckad (ej godkänt ljud) och tas inte med');
 for (const f of ['index.html', 'js', 'img', 'audio', 'assets']) {
+  if (f === 'audio' && !ljudOk) continue;
   if (!fs.existsSync(path.join(ROOT, f))) { if (f === 'audio' || f === 'img') continue; throw new Error(`saknas i spelet: ${f}`); }
   fs.cpSync(path.join(ROOT, f), path.join(WWW, f), { recursive: true, filter: (src) => !/README\.md$/.test(src) && !/[\\/]_preview([\\/]|$)/.test(src) && !/manifest-(a|b)\.json\.bak$/.test(src) });
 }
