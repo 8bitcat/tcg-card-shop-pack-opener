@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Egna servern sedan 24 dec 2026 (samma container som mätningen). Raderna under exec är den gamla Cloudflare-vägen och körs inte.
+exec node D:/GamesProjects/spelservrar/tools/deploy.mjs "$(cd "$(dirname "$0")/../server" && pwd -W)"
 # Driftsätter TCG Card Shop server (server/) på Cloudflare: Worker + Durable Object (Hub) + cron
 # + egen domän tcgcardshop.8bitcat.io. Kör i Git Bash. (Samma upplägg som School Tycoons skript.)
 #   bash tools/server-deploy.sh            # ny kod
