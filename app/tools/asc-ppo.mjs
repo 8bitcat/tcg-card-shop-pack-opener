@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // p4 (rapporten): Product Page Optimization (PPO) för TCG Card Shop: Pack Opener via App Store Connect API. Varianten:
 // samma bilder som produktsidan (app/store/skarmbilder, tools/storebilder.mjs) men paketöppningen med det legendariska
 // kortet först i stället för butiken. Hälften av besökarna i en-US och sv ser varianten; övriga språk och iPad visar

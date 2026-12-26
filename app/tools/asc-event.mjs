@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Händelser i App Store (In-App Events) för TCG Card Shop: Pack Opener via API – kopierad från
 // santa-surfer/app/tools/asc-event.mjs (rapporten s2: månadens glansserie). Syns på produktsidan, i sökresultaten och
 // kan lyftas av Apple på fliken Spel. Nyckeln (94H7H2CY53) läses bara för att signera – skrivs aldrig ut.
