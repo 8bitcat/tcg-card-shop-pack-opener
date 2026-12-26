@@ -588,7 +588,13 @@ function ritaNav(t, y) {
 }
 
 // ---------- pekskärmen ----------
-pekskarm({ tryck: (id) => guideTryck(id), ljud: (n) => { ljud.vacka(); ljud.spela(n); }, sparning: () => ljud.vacka() });
+// priset är valt i guiden: stäng hyllan, annars står rutan kvar utan guide och bara köpknappen «Beställ en låda» lockar
+function tryckt(id) {
+  const prisValt = guideSteg() === 'hylla' && R.namn === 'hylla' && id.startsWith('pris_');
+  guideTryck(id);
+  if (prisValt) stang();
+}
+pekskarm({ tryck: tryckt, ljud: (n) => { ljud.vacka(); ljud.spela(n); }, sparning: () => ljud.vacka() });
 
 // ---------- appen i bakgrunden ----------
 document.addEventListener('visibilitychange', () => {

@@ -216,10 +216,6 @@
   "sv": "{0} har {1} liv. Få ner det till 0 så vinner du!"
  },
  {
-  "en": "mot",
-  "sv": "jag"
- },
- {
   "en": "This card has 0 attack.",
   "sv": "Kortet har 0 i anfall."
  },
@@ -328,12 +324,24 @@
   "sv": "Tryck på paketet för att riva upp det och tryck sedan för att vända korten ett i taget. Det sista kortet är det speciella!"
  },
  {
-  "en": "Customers buy packs from your shelves. Tap Order and buy a box of the Ember Series.",
-  "sv": "Kunderna köper paket från dina hyllor. Tryck på Beställ och köp en låda av Glödserien."
+  "en": "Customers buy packs from your shelves. Tap {0} to buy a box.",
+  "sv": "Kunderna köper paket från dina hyllor. Tryck på {0} för att köpa en låda."
  },
  {
-  "en": "Tap your shelf and pick a price. Fair sells fastest, High earns more per pack.",
-  "sv": "Tryck på hyllan och välj ett pris. Lagom säljer snabbast, Högt ger mer per paket."
+  "en": "Order",
+  "sv": "Beställ"
+ },
+ {
+  "en": "Tap the price {0} to buy a box of the Ember Series.",
+  "sv": "Tryck på priset {0} för att köpa en låda av Glödserien."
+ },
+ {
+  "en": "Your packs are on the shelf. Tap it to choose their price.",
+  "sv": "Dina paket står på hyllan. Tryck på den för att välja pris."
+ },
+ {
+  "en": "Choose a price per pack. {0} sells fastest, {1} earns more per pack.",
+  "sv": "Välj ett pris per paket. {0} säljer snabbast, {1} ger mer per paket."
  },
  {
   "en": "Put your best card in the display case. Collectors come in and pay extra for it!",
@@ -676,6 +684,10 @@
   "sv": "Turneringshallen är fortfarande låst. Butiksägaren öppnar den direkt."
  },
  {
+  "en": "Coming soon. This purchase opens in the App Store shortly.",
+  "sv": "Kommer snart. Köpet öppnar i App Store inom kort."
+ },
+ {
   "en": "In the app",
   "sv": "I appen"
  },
@@ -834,10 +846,6 @@
  {
   "en": "Your shop is open. Good luck!",
   "sv": "Din butik är öppen. Lycka till!"
- },
- {
-  "en": "Order",
-  "sv": "Beställ"
  },
  {
   "en": "Open",
@@ -1012,6 +1020,10 @@
   "sv": "En låda har {0} paket. Kunderna köper dem från hyllorna, och du kan öppna paket själv."
  },
  {
+  "en": "Last card in every pack: Rare {0}%, Shiny {1}%, Legendary {2}%. Packs are bought with coins only.",
+  "sv": "Sista kortet i varje paket: Sällsynt {0} %, Glans {1} %, Legendarisk {2} %. Paket köps bara med mynt."
+ },
+ {
   "en": "In stock: {0}",
   "sv": "I lager: {0}"
  },
@@ -1022,10 +1034,6 @@
  {
   "en": "Reputation {0}",
   "sv": "Rykte {0}"
- },
- {
-  "en": "Last card in every pack: Rare {0}%, Shiny {1}%, Legendary {2}%. Packs are bought with coins only.",
-  "sv": "Sista kortet i varje paket: Sällsynt {0} %, Glans {1} %, Legendarisk {2} %. Paket köps bara med mynt."
  },
  {
   "en": "Open a pack",

@@ -1,18 +1,26 @@
 // TCG Card Shop – guiden (grundregel 1c): spelaren gör för att komma framåt. Pekar ett steg på en knapp går guiden
 // vidare först när spelaren trycker på just den; resten av skärmen är nedtonad och knappen lyser. Guiden kan hoppas
 // över och startas om från inställningarna (Så spelar man). Sex steg (rapporten m2): gratispaketet, öppna det,
-// beställ en låda, hyllans pris, vitrinen och duellerna. Ett steg kan ha flera tryck (delar) med samma text.
+// beställ en låda, hyllans pris, vitrinen och duellerna. Ett steg kan ha flera tryck (delar); en del med egen
+// text beskriver just den knapp som lyser, och arg hämtar knappens egen text så att de aldrig skiljer sig åt.
 // Samlarens bud efter första paketet förklarar sig själv i sin ruta och är inget eget steg.
 import { g, V, PAL, rect, panel, stycke, knapp, nyaZonerMed, baraZon, wrap, LINE } from './skarm.js';
-import { S, spara } from './lager.js';
-import { T } from './sprak.js';
+import { S, spara, ladaPris } from './lager.js';
+import { T, tal } from './sprak.js';
+import { PRISNIVA } from './data.js';
 
 // delar: [{ var: 'butik' | 'oppna' | rutans namn, zon: id-prefix som ska tryckas, till: händelse i stället för trycket }]
 const STEG = [
   { id: 'gratis', delar: [{ var: 'butik', zon: ['gratispaket'] }], text: ['Welcome to your own card shop in Wickport! A free pack of Glimmerbeasts is waiting on the counter. Tap it.', 'Välkommen till din egen kortbutik i Wickport! Ett gratispaket Glimmerbeasts väntar på disken. Tryck på det.'] },
   { id: 'oppna', topp: true, delar: [{ var: 'oppna', zon: ['paket', 'hog'], till: 'oppnat' }], text: ['Tap the pack to tear it open, then tap to flip the cards one by one. The last card is the special one!', 'Tryck på paketet för att riva upp det och tryck sedan för att vända korten ett i taget. Det sista kortet är det speciella!'] },
-  { id: 'lager', delar: [{ var: 'butik', zon: ['nav_lager'] }, { var: 'lager', zon: ['lada_0'] }], text: ['Customers buy packs from your shelves. Tap Order and buy a box of the Ember Series.', 'Kunderna köper paket från dina hyllor. Tryck på Beställ och köp en låda av Glödserien.'] },
-  { id: 'hylla', delar: [{ var: 'butik', zon: ['hylla0'] }, { var: 'hylla', zon: ['pris_'] }], text: ['Tap your shelf and pick a price. Fair sells fastest, High earns more per pack.', 'Tryck på hyllan och välj ett pris. Lagom säljer snabbast, Högt ger mer per paket.'] },
+  { id: 'lager', delar: [
+    { var: 'butik', zon: ['nav_lager'], text: ['Customers buy packs from your shelves. Tap {0} to buy a box.', 'Kunderna köper paket från dina hyllor. Tryck på {0} för att köpa en låda.'], arg: () => [T(['Order', 'Beställ'])] },
+    { var: 'lager', zon: ['lada_0'], text: ['Tap the price {0} to buy a box of the Ember Series.', 'Tryck på priset {0} för att köpa en låda av Glödserien.'], arg: () => [tal(ladaPris(0))] },
+  ] },
+  { id: 'hylla', delar: [
+    { var: 'butik', zon: ['hylla0'], text: ['Your packs are on the shelf. Tap it to choose their price.', 'Dina paket står på hyllan. Tryck på den för att välja pris.'] },
+    { var: 'hylla', zon: ['pris_'], text: ['Choose a price per pack. {0} sells fastest, {1} earns more per pack.', 'Välj ett pris per paket. {0} säljer snabbast, {1} ger mer per paket.'], arg: () => [T(PRISNIVA[0].namn), T(PRISNIVA[2].namn)] },
+  ] },
   { id: 'vitrin', delar: [{ var: 'butik', zon: ['vitrin'] }, { var: 'vitrin', zon: ['vl_'] }, { var: 'valjKort', zon: ['nat_'] }], text: ['Put your best card in the display case. Collectors come in and pay extra for it!', 'Ställ ditt bästa kort i vitrinen. Samlare kommer in och betalar extra för det!'] },
   { id: 'duell', delar: [{ var: 'butik', zon: ['nav_duell'] }], text: ['Regulars wait at the game table. Tap Duel to challenge one and win packs and coins!', 'Stamkunder väntar vid spelbordet. Tryck på Duell för att utmana en och vinna paket och mynt!'] },
 ];
@@ -54,12 +62,12 @@ export function ritaGuide(ctx, t) {
   const plats = ctx.ruta || ctx.var;
   // har spelaren stängt en ruta mitt i steget: backa till delen som hör till platsen
   if (del().var !== plats) { const i = st.delar.findIndex((d) => d.var === plats); if (i >= 0 && i < (S.guide.del | 0)) S.guide.del = i; }
-  const s = { ...del(), topp: st.topp, text: st.text };
+  const s = { ...del(), topp: st.topp, text: del().text || st.text };
   if (s.var !== plats) return;
   const lista = s.zon ? s.zon.flatMap((p) => nyaZonerMed(p)) : [];
   const z = lista.length ? lista.reduce((a, b) => { const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y); return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y }; }) : null;
   if (s.zon && !z) return;      // knappen syns inte just nu (t.ex. mellan två faser)
-  const text = T(s.text);
+  const text = T(s.text, ...(s.arg?.() || []));
 
   // nedtonat runt den utpekade knappen
   const p = 3, x0 = Math.round(z.x - p), y0 = Math.round(z.y - p), x1 = Math.round(z.x + z.w + p), y1 = Math.round(z.y + z.h + p);
