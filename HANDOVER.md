@@ -1,5 +1,12 @@
 # Överlämning – TCG Card Shop: Pack Opener (2026-12-23)
 
+## Balansen är klar på grenen `balans` (23 dec) och ska ut som 1.0.6
+- Ligger i `C:\GamesProjects\_balans\tcgcardshoppackopener`, bygger på 1.0.5 (samma js som i 1.1 bygge 3). Inte släppt. Se BESLUT.md 23 dec.
+- Släpps som självuppdatering när 1.1 (inskick 45b37e05) är godkänd:
+  `node C:/GamesProjects/balansagenten/slapp-gren.mjs C:/GamesProjects/_balans/tcgcardshoppackopener 1.0.6 master "Förbättra butiken och tolv nya byggen"`
+- Nya prov: `node tools/prov-gamla-sparfiler.mjs <mapp med gammal version>` och `node tools/prov-alla-kop.mjs`.
+- Ändras siffrorna i js/data.js: mät om med `node agent.mjs tcgcardshoppackopener --fron 3 --samtidigt 2` och `node krav.mjs tcgcardshoppackopener` i balansagenten.
+
 ## Omritningen är klar och ute (22 dec, Opus 5.6)
 - **Självuppdatering 1.0.3** (b9802d6, tagg v1.0.3). version.json och paketet på GitHub Pages är kontrollerade (200, rätt sha256).
 - Omritat: rummet, möblerna, inredningen, 240 kort, varelserna, bakgrunderna, ryggarna, paketen, lådorna, ikonerna, duellbordet,

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.5",
-  "title": "Rättade texter hos grossisten, bara godkänt ljud",
-  "zip": "app-paket/tcgcardshop-1.0.5.zip",
-  "sha256": "c0b12a5f111ae8d35ea6da97b141d2a7b29ab21d463e6582e97f040e7768d218"
+  "version": "1.0.6",
+  "title": "Better balance and safer purchases",
+  "zip": "app-paket/tcgcardshop-1.0.6.zip",
+  "sha256": "cade3d359b300cf0accec478077426bc0b9548cef672dd86871439251e9091e2"
 }

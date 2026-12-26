@@ -1,4 +1,5 @@
-// Prov (rapporten p1): Myntfickan som erbjudande en gång om dagen när mynten inte räcker hos grossisten.
+// Prov (rapporten p1, balansrundan): Myntfickan som erbjudande när mynten inte räcker hos grossisten, högst en gång per spelpass. Sedan bara lappen.
+// I ett nytt pass samma dag har lappen köpknappen.
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
 const PORT = 9400 + Math.floor(Math.random() * 300), srv = await startServer(PORT);
@@ -27,7 +28,11 @@ const b0 = await pg.evaluate(() => window.__R.namn);
 await tryck('lada_0', 600);
 const b = await pg.evaluate(() => ({ ruta: window.__R.namn, toast: window.__G.toast?.kop || null }));
 await bild('2-lapp');
-console.log(JSON.stringify(a), b0, JSON.stringify(b));
-const ok = a.ruta === 'erbjudande' && a.k === 'myntficka' && b0 === 'lager' && b.ruta === 'lager' && b.toast === 'myntficka' && !fel.length;
+await pg.evaluate(() => { window.__S.erbj.visat = 0; });
+await tryck('lada_0', 600);
+const c = await pg.evaluate(() => window.__G.toast?.kop || null);
+await bild('3-lapp-nytt-pass');
+console.log(JSON.stringify(a), b0, JSON.stringify(b), c);
+const ok = a.ruta === 'erbjudande' && a.k === 'myntficka' && b0 === 'lager' && b.ruta === 'lager' && b.toast === null && c === 'myntficka' && !fel.length;
 console.log(ok ? 'GODKÄNT' : 'UNDERKÄNT', fel);
 await br.close(); srv.close(); process.exit(ok ? 0 : 1);

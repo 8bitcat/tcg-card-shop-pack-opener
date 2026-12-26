@@ -84,6 +84,142 @@
   "sv": "+25 % kunder och dubbla priser i fredagsturneringen."
  },
  {
+  "en": "Collectors' club",
+  "sv": "Samlarklubb"
+ },
+ {
+  "en": "Collectors visit more often.",
+  "sv": "Samlare kommer oftare."
+ },
+ {
+  "en": "Express grading",
+  "sv": "Expressgradering"
+ },
+ {
+  "en": "Graded cards are back in 30 minutes.",
+  "sv": "Graderade kort är tillbaka på 30 minuter."
+ },
+ {
+  "en": "Loyalty cards",
+  "sv": "Klippkort"
+ },
+ {
+  "en": "More customers in the shop buy several packs.",
+  "sv": "Fler kunder i butiken köper flera paket."
+ },
+ {
+  "en": "Gift table",
+  "sv": "Gåvobord"
+ },
+ {
+  "en": "One more free pack every day.",
+  "sv": "Ett gratispaket till varje dag."
+ },
+ {
+  "en": "Task board",
+  "sv": "Uppdragstavla"
+ },
+ {
+  "en": "The daily task gives 2 Glimmer packs.",
+  "sv": "Dagens uppdrag ger 2 glanspaket."
+ },
+ {
+  "en": "Duel league",
+  "sv": "Duelliga"
+ },
+ {
+  "en": "Full rewards for 8 duel wins a day.",
+  "sv": "Full belöning för 8 vunna dueller om dagen."
+ },
+ {
+  "en": "Glimmer deal",
+  "sv": "Glansavtal"
+ },
+ {
+  "en": "Glimmer packs cost 450 coins.",
+  "sv": "Glanspaket kostar 450 mynt."
+ },
+ {
+  "en": "Auction evenings",
+  "sv": "Auktionskvällar"
+ },
+ {
+  "en": "Collectors make top bids twice as often.",
+  "sv": "Samlare lägger toppbud dubbelt så ofta."
+ },
+ {
+  "en": "Challenger poster",
+  "sv": "Utmanaraffisch"
+ },
+ {
+  "en": "Double coins from the daily challenger.",
+  "sv": "Dubbla mynt från dagens utmanare."
+ },
+ {
+  "en": "Card library",
+  "sv": "Kortbibliotek"
+ },
+ {
+  "en": "New cards give double reputation.",
+  "sv": "Nya kort ger dubbelt rykte."
+ },
+ {
+  "en": "Second till",
+  "sv": "Andra kassan"
+ },
+ {
+  "en": "Room for 8 customers at once.",
+  "sv": "Plats för 8 kunder samtidigt."
+ },
+ {
+  "en": "Star in the city guide",
+  "sv": "Stjärna i stadsguiden"
+ },
+ {
+  "en": "Customers in the shop pay 25% more.",
+  "sv": "Kunder i butiken betalar 25 % mer."
+ },
+ {
+  "en": "Friendly service",
+  "sv": "Vänlig service"
+ },
+ {
+  "en": "Customers in the shop pay {0}% more.",
+  "sv": "Kunder i butiken betalar {0} % mer."
+ },
+ {
+  "en": "Collector talk",
+  "sv": "Samlarsnack"
+ },
+ {
+  "en": "Collectors bid {0}% more.",
+  "sv": "Samlare bjuder {0} % mer."
+ },
+ {
+  "en": "Card sorting",
+  "sv": "Kortsortering"
+ },
+ {
+  "en": "Duplicates sell for {0}% more.",
+  "sv": "Dubbletter ger {0} % mer."
+ },
+ {
+  "en": "Duel purse",
+  "sv": "Duellkassa"
+ },
+ {
+  "en": "Duel wins give {0}% more coins.",
+  "sv": "Vunna dueller ger {0} % mer mynt."
+ },
+ {
+  "en": "Wholesale deal",
+  "sv": "Grossistavtal"
+ },
+ {
+  "en": "Boxes cost {0}% less.",
+  "sv": "Lådor kostar {0} % mindre."
+ },
+ {
   "en": "Round rug",
   "sv": "Rund matta"
  },
@@ -188,8 +324,8 @@
   "sv": "Myntkistan"
  },
  {
-  "en": "100,000 coins. Build the whole shop at once.",
-  "sv": "100 000 mynt. Bygg ut hela butiken på en gång."
+  "en": "100,000 coins for your shop.",
+  "sv": "100 000 mynt till din butik."
  },
  {
   "en": "jag",
@@ -532,6 +668,10 @@
   "sv": "Legendarisk"
  },
  {
+  "en": "Not enough coins yet.",
+  "sv": "Inte tillräckligt med mynt än."
+ },
+ {
   "en": "The wholesaler now sells the {0}! New cards, new customers.",
   "sv": "Grossisten säljer nu {0}! Nya kort och nya kunder."
  },
@@ -546,6 +686,10 @@
  {
   "en": "Reputation {0}!",
   "sv": "Rykte {0}!"
+ },
+ {
+  "en": "New in Build: {0}.",
+  "sv": "Nytt i Bygg ut: {0}."
  },
  {
   "en": "{0} accepted your trade! You got {1}.",
@@ -664,8 +808,8 @@
   "sv": "Rykte"
  },
  {
-  "en": "A welcome gift for new shop owners, only for 72 hours.",
-  "sv": "En välkomstgåva till nya butiksägare, bara i 72 timmar."
+  "en": "A good start for new shop owners.",
+  "sv": "En bra start för nya butiksägare."
  },
  {
   "en": "Customers left the empty shelf. A golden shelf draws a bigger crowd.",
@@ -720,12 +864,12 @@
   "sv": "Ett gratis glanspaket!"
  },
  {
-  "en": "Task done: a Glimmer pack!",
-  "sv": "Uppdraget klart: ett glanspaket!"
+  "en": "+{0} Glimmer pack(s)",
+  "sv": "+{0} glanspaket"
  },
  {
-  "en": "Not enough coins yet.",
-  "sv": "Inte tillräckligt med mynt än."
+  "en": "Task done: a Glimmer pack!",
+  "sv": "Uppdraget klart: ett glanspaket!"
  },
  {
   "en": "{0} packs of the {1} in stock!",
@@ -750,10 +894,6 @@
  {
   "en": "+{0} pack(s) in stock",
   "sv": "+{0} paket i lagret"
- },
- {
-  "en": "+{0} Glimmer pack(s)",
-  "sv": "+{0} glanspaket"
  },
  {
   "en": "It is in the shop. More customers will come!",
@@ -806,6 +946,10 @@
  {
   "en": "No connection right now.",
   "sv": "Inget nät just nu."
+ },
+ {
+  "en": "Sent to the grader. Back in {0} minutes.",
+  "sv": "Skickat till graderaren. Tillbaka om {0} minuter."
  },
  {
   "en": "Sent to the grader. Back in 1 hour.",
@@ -1204,6 +1348,10 @@
   "sv": "Ett annat kort är hos graderaren."
  },
  {
+  "en": "Send for grading ({1} min): {0}",
+  "sv": "Skicka på gradering ({1} min): {0}"
+ },
+ {
   "en": "Send for grading (1 h): {0}",
   "sv": "Skicka på gradering (1 h): {0}"
  },
@@ -1464,6 +1612,10 @@
   "sv": "Inred"
  },
  {
+  "en": "Improve",
+  "sv": "Förbättra"
+ },
+ {
   "en": "Things for the empty floor. Each one brings a few more customers.",
   "sv": "Saker till det tomma golvet. Varje sak lockar lite fler kunder."
  },
@@ -1480,6 +1632,14 @@
   "sv": "Rykte {0}"
  },
  {
+  "en": "Better every day. Three levels for each step of reputation.",
+  "sv": "Lite bättre varje dag. Tre nivåer för varje steg i rykte."
+ },
+ {
+  "en": "Level {0}",
+  "sv": "Nivå {0}"
+ },
+ {
   "en": "No subscriptions and no ads. Packs are only bought with coins, and every card can be found by playing. Purchases never make a card stronger.",
   "sv": "Inga prenumerationer och ingen reklam. Paket köps bara med mynt, och alla kort går att få genom att spela. Köp gör aldrig ett kort starkare."
  },
@@ -1490,10 +1650,6 @@
  {
   "en": "Owned",
   "sv": "Köpt"
- },
- {
-  "en": "Popular",
-  "sv": "Populärast"
  },
  {
   "en": "Restore purchases",
@@ -1508,12 +1664,12 @@
   "sv": "Dag {0}"
  },
  {
-  "en": "Streak: {0} · +{1}% coins",
-  "sv": "Svit: {0} · +{1} % mynt"
+  "en": "Days: {0} · +{1}% coins",
+  "sv": "Dagar: {0} · +{1} % mynt"
  },
  {
-  "en": "A new free pack waits on the counter every day. One missed day is forgiven.",
-  "sv": "Ett nytt gratispaket väntar på disken varje dag. En missad dag förlåts."
+  "en": "A new free pack waits on the counter every day. You keep your bonus even if you miss a day.",
+  "sv": "Ett nytt gratispaket väntar på disken varje dag. Du behåller bonusen även om du missar en dag."
  },
  {
   "en": "Come back tomorrow",
@@ -1758,10 +1914,6 @@
  {
   "en": "Special offer",
   "sv": "Erbjudande"
- },
- {
-  "en": "Offer ends in {0}",
-  "sv": "Erbjudandet slutar om {0}"
  },
  {
   "en": "Not now",

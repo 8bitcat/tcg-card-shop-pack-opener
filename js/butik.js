@@ -1,6 +1,6 @@
 // TCG Card Shop – livet i butiken: kunder som kommer in, väljer paket på hyllan och betalar i kassan, samlare som
 // tittar i vitrinen och lägger bud, och försäljningen medan spelaren är borta. Ritas av scen.js.
-import { S, spara, salj, kopChans, harHylla, vitrinKort, kundFaktor, oppnaSerier, geXp, inkomstFaktor, fyllHyllor, bitradeBestall, totaltLager, kortVarde } from './lager.js';
+import { S, spara, salj, kopChans, harHylla, vitrinKort, kundFaktor, oppnaSerier, geXp, inkomstFaktor, fyllHyllor, bitradeBestall, totaltLager, kortVarde, byggt, serviceFaktor, budFaktor } from './lager.js';
 import { KUND_TAKT, SAMLARE_TAKT, BORTA_MAX_H, XP } from './data.js';
 import { KORT } from './kort.js';
 import { L } from './scen.js';
@@ -52,11 +52,11 @@ export function uppdateraButik(dt) {
   const kunder = B.kunder.filter((k) => k.typ === 'kund').length;
   if (B.nasta <= 0) {
     B.nasta = KUND_TAKT / kundFaktor() * (0.6 + Math.random() * 0.8);
-    if (kunder < 6) { const k = nyKund('kund'); planKund(k); H.dorr?.(); }
+    if (kunder < (byggt('kassa2') ? 8 : 6)) { const k = nyKund('kund'); planKund(k); H.dorr?.(); }
   }
   B.nastaSamlare -= dt;
   if (B.nastaSamlare <= 0) {
-    B.nastaSamlare = SAMLARE_TAKT * (0.6 + Math.random() * 0.8);
+    B.nastaSamlare = SAMLARE_TAKT * (byggt('klubb') ? 0.75 : 1) * (0.6 + Math.random() * 0.8);
     if (vitrinKort().length && !B.kunder.some((k) => k.typ === 'samlare')) { const k = nyKund('samlare'); planSamlare(k); H.dorr?.(); }
   }
   for (const k of B.kunder) steg(k, dt);
@@ -102,7 +102,7 @@ function borja(k, s) {
         break;
       }
       if (Math.random() > kopChans(e)) { planUt(k); break; }   // för dyrt i dag
-      k.antal = 1 + (Math.random() < 0.35 ? 1 : 0) + (Math.random() < 0.12 ? 1 : 0);
+      k.antal = 1 + (Math.random() < (byggt('klippkort') ? 0.55 : 0.35) ? 1 : 0) + (Math.random() < (byggt('klippkort') ? 0.25 : 0.12) ? 1 : 0);
       const ko = B.kunder.filter((x) => x.iKo).length;
       k.iKo = true;
       ga(k, k.x, L.gang + 4); ga(k, L.ko.x - ko * 12, L.ko.y);
@@ -111,7 +111,7 @@ function borja(k, s) {
     }
     case 'betala': {
       k.dir = 2;
-      const r = salj(k.hylla, k.antal);
+      const r = salj(k.hylla, k.antal, serviceFaktor());
       k.iKo = false;
       if (r) {
         if (S.lager[r.e] === 0) st8('hylla_tom');   // rapporten p3: kunden tog det sista paketet i serien
@@ -129,8 +129,8 @@ function borja(k, s) {
       // samlaren väljer gärna det dyraste kortet
       vk.sort((a, b) => kortVarde(b.id) - kortVarde(a.id));
       const v = vk[Math.random() < 0.65 ? 0 : Math.floor(Math.random() * vk.length)];
-      const r = Math.random(), f = r < 0.1 ? 2.2 : 0.9 + Math.random() * 0.8;
-      k.bud = { plats: v.plats, id: v.id, summa: Math.max(5, Math.round(kortVarde(v.id) * f)) };
+      const r = Math.random(), f = r < (byggt('auktion') ? 0.2 : 0.1) ? 2.2 : 0.9 + Math.random() * 0.8;
+      k.bud = { plats: v.plats, id: v.id, summa: Math.max(5, Math.round(kortVarde(v.id) * f * budFaktor())) };
       k.dir = 0; k.bubbla = { typ: 'bud' };
       gor(k, 'vanta', 25);
       planUt(k);
